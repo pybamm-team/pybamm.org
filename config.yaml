@@ -9,6 +9,13 @@ enableEmoji: true
 enableInlineShortcodes: true
 enableRobotsTXT: true
 
+# Remote resources (the latest release on PyPI, the CHANGELOG) are re-fetched at most hourly.
+# Netlify keeps Hugo's cache between builds, so without this they would never refresh.
+caches:
+  getresource:
+    dir: ":cacheDir/:project"
+    maxAge: 1h
+
 markup:
   highlight:
     noClasses: true
@@ -55,8 +62,12 @@ params:
   hero:
     title: PyBaMM
     subtitle: Fast and flexible physics-based battery models in Python
-    buttontext: View releases
-    buttonlink: https://github.com/pybamm-team/PyBaMM/releases
+    buttons:
+      - text: Get started
+        link: /learn/
+      - text: Documentation
+        link: https://docs.pybamm.org/
+        secondary: true
     image: pybamm_icon.svg
 
   navbar:
@@ -71,8 +82,17 @@ params:
       url: https://github.com/pybamm-team/PyBaMM
       is_external: true
     - title: Learn
-      url: /learn/
-      # Should link to training and getting started pages
+      sublinks:
+        - title: Get started
+          url: /learn/
+        - title: Training material
+          url: /training/
+        - title: Coming back to PyBaMM?
+          url: /upgrade/
+        - title: Release notes
+          url: /changelog/
+        - title: Citing PyBaMM
+          url: /publications/
 
     - title: Community
       sublinks:
@@ -82,6 +102,8 @@ params:
           url: /contribute/
         - title: Ecosystem
           url: /ecosystem/
+        - title: Conference
+          url: /conference/
         - title: Code of Conduct
           url: /code-of-conduct/
         - title: Roadmap
@@ -139,6 +161,12 @@ params:
 
           - text: Getting started
             link: /learn/
+
+          - text: Upgrading
+            link: /upgrade/
+
+          - text: Training
+            link: /training/
 
           - text: Examples
             is_external: true

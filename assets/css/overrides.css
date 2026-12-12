@@ -49,3 +49,30 @@ content-container class */
 .pagefind-ui__result-title > .pagefind-ui__result-link {
   color: unset !important;
 }
+
+/* Hero: the title is now an <h1>, so reset heading margins and line-height
+   to keep the theme's original layout. */
+h1.hero-title {
+    margin-top: 0;
+    line-height: 1.5;
+}
+
+/* Hero buttons are links styled as the theme's call-to-action button. */
+a.cta-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5em;
+    text-decoration: none;
+}
+
+a.cta-button-secondary {
+    color: var(--pst-color-text-base);
+    background-color: transparent;
+    border: 2px solid var(--pst-color-text-base);
+}
+
+/* Latest-release banner: keep the date and links on one readable line. */
+.news-date a {
+    text-decoration: underline;
+}

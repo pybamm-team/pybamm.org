@@ -44,7 +44,11 @@ If you would like to get started with PyBaMM, you may go through the [Getting St
 - [Tutorial 8: Solver options](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-8-solver-options.ipynb)
 - [Tutorial 9: Changing the mesh](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-9-changing-the-mesh.ipynb)
 
-For more resources, please refer to the [Examples section](https://docs.pybamm.org/en/latest/source/examples/index.html) in the PyBaMM documentation.
+For more resources, please refer to the [Examples section](https://docs.pybamm.org/en/latest/source/examples/index.html) in the PyBaMM documentation, and to the notebooks and recordings from past workshops and conferences on the [Training](/training/) page.
+
+{{< admonition hint >}}
+Used PyBaMM before? [Coming back to PyBaMM?](/upgrade/) explains what has changed and how to update older code.
+{{< /admonition >}}
 
 ## Get help
 

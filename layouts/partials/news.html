@@ -1,0 +1,32 @@
+{{- /* Overrides the theme's news banner on the homepage: show the latest PyBaMM release.
+
+The version comes from PyPI at build time (not GitHub's "latest release", which can be a
+pybammsolvers or model zoo release in this monorepo). A scheduled workflow rebuilds the site
+daily so this stays current. If PyPI cannot be reached, the banner links to the release notes
+page instead, and the build carries on. */ -}}
+{{- $version := "" }}
+{{- $date := "" }}
+{{- with try (resources.GetRemote "https://pypi.org/pypi/pybamm/json") }}
+  {{- with .Err }}
+    {{- warnf "Release banner: could not fetch the latest PyBaMM version from PyPI: %s" . }}
+  {{- else with .Value }}
+    {{- $data := . | transform.Unmarshal }}
+    {{- $version = $data.info.version }}
+    {{- with index $data.releases $version }}
+      {{- $date = (index . 0).upload_time | time.AsTime }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+<div class="news-container">
+  {{- if $version }}
+  <div class="news-title">
+    <a href="https://github.com/pybamm-team/PyBaMM/releases/tag/pybamm-v{{ $version }}">PyBaMM {{ $version }} is out</a>
+  </div>
+  <div class="news-date">
+    {{- with $date }}<time datetime="{{ .Format "2006-01-02" }}">{{ .Format "2 January 2006" }}</time> · {{ end -}}
+    <a href="{{ "changelog/" | relURL }}">Release notes</a> · <a href="{{ "upgrade/" | relURL }}">Coming from an older version?</a>
+  </div>
+  {{- else }}
+  <div class="news-title"><a href="{{ "changelog/" | relURL }}">PyBaMM release notes</a></div>
+  {{- end }}
+</div>

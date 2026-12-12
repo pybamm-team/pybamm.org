@@ -1,0 +1,34 @@
+{{- /* Overrides the theme's hero: the title is the page's <h1>, and the hero
+       takes a list of buttons (params.hero.buttons) instead of a single one. */ -}}
+{{- $navbarLogo     := .Site.Params.navbarlogo }}
+{{- $hero           := .Site.Params.hero }}
+{{- $title          := index $hero "title" }}
+{{- $subtitle       := index $hero "subtitle" }}
+{{- $image          := index $hero "image" }}
+
+<section class="hero">
+  <div class="hero-container">
+      <div class="hero-content">
+          <div class="hero-title-content">
+              <h1 class="hero-title">
+                  {{ $title }}
+                  <img class="hero-logo dark-light" src="{{ printf "/images/%s" $image | relURL }}" alt="{{ $title }} logo. {{ $navbarLogo.altText }}">
+              </h1>
+              <div class="flex-column">
+                  {{ with $subtitle }}
+                  <div class="hero-subtitle">
+                      {{ . }}
+                  </div>
+                  {{ end }}
+                  {{ with index $hero "buttons" }}
+                  <div class="hero-cta">
+                      {{ range . }}
+                      <a href="{{ .link }}" class="cta-button{{ if .secondary }} cta-button-secondary{{ end }}">{{ .text }}</a>
+                      {{ end }}
+                  </div>
+                  {{ end }}
+              </div>
+          </div>
+      </div>
+  </div>
+</section>

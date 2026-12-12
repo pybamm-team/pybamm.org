@@ -34,6 +34,8 @@ PyBaMM uses calendar versioning (`YY.MM.N.P`) and makes breaking changes, which 
 
 ## Releases and versions
 
+- [Coming back to PyBaMM?](https://pybamm.org/upgrade/): version history, changes that alter results, common API updates for older code, and which Python versions each release supports
+- [Release notes](https://pybamm.org/changelog/): the latest releases
 - [Changelog](https://github.com/pybamm-team/PyBaMM/blob/main/CHANGELOG.md): all changes, with breaking changes listed for each release
 - [GitHub releases](https://github.com/pybamm-team/PyBaMM/releases): release notes for each version
 - [Release policy](https://pybamm.org/release-policy/): versioning scheme, deprecation policy and breaking changes
@@ -52,6 +54,7 @@ PyBaMM uses calendar versioning (`YY.MM.N.P`) and makes breaking changes, which 
 ## Optional
 
 - [Source code](https://github.com/pybamm-team/PyBaMM): monorepo containing `pybamm`, `pybammsolvers` and `pybamm-model-zoo`
+- [Training material](https://pybamm.org/training/): notebooks and recordings from workshops and conferences
 - [Ecosystem](https://pybamm.org/ecosystem/): packages built on or alongside PyBaMM, such as liionpack, pybamm-eis and PyBOP
 - [Model zoo policy](https://pybamm.org/model-zoo-policy/): how community models are added to `pybamm-model-zoo`
 - [Governance](https://pybamm.org/governance/): how the project is run
