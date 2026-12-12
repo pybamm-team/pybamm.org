@@ -16,7 +16,7 @@ PyBaMM's version numbering has changed several times over the years:
 
 | Versions | Released | Scheme |
 | --- | --- | --- |
-| 0.1 – 0.4 | February 2020 – March 2021 | semantic-style `0.x` |
+| 0.1 – 0.4 | October 2019 – March 2021 | semantic-style `0.x` |
 | 21.8 – 24.5 | September 2021 – July 2024 | calendar versioning `YY.MM` |
 | 24.9.0 – 26.5.0 | September 2024 – May 2026 | `YY.MM.P` (patch number added) |
 | 26.6.0.0 onwards | June 2026 – | `YY.MM.N.P`: year, month, feature release in that month, patch |
