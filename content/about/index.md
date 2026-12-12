@@ -35,6 +35,10 @@ For companies who want to leverage the power, flexibility, and openness of the P
   attributionlink=""
 >}}
 
+### PyBaMM and Ionworks
+
+Ionworks was founded by members of the PyBaMM core team. Several Ionworks staff are PyBaMM maintainers and contribute to PyBaMM as part of their work, and Ionworks hosts the "Ask PyBaMM" assistant on this website. PyBaMM itself is an independent, BSD-3-Clause-licensed project, fiscally sponsored by NumFOCUS. Decisions about the project are made by its maintainers and Steering Council under the [governance document](/governance/), and anyone is welcome to contribute.
+
 ### The Oxford Research Software Engineering Group
 
 [OxRSE](https://www.rse.ox.ac.uk/) is the central RSE team at the University of Oxford. They have been part of the PyBaMM core development team since its inception and provide on-going software development support,
@@ -73,7 +77,7 @@ PyBaMM is a Sponsored Project of NumFOCUS, a 501(c)(3) nonprofit charity in the 
 
 ### Google Summer of Code
 
-Since 2021, the [Google Summer of Code](/gsoc/) programme has provided funding for 6 students to spend a summer working on a PyBaMM project; we are pleased to say that several of these have gone on to become long-time PyBaMM contributors!
+Since 2021, the [Google Summer of Code](/gsoc/) programme has provided funding for 11 students to spend a summer working on a PyBaMM project; we are pleased to say that several of these have gone on to become long-time PyBaMM contributors!
 
 ### Other partners
 
@@ -156,10 +160,6 @@ Follow us on our [LinkedIn page](https://www.linkedin.com/company/pybamm/) for t
   title="PyBaMM Examples #1: Thermal models">
 </iframe>
 
-## Current PyBaMM Steering Council
+## Governance and team
 
-The PyBaMM Steering Council is responsible for the overall direction of the project. For more details, see the [PyBaMM Governance](/governance) page.
-
-## Current PyBaMM Team
-
-The teams of maintainers and maintainer trainees are listed on the [Teams](/teams) page.
+The PyBaMM Steering Council is responsible for the overall direction of the project; for more details, see the [Governance](/governance/) page. The maintainers and maintainer trainees are listed on the [Teams](/teams/) page.

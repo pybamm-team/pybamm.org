@@ -7,15 +7,14 @@ If you'd like to contribute to PyBaMM whether via reporting issues and bugs, upd
 
 We communicate what we are working on in two different ways:
 
-- A roadmap, a static document of our intended short, medium, and long-term goals, which gets updated and reviewed after every release
+- A roadmap, a static document of our intended short, medium, and long-term goals, which is updated periodically
 - Issue priorities and assignments, an active labelling system that indicates what we are currently working on, which gets updated once a month
 
 ## Roadmap
 
 The roadmap is a static document indicating the broad directions in which we intend to develop the project.
 
-The roadmap is reviewed and updated once every four months, at the same time as new releases are made. Following every release, we hold a public event where we go
-over what changes have been made in that release, as well as updates to the roadmap. For more details, see the [Roadmap](/roadmap/) page.
+The roadmap is updated periodically. The latest discussion is the [2025 roadmap discussion](https://github.com/pybamm-team/PyBaMM/issues/5064); see the [Roadmap](/roadmap/) page for the current summary.
 
 ## Issue priority and assignment
 
@@ -70,7 +69,7 @@ Look for unassigned issues labelled “priority:high” or “priority:medium”
 
 ### For first-time contributors
 
-Look for unassigned issues labelled “difficulty:easy” and volunteer to take them on. Come to the monthly newcomers meeting to discuss issues or for help getting started.
+Look for unassigned issues labelled “difficulty:easy” and volunteer to take them on. If you need help getting started, ask in [Slack](https://pybamm.org/slack/) or on [GitHub Discussions](https://github.com/pybamm-team/PyBaMM/discussions).
 
 ### For sponsors
 
@@ -90,11 +89,10 @@ While the roadmap is mainly decided by the core team (maintainers and steering c
 
 ### Feedback
 
-We are experimenting with this process and always looking for ways to improve our workflow. If you have any feedback on this process or ideas for how we can improve, please get in touch either by opening a discussion on GitHub or emailing us at [pybamm@pybamm.org](mailto:pybamm@pybamm.org).
+We are experimenting with this process and always looking for ways to improve our workflow. If you have any feedback on this process or ideas for how we can improve, please get in touch either by [opening a discussion on GitHub](https://github.com/pybamm-team/PyBaMM/discussions) or emailing us at [pybamm@pybamm.org](mailto:pybamm@pybamm.org).
 
 ### Meeting links
 
-- Monthly community meeting: TBA
 - Monthly developer meeting: [Google Calendar](https://calendar.google.com/calendar/event?action=TEMPLATE&tmeid=MGtxNnExZWc4ZzFiOGVuOXB0c2ZtdnZ2aTlfMjAyMzA2MTJUMTUwMDAwWiBjXzE1Nzc5MGZhNTQ0Y2JmN2UzZjViNjQ5YzcwMGJhNDA0MDRhZDA0NjM0ZjkzNDBlMjU1ZTZkZWY5OWE4OWVkZGFAZw&tmsrc=c_157790fa544cbf7e3f5b649c700ba40404ad04634f9340e255e6def99a89edda%40group.calendar.google.com&scp=ALL) | [Zoom](https://numfocus-org.zoom.us/j/89866852955?pwd=dWVzQnpHbXpaTEZCQS9hMU54ZUxodz09)
 
 ## Open-Source programs
