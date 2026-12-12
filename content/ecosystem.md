@@ -1,6 +1,6 @@
 ---
 title: PyBaMM ecosystem
-summary: Packages and tools built on or alongside PyBaMM
+summary: Explore battery modelling tools for PyBaMM, including liionpack, pybamm-eis, PyBOP and ionworks.pybamm.
 shortcutDepth: 1
 ---
 
@@ -120,7 +120,7 @@ footer = '''
 type = 'card'
 title = 'PyBOP'
 body = '''
-Python Battery Optimisation and Parameterisation; parameter estimation and design optimisation for PyBaMM models.
+Estimate parameters from experimental data and optimise battery designs using PyBaMM models.
 '''
 footer = '''
 <div class="custom-flex-btns">
@@ -141,18 +141,56 @@ footer = '''
 type = 'card'
 title = 'BPX'
 body = '''
-The Battery Parameter eXchange format, which PyBaMM can read via `pybamm.ParameterValues.create_from_bpx`.
+Use the Battery Parameter eXchange format to share cell parameters between modelling tools.
 '''
 footer = '''
 <div class="custom-flex-btns">
 {{< button
     style="dark"
+    label="Docs"
+    link="https://docs.pybamm.org/en/stable/source/examples/notebooks/parameterization/bpx.html"
+>}}
+{{< button
+    style="light"
     label="Source"
     link="https://github.com/FaradayInstitution/BPX"
 >}}
 </div>
 '''
 
+[[item]]
+type = 'card'
+title = 'ionworks.pybamm'
+body = '''
+Run simulations and parameter sweeps locally or on Ionworks compute through the PyBaMM simulation interface.
+'''
+footer = '''
+<div class="custom-flex-btns">
+{{< button
+    style="dark"
+    label="Docs"
+    link="https://packages.docs.ionworks.com/ionworks/pybamm/index.html"
+>}}
+{{< button
+    style="light"
+    label="Source"
+    link="https://github.com/ionworks/ionworks"
+>}}
+</div>
+'''
+
 {{< /grid >}}
+
+## Ionworks open-source tools
+
+The [MIT-licensed `ionworks` package](https://pypi.org/project/ionworks/) includes [ionworks.pybamm](https://packages.docs.ionworks.com/ionworks/pybamm/index.html). By default, it sends the model, parameters and experiment to Ionworks, which requires an API key and a project. Set `ionworks.pybamm.configure(local=True)` to run locally without an account.
+
+The same package includes three modules for working with experiments and simulations.
+
+- [ionworks.data](https://packages.docs.ionworks.com/ionworks/data/index.html) reads battery cycler files, converts units and standardises current signs so you can compare measurements with a simulation.
+- [ionworks.pipeline](https://packages.docs.ionworks.com/ionworks/pipeline/index.html) provides schemas for configuring parameter estimation and simulation. Running the separate [Ionworks Pipeline engine](https://packages.docs.ionworks.com/ionworkspipeline/index.html) requires a licence.
+- [ionworks.api](https://packages.docs.ionworks.com/ionworks/api/index.html) lets Python scripts access cell tests and simulation results on the Ionworks platform.
+
+For a worked PyBaMM example, [compare a power cell with an energy cell](https://github.com/ionworks/power-energy-cell) or explore the [Ionworks example notebooks](https://github.com/ionworks/blog-notebooks).
 
 To suggest a project for this page, please [open an issue](https://github.com/pybamm-team/pybamm.org/issues/new).

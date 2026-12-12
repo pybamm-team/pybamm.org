@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="blue" x2="1" y2="1">
+      <stop stop-color="#e6f6ff"/><stop offset="1" stop-color="#70b6ff"/>
+    </linearGradient>
+    <pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .47 -1 .47 0 0)">
+      <path d="M8 0H0V8" fill="none" stroke="#3188e5" stroke-width=".75"/>
+    </pattern>
+    <path id="layer" d="m6 25 48-22 48 22-48 22z"/>
+    <path id="edge" d="M6 25v5l48 22 48-22v-5L54 47z"/>
+  </defs>
+  <path d="M6 25v34m96 0V25M54 3v81" stroke="#7e9bbb" stroke-dasharray="2 2"/>
+  <g stroke="#186bba" transform="translate(0 32)">
+    <use href="#layer" fill="url(#blue)"/><use href="#layer" fill="url(#mesh)"/>
+    <use href="#edge" fill="#3186dd"/>
+  </g>
+  <g stroke="#ce8710" transform="translate(0 16)">
+    <use href="#layer" fill="#ffe187"/><use href="#edge" fill="#f6b72a"/>
+  </g>
+  <g stroke="#186bba">
+    <use href="#layer" fill="url(#blue)"/><use href="#layer" fill="url(#mesh)"/>
+    <use href="#edge" fill="#3186dd"/>
+    <path d="M54 47v5m0 27v5M13 21l-6-3 16-8 7 4m48-1 7-3 16 8-7 3" fill="#c7e2fe"/>
+  </g>
+</svg>

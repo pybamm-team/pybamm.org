@@ -2,7 +2,7 @@
 
 > PyBaMM (Python Battery Mathematical Modelling) is an open-source Python package for fast, flexible physics-based battery simulation. It provides a library of battery models (including the Doyle-Fuller-Newman (DFN), single particle (SPM) and SPMe models, with degradation and thermal submodels), built-in parameter sets, an experiment interface for cycling protocols and drive cycles, and solvers. It is BSD-3-Clause licensed and fiscally sponsored by NumFOCUS.
 
-Install with `pip install pybamm` (or `uv add pybamm`, or `conda install -c conda-forge pybamm`). A minimal simulation:
+Install with `pip install "pybamm[plot,cite]"` or `uv add "pybamm[plot,cite]"` for plotting and citations. For example, to simulate a discharge and plot the results, run the following Python code.
 
 ```python
 import pybamm
@@ -17,6 +17,7 @@ PyBaMM uses calendar versioning (`YY.MM.N.P`) and makes breaking changes, which 
 
 ## Documentation
 
+- [Battery modelling guide](https://pybamm.org/battery-modelling/): choosing a model, comparing discharge rates and checking a simulation against measurements
 - [Installation](https://docs.pybamm.org/en/stable/source/user_guide/installation/index.html): pip, uv, conda and source installs, and optional dependencies
 - [Getting started](https://docs.pybamm.org/en/stable/source/user_guide/getting_started.html): first simulation, where to go next and how to get help
 - [Fundamentals](https://docs.pybamm.org/en/stable/source/user_guide/fundamentals/index.html): how PyBaMM models, parameters, discretisation and solvers fit together
@@ -30,7 +31,7 @@ PyBaMM uses calendar versioning (`YY.MM.N.P`) and makes breaking changes, which 
 - [Models API](https://docs.pybamm.org/en/stable/source/api/models/index.html): lithium-ion, lead-acid and sodium-ion models and submodels
 - [Parameter sets](https://docs.pybamm.org/en/stable/source/api/parameters/parameter_sets.html): built-in parameter sets and how to use them
 - [Experiments](https://docs.pybamm.org/en/stable/source/api/experiment/index.html): defining cycling protocols with `pybamm.Experiment`
-- [Solvers](https://docs.pybamm.org/en/stable/source/api/solvers/index.html): IDAKLU, CasADi and other solvers
+- [Solvers](https://docs.pybamm.org/en/stable/source/api/solvers/index.html): IDAKLU and other solvers
 
 ## Releases and versions
 
@@ -55,7 +56,7 @@ PyBaMM uses calendar versioning (`YY.MM.N.P`) and makes breaking changes, which 
 
 - [Source code](https://github.com/pybamm-team/PyBaMM): monorepo containing `pybamm`, `pybammsolvers` and `pybamm-model-zoo`
 - [Training material](https://pybamm.org/training/): notebooks and recordings from workshops and conferences
-- [Ecosystem](https://pybamm.org/ecosystem/): packages built on or alongside PyBaMM, such as liionpack, pybamm-eis and PyBOP
+- [Ecosystem](https://pybamm.org/ecosystem/): packages built on or alongside PyBaMM, including liionpack, pybamm-eis, PyBOP and ionworks.pybamm
 - [Model zoo policy](https://pybamm.org/model-zoo-policy/): how community models are added to `pybamm-model-zoo`
 - [Governance](https://pybamm.org/governance/): how the project is run
 - [Telemetry](https://pybamm.org/telemetry/): PyBaMM's opt-in usage telemetry and how to disable it

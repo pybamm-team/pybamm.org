@@ -91,7 +91,35 @@ summary: "Summary of the news item"
 ---
 ```
 
-The `newsHeader` parameter will automatically be set to the `title:` of the latest news item and will show up on the homepage of the website.
+News items appear at `/news/`. The homepage release link uses the latest PyBaMM version on PyPI, fetched at build time. If the version is unavailable, visitors can still open the release notes. The daily rebuild workflow uses the Netlify build hook in the `NETLIFY_BUILD_HOOK` repository secret.
+
+## Homepage discharge example
+
+Hugo bundles `assets/discharge/plot.js` and the prebuilt `spm.wasm` only on the
+homepage. Regular builds need no Python packages or compiler for the example.
+The browser evaluates a PyBaMM single particle model for a 5 Ah Chen2020 cell
+at 25 °C. It accepts a constant positive discharge rate and stops at 2.5 V.
+Compare rates runs the same model twice and plots both terminal voltages on a
+shared time axis. The CSV includes a C-rate column in this mode and each
+discharge ends at its own cut-off. The Code view reproduces the selected
+experiment in Python. All simulation data stays in the browser.
+
+To check the shipped binary against PyBaMM, install Node and run
+`uv run scripts/build_spm.py --check`. To regenerate it, put a WebAssembly-capable
+Clang and `wasm-ld` on your PATH and run `uv run scripts/build_spm.py`. The
+script exports the discretised equations via CasADi, compiles them and tests
+all five rates before replacing the binary. It compares both voltage traces
+with IDAKLU at every whole second to within 0.1 mV and the time to cut-off
+to within one second.
+
+The one-second matrix exponential is specific to linear, constant-coefficient
+diffusion at constant current. Revisit it before changing the model or parameter
+set. Keep the model version and assumptions in `content/learn.md`, the worked
+example in `content/battery-modelling.md`, the Python snippets in
+`layouts/partials/discharge.html` and the validation rates in sync.
+
+The site uses the Latin variable weight file from `@fontsource-variable/inter`
+5.3.2. Its SIL Open Font License is in `static/fonts/Inter-LICENSE.txt`.
 
 ## Deployment
 

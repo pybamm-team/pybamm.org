@@ -3,22 +3,15 @@ title: Contribute to PyBaMM
 summary: "How to contribute to PyBaMM's development"
 ---
 
-If you'd like to contribute to PyBaMM whether via reporting issues and bugs, updating the documentation, or adding new features (thanks!), please have a look at the [Contributing Guidelines](https://docs.pybamm.org/en/latest/source/user_guide/contributing.html).
+To report a bug, improve the documentation or add a feature, start with the [contributing guidelines](https://docs.pybamm.org/en/latest/source/user_guide/contributing.html).
 
-We communicate what we are working on in two different ways:
+## Current work
 
-- A roadmap, a static document of our intended short, medium, and long-term goals, which is updated periodically
-- Issue priorities and assignments, an active labelling system that indicates what we are currently working on, which gets updated once a month
+Browse [open issues](https://github.com/pybamm-team/PyBaMM/issues) for priorities and assignments, [pull requests](https://github.com/pybamm-team/PyBaMM/pulls) for work in progress and the [release notes](/changelog/) for changes you can use today.
 
-## Roadmap
-
-The roadmap is a static document indicating the broad directions in which we intend to develop the project.
-
-The roadmap is updated periodically. The latest discussion is the [2025 roadmap discussion](https://github.com/pybamm-team/PyBaMM/issues/5064); see the [Roadmap](/roadmap/) page for the current summary.
+If you have an idea for a new model or a change to the API, [start a discussion](https://github.com/pybamm-team/PyBaMM/discussions) so other users and maintainers can help define the scope.
 
 ## Issue priority and assignment
-
-Specific things that we are currently working on are indicated by issue labelling and assignment.
 
 ### Issue triaging
 
@@ -31,7 +24,7 @@ Anyone can open an issue. To indicate our response to any given issue, we use th
 - Medium: To be resolved if time allows
 - Low: No plans to resolve (but still within scope)
 
-Priority is decided based on criticality (for bugs) and alignment with the roadmap (for features). Issues that are not within scope of the project will be closed.
+Maintainers assess the impact of bugs and how well proposed features fit the scope of PyBaMM. They close issues outside the project's scope.
 
 #### Difficulty
 
@@ -85,7 +78,7 @@ Check out our [Donate](/donate/) page for more details about sponsorship and pay
 
 #### Community work orders
 
-While the roadmap is mainly decided by the core team (maintainers and steering council), you can donate to have issues moved up in priority via Community Work Orders. The price depends on issue difficulty and current priority. Get in touch to find out more.
+Community Work Orders let sponsors fund work on specific issues. The price depends on the difficulty and current priority of the issue. [Contact the team](mailto:pybamm@pybamm.org) to discuss a proposal.
 
 ### Feedback
 

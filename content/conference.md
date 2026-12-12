@@ -26,6 +26,6 @@ The themes of the conference were:
 
 The [conference website](https://eeg.engin.umich.edu/pybamm_conf/) has the schedule, and the [training material](/training/#pybamm-conference-2026) is on our training page.
 
-## 2025
+## 2025 — London, UK
 
-Notebooks from the 2025 PyBaMM Conference and Training Workshop are on our [training page](/training/#pybamm-conference-2025).
+The first [PyBaMM Battery Modelling Conference](https://www.faraday.ac.uk/event/pybamm-battery-modelling-conference-2025/) took place in London on 5–6 February 2025. A training day followed on 7 February. The [workshop notebooks](/training/#pybamm-conference-2025) cover experiments, solver settings and data fitting.

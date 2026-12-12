@@ -18,7 +18,7 @@ caches:
 
 markup:
   highlight:
-    noClasses: true
+    noClasses: false
     style: github-dark
   goldmark:
     renderer:
@@ -38,15 +38,6 @@ params:
   images:
     - /images/pybamm_social_card.png
 
-  font:
-    name: "Lato"
-    sizes: [400, 900]
-
-  style:
-    vars:
-      highlightColor: "#004811"
-      menuHighlightColor: "#5CA038"
-
   # https://gohugo.io/shortcodes/youtube/#privacy
   privacy:
     youTube:
@@ -59,17 +50,6 @@ params:
     text: PyBaMM
     link: /
 
-  hero:
-    title: PyBaMM
-    subtitle: Fast and flexible physics-based battery models in Python
-    buttons:
-      - text: Get started
-        link: /learn/
-      - text: Documentation
-        link: https://docs.pybamm.org/
-        secondary: true
-    image: pybamm_icon.svg
-
   navbar:
     - title: Install
       url: https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html
@@ -78,13 +58,12 @@ params:
     - title: Documentation
       url: https://docs.pybamm.org/
       is_external: true
-    - title: GitHub
-      url: https://github.com/pybamm-team/PyBaMM
-      is_external: true
     - title: Learn
       sublinks:
         - title: Get started
           url: /learn/
+        - title: Battery modelling guide
+          url: /battery-modelling/
         - title: Training material
           url: /training/
         - title: Coming back to PyBaMM?
@@ -98,7 +77,7 @@ params:
       sublinks:
         - title: Contact
           url: /community/
-        - title: Get Involved
+        - title: Get involved
           url: /contribute/
         - title: Ecosystem
           url: /ecosystem/
@@ -106,8 +85,6 @@ params:
           url: /conference/
         - title: Code of Conduct
           url: /code-of-conduct/
-        - title: Roadmap
-          url: /roadmap/
         - title: Release Policy
           url: /release-policy/
         - title: Model Zoo Policy
@@ -115,7 +92,7 @@ params:
         - title: Open-Source Programs
           url: /open-source-programs/
 
-    - title: About Us
+    - title: About
       sublinks:
         - title: About PyBaMM
           url: /about/
@@ -161,6 +138,9 @@ params:
 
           - text: Getting started
             link: /learn/
+
+          - text: Battery modelling guide
+            link: /battery-modelling/
 
           - text: Upgrading
             link: /upgrade/
@@ -216,6 +196,3 @@ params:
 
           - text: Governance
             link: /governance/
-
-          - text: Roadmap
-            link: /roadmap/

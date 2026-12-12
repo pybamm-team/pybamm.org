@@ -37,6 +37,11 @@
 
 # Removed pages
 [[redirects]]
+  from = "/roadmap"
+  to = "/contribute/#current-work"
+  status = 301
+
+[[redirects]]
   from = "/premium"
   to = "/donate/"
   status = 301

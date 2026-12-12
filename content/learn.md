@@ -1,38 +1,52 @@
 ---
 title: Get started with PyBaMM
-summary: How to get started with PyBaMM
+summary: Install PyBaMM, run a lithium-ion discharge in Python and explore battery models with interactive notebooks.
 ---
 
-{{< admonition hint >}}
-For the official PyBaMM documentation, please visit https://docs.pybamm.org/en/latest/
-{{< /admonition >}}
+## Install PyBaMM
 
-## Installation instructions
-
-PyBaMM is available on the `pip` and `conda` package managers for Windows, macOS, and Linux; and the
-library (with its required dependencies) can be installed with
+For a first simulation on Windows, macOS or Linux, install PyBaMM with plotting support in a virtual environment.
 
 ```bash
-pip install pybamm
+pip install "pybamm[plot]"
 ```
 
-or
+For a project managed with `uv`, use `uv add "pybamm[plot]"`. With conda, use `conda install -c conda-forge pybamm`. For a minimal installation without plotting, use `pip install pybamm` or `conda install -c conda-forge pybamm-base`.
 
-```bash
-conda install -c conda-forge pybamm-base
+The [installation guide](https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html) covers virtual environments, optional dependencies and building from source.
+
+## Run a model
+
+This example simulates a lithium-ion cell for up to an hour with the Doyle–Fuller–Newman model. Use the slider in the plot to explore the solution over time. The [battery modelling guide](/battery-modelling/) explains when to choose this model.
+
+```python
+import pybamm
+
+model = pybamm.lithium_ion.DFN()
+sim = pybamm.Simulation(model)
+sim.solve([0, 3600])
+sim.plot()
 ```
 
-If you use `uv` to manage your project, you can add PyBaMM with
+{{< figure
+  src="/images/home/quickstart.png"
+  alt="DFN simulation halfway through discharge, showing lithium concentrations, current, potentials and cell voltage"
+  width=900
+>}}
 
-```bash
-uv add pybamm
-```
+## Cell discharge
 
-More detailed instructions for installing PyBaMM on different platforms and for installing from source can be found in the [installation instructions](https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html) in the documentation.
+In the [interactive example](/#demo-title), change the discharge rate to see how long a lithium-ion cell can deliver current before it reaches 2.5 V. The Chen2020 cell has a nominal capacity of 5 Ah. At 1C the current is 5 A, and at 2C it doubles to 10 A.
+
+The blue line shows the terminal voltage under load. The dashed line shows the open-circuit voltage calculated from the average lithium concentration in each electrode. The gap reflects the effects of diffusion and reaction kinetics in the single particle model (SPM). The SPM assumes a uniform electrolyte concentration, so it misses electrolyte losses that can matter at higher currents.
+
+Select **Compare rates** to keep your first discharge in blue and show a second terminal voltage as a dashed line. Choose another rate to change the dashed line. Each curve stops at its own cut-off time. Clear the checkbox to return to the original discharge.
+
+Move the pointer over the plot, tap it or use the arrow keys to inspect voltages. Choose **Code** for the corresponding Python example or **CSV** to download the data. Your browser runs an isothermal PyBaMM 26.12.0.0 model at 25 °C, compiled to WebAssembly. The Python example uses the default solver and may differ slightly in the last digits.
 
 ## Example notebooks
 
-If you would like to get started with PyBaMM, you may go through the [Getting Started notebooks](https://github.com/pybamm-team/PyBaMM/tree/develop/examples/) which introduce its basic features. You can launch the notebooks on Google Colab to run them on the cloud without having to install PyBaMM on your computer.
+Open a tutorial in Google Colab to run it in the cloud, or [download the notebooks](https://github.com/pybamm-team/PyBaMM/tree/main/docs/source/examples/notebooks/getting_started) to run them locally.
 
 - [Tutorial 1: How to run a model](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-1-how-to-run-a-model.ipynb)
 - [Tutorial 2: Compare models](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-2-compare-models.ipynb)

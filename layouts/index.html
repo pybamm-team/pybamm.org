@@ -1,0 +1,39 @@
+{{ define "main" }}
+  <main class="home">
+    {{ partial "hero.html" . }}
+    <section class="wrap capabilities">
+      <div class="section-heading">
+        <h2>What you can model</h2>
+        <a href="/battery-modelling/">Battery modelling guide →</a>
+      </div>
+      <div class="topics">
+        {{ range .Params.topics }}
+          <article>
+            <img src="{{ printf "images/home/%s.svg" .image | relURL }}" alt="" width="120" height="90">
+            <h3><a href="https://docs.pybamm.org/en/stable/source/examples/notebooks/{{ .notebook }}.html">{{ .title }} <span aria-hidden="true">↗</span></a></h3>
+            <p>{{ .text | markdownify }}</p>
+            <a class="run-notebook" href="https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/{{ .notebook }}.ipynb">Run in Colab<span class="visually-hidden"> — {{ .title }}</span> <span aria-hidden="true">↗</span></a>
+          </article>
+        {{ end }}
+      </div>
+    </section>
+    <section class="first-model">
+      <div class="wrap">
+        <div>
+          <h2>Your first simulation</h2>
+          <p>Start with a one-hour discharge using the Doyle–Fuller–Newman (DFN) model. Move the time slider in the Python plot to inspect lithium concentrations and electrode potentials.</p>
+          <a href="/learn/">Follow the tutorial →</a>
+        </div>
+        <div>{{ .Content }}</div>
+      </div>
+    </section>
+    <div class="wrap resources">
+      {{ range .Params.resources }}
+        <section>
+          <h2>{{ .title }}</h2>
+          {{ .text | markdownify }}
+        </section>
+      {{ end }}
+    </div>
+  </main>
+{{ end }}

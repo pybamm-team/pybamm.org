@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" stroke-linejoin="round" fill="none">
+  <defs>
+    <linearGradient id="fill" x2="0" y2="1">
+      <stop stop-color="#70b8ff"/><stop offset="1" stop-color="#cdeaff"/>
+    </linearGradient>
+    <path id="wave" d="M0 33C2 17 5 11 19 2L23 0c0 19 3 24 5 33 3-18 7-25 19-31l4-2c0 19 3 24 5 33 3-18 7-25 19-31l4-2c0 19 3 24 5 33Z"/>
+  </defs>
+  <g transform="matrix(1 .27 0 1 6 25)" stroke="#196bc1">
+    <path d="M0 37h86l21-24H21Z" fill="#9acbfe" fill-opacity=".2"/>
+    <path d="M0-6v43m28-43v43m28-43v43m28-43v43" stroke-dasharray="2 2" opacity=".65"/>
+    <use href="#wave" x="21" y="-24" fill="url(#fill)" fill-opacity=".65"/>
+    <use href="#wave" x="14" y="-16" fill="url(#fill)" fill-opacity=".65"/>
+    <use href="#wave" x="7" y="-8" fill="#ffdc72" fill-opacity=".9" stroke="#d69310"/>
+    <use href="#wave" fill="url(#fill)" fill-opacity=".85" stroke-width="1.4"/>
+    <path d="M0 33V-4m84 37h4" stroke-width="1.2"/>
+  </g>
+</svg>

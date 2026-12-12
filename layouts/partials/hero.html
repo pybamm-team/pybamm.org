@@ -1,34 +1,19 @@
-{{- /* Overrides the theme's hero: the title is the page's <h1>, and the hero
-       takes a list of buttons (params.hero.buttons) instead of a single one. */ -}}
-{{- $navbarLogo     := .Site.Params.navbarlogo }}
-{{- $hero           := .Site.Params.hero }}
-{{- $title          := index $hero "title" }}
-{{- $subtitle       := index $hero "subtitle" }}
-{{- $image          := index $hero "image" }}
-
-<section class="hero">
-  <div class="hero-container">
-      <div class="hero-content">
-          <div class="hero-title-content">
-              <h1 class="hero-title">
-                  {{ $title }}
-                  <img class="hero-logo dark-light" src="{{ printf "/images/%s" $image | relURL }}" alt="{{ $title }} logo. {{ $navbarLogo.altText }}">
-              </h1>
-              <div class="flex-column">
-                  {{ with $subtitle }}
-                  <div class="hero-subtitle">
-                      {{ . }}
-                  </div>
-                  {{ end }}
-                  {{ with index $hero "buttons" }}
-                  <div class="hero-cta">
-                      {{ range . }}
-                      <a href="{{ .link }}" class="cta-button{{ if .secondary }} cta-button-secondary{{ end }}">{{ .text }}</a>
-                      {{ end }}
-                  </div>
-                  {{ end }}
-              </div>
-          </div>
+<section class="intro">
+  <div class="wrap">
+    <div class="intro-copy">
+      {{ partial "news.html" . }}
+      <h1>Physics-based <br>battery modelling <br><span>in Python</span></h1>
+      <p>{{ .Params.intro }}</p>
+      <div class="intro-actions">
+        <a class="primary" href="/learn/">Get started
+          <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a href="https://docs.pybamm.org/">
+          <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/></svg>
+          Documentation
+        </a>
       </div>
+    </div>
+    {{ partial "discharge.html" . }}
   </div>
 </section>

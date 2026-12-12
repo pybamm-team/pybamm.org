@@ -31,7 +31,7 @@ PyBaMM now lives in a monorepo with three packages, released separately on PyPI:
 - `pybammsolvers` — the compiled IDAKLU solver. It was split out in 25.1 and is installed automatically with `pip install pybamm`.
 - `pybamm-model-zoo` — community- and partner-contributed models. It is optional: install it with `pip install pybamm-model-zoo`.
 
-Since 26.3, CasADi is no longer a required dependency of `pybamm`. See the [Ecosystem](/ecosystem/) page for more.
+Since 26.3, `pybamm` no longer declares CasADi directly. Installing `pybamm` still brings in CasADi through `pybammsolvers`. See the [Ecosystem](/ecosystem/) page for more.
 
 ## Changes that alter results
 
@@ -39,13 +39,13 @@ Since 26.3, CasADi is no longer a required dependency of `pybamm`. See the [Ecos
 Some recent changes alter simulation results without any change to your code. If you are comparing against older published results, check the two items below.
 {{< /admonition >}}
 
-**26.12: "heat of mixing" now defaults to "true".** The `"heat of mixing"` option now defaults to `"true"` in thermal lithium-ion models; the models log a warning when it is not set explicitly. To get the previous behaviour:
+**Heat of mixing in 26.12.** Thermal lithium-ion models now include heat of mixing by default, except when using MSMR open-circuit potentials. The default for lead-acid models is unchanged. To reproduce earlier lithium-ion results, set the option explicitly.
 
 ```python
 model = pybamm.lithium_ion.DFN({"thermal": "lumped", "heat of mixing": "false"})
 ```
 
-**26.12: particles are discretised differently.** Particles are now discretised with a symmetric polynomial Galerkin method using 6 states per particle, instead of 20 finite volumes. To keep the old scheme:
+**Particle discretisation in 26.12.** PyBaMM now uses a symmetric polynomial Galerkin method with 6 states per particle. The following example restores the previous scheme with 20 finite volumes.
 
 ```python
 model = pybamm.lithium_ion.DFN()
@@ -99,16 +99,16 @@ Older versions of PyBaMM also need a compatible Python version:
 
 | PyBaMM versions | Python |
 | --- | --- |
-| 0.4 | 3.6 – 3.9 |
-| 21.9 – 22.6 | 3.7 – 3.9 |
-| 22.10 – 23.1 | 3.8 – 3.9 |
-| 23.5 – 23.9 | 3.8 – 3.11 |
+| 0.4 – 21.8.post2 | 3.6 – 3.9 |
+| 21.9 – 22.9 | 3.7 – 3.9 |
+| 22.10 – 23.3 | 3.8 – 3.9 |
+| 23.4 – 23.9 | 3.8 – 3.11 |
 | 24.1 | 3.8 – 3.12 |
 | 24.5 – 25.6 | 3.9 – 3.12 |
 | 25.8 – 25.10 | 3.10 – 3.12 |
 | 25.12 | 3.10 – 3.13 |
-| 26.3 – 26.10.0 | 3.10 – 3.14 |
-| 26.10.1 | 3.10 – 3.15 |
+| 26.3 – 26.10.0.0 | 3.10 – 3.14 |
+| 26.10.1.0 – 26.10.1.1 | 3.10 – 3.15 |
 | 26.11 onwards | 3.11 – 3.15 |
 
 Documentation for older versions is available from the version menu on [docs.pybamm.org](https://docs.pybamm.org/) (for example [23.5](https://docs.pybamm.org/en/v23.5_a/)), and [GitHub releases](https://github.com/pybamm-team/PyBaMM/releases) list every version.

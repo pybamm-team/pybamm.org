@@ -1,0 +1,38 @@
+<nav id="nav" class="site-nav" aria-label="Main">
+  <div class="wrap">
+    {{ with .Site.Params.navbarlogo }}
+      <a class="brand" href="{{ .link }}"><img width="33" height="38" src="{{ printf "images/%s" .image | relURL }}" alt="">{{ .text }}</a>
+    {{ end }}
+    <div id="navbar-menu">
+      {{ range .Site.Params.navbar }}
+        {{ if .sublinks }}
+          <details>
+            <summary>{{ .title }}</summary>
+            <div class="menu-links">
+              {{ range .sublinks }}
+                <a href="{{ .url }}">{{ .title }}{{ if .is_external }} ↗{{ end }}</a>
+              {{ end }}
+            </div>
+          </details>
+        {{ else }}
+          <a href="{{ .url }}">{{ .title }}{{ if .is_external }} <span aria-hidden="true">↗</span>{{ end }}</a>
+        {{ end }}
+      {{ end }}
+    </div>
+    <div class="nav-actions">
+      {{ if .Site.Params.search }}
+        <button id="search-button" class="search-button" aria-label="Search">
+          <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+        </button>
+      {{ end }}
+      <button id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="line-icon light-theme" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg>
+        <svg class="line-icon dark-theme" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+      <a href="https://github.com/pybamm-team/PyBaMM" aria-label="PyBaMM on GitHub">{{ partial "svg-icon" "github" }}<span>GitHub</span></a>
+      <button class="navbar-burger" aria-label="Menu" aria-expanded="false" aria-controls="navbar-menu" data-target="navbar-menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>

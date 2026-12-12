@@ -1,32 +1,32 @@
-{{- /* Overrides the theme's news banner on the homepage: show the latest PyBaMM release.
-
-The version comes from PyPI at build time (not GitHub's "latest release", which can be a
-pybammsolvers or model zoo release in this monorepo). A scheduled workflow rebuilds the site
-daily so this stays current. If PyPI cannot be reached, the banner links to the release notes
-page instead, and the build carries on. */ -}}
+{{- /* Use PyPI so a model zoo or solver release cannot replace PyBaMM. */ -}}
 {{- $version := "" }}
 {{- $date := "" }}
 {{- with try (resources.GetRemote "https://pypi.org/pypi/pybamm/json") }}
   {{- with .Err }}
-    {{- warnf "Release banner: could not fetch the latest PyBaMM version from PyPI: %s" . }}
+    {{- warnf "Release banner: %s" . }}
   {{- else with .Value }}
-    {{- $data := . | transform.Unmarshal }}
-    {{- $version = $data.info.version }}
-    {{- with index $data.releases $version }}
-      {{- $date = (index . 0).upload_time | time.AsTime }}
+    {{- with try (transform.Unmarshal .) }}
+      {{- with .Err }}
+        {{- warnf "Release banner: %s" . }}
+      {{- else with .Value }}
+        {{- if and (reflect.IsMap .) (reflect.IsMap .info) }}
+          {{- $version = .info.version | default "" }}
+          {{- if and .urls (reflect.IsSlice .urls) (reflect.IsMap (index .urls 0)) }}
+            {{- with try (time.AsTime (index .urls 0).upload_time) }}
+              {{- with .Value }}{{ $date = .Format "2 January 2006" }}{{ end }}
+            {{- end }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
     {{- end }}
   {{- end }}
 {{- end }}
-<div class="news-container">
-  {{- if $version }}
-  <div class="news-title">
-    <a href="https://github.com/pybamm-team/PyBaMM/releases/tag/pybamm-v{{ $version }}">PyBaMM {{ $version }} is out</a>
-  </div>
-  <div class="news-date">
-    {{- with $date }}<time datetime="{{ .Format "2006-01-02" }}">{{ .Format "2 January 2006" }}</time> · {{ end -}}
-    <a href="{{ "changelog/" | relURL }}">Release notes</a> · <a href="{{ "upgrade/" | relURL }}">Coming from an older version?</a>
-  </div>
-  {{- else }}
-  <div class="news-title"><a href="{{ "changelog/" | relURL }}">PyBaMM release notes</a></div>
-  {{- end }}
+<div class="release">
+  {{ if $version }}
+    <a href="https://github.com/pybamm-team/PyBaMM/releases/tag/pybamm-v{{ $version }}" {{ with $date }}title="Released {{ . }}"{{ end }}>
+      <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.2"/></svg>
+      PyBaMM {{ $version }}
+    </a>
+  {{ end }}
+  <a href="{{ "changelog/" | relURL }}">Release notes <span aria-hidden="true">→</span></a>
 </div>
