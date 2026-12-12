@@ -31,6 +31,22 @@
   status = 301
 
 [[redirects]]
+  from = "/discussions"
+  to = "https://github.com/pybamm-team/PyBaMM/discussions"
+  status = 301
+
+# Removed pages
+[[redirects]]
+  from = "/premium"
+  to = "/donate/"
+  status = 301
+
+[[redirects]]
+  from = "/news/2025/10/01/user_questionnaire"
+  to = "/news/"
+  status = 301
+
+[[redirects]]
   from = "/conference"
   to = "https://eeg.engin.umich.edu/pybamm_conf/"
   status = 301

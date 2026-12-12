@@ -1,4 +1,4 @@
-baseURL: "https://www.pybamm.org"
+baseURL: "https://pybamm.org/"
 languageCode: "en-us"
 title: "PyBaMM" # site title
 theme: scientific-python-hugo-theme
@@ -7,6 +7,7 @@ DefaultContentLanguage: en
 disableKinds: ["term", "taxonomy"]
 enableEmoji: true
 enableInlineShortcodes: true
+enableRobotsTXT: true
 
 markup:
   highlight:
@@ -18,7 +19,7 @@ markup:
 
 params:
   title: PyBaMM website
-  description: "PyBaMM (Python Battery Mathematical Modelling) is an open-source battery simulation package written in Python."
+  description: "PyBaMM (Python Battery Mathematical Modelling) is an open-source Python package for fast, flexible physics-based battery simulation: lithium-ion DFN, SPM and SPMe models, degradation, thermal effects and more."
   author:
     name: PyBaMM Team
   search: true
@@ -28,7 +29,7 @@ params:
     javaScript: https://plausible.io/js/script.js
 
   images:
-    - /images/pybamm_icon.png
+    - /images/pybamm_social_card.png
 
   font:
     name: "Lato"
@@ -79,6 +80,8 @@ params:
           url: /community/
         - title: Get Involved
           url: /contribute/
+        - title: Ecosystem
+          url: /ecosystem/
         - title: Code of Conduct
           url: /code-of-conduct/
         - title: Roadmap
@@ -114,9 +117,6 @@ params:
     logo: pybamm_logo_whitetext.svg
     socialmediatitle: ""
     socialmedia:
-      - link: https://twitter.com/pybamm_/
-        icon: twitter
-
       - link: https://www.linkedin.com/company/pybamm/
         icon: linkedin
 
@@ -142,7 +142,7 @@ params:
 
           - text: Examples
             is_external: true
-            link: https://github.com/pybamm-team/PyBaMM/tree/develop/examples/
+            link: https://docs.pybamm.org/en/latest/source/examples/index.html
 
           - text: Documentation
             is_external: true
@@ -156,6 +156,13 @@ params:
         links:
           - text: Contact
             link: /community/
+
+          - text: Ask a question
+            is_external: true
+            link: https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a
+
+          - text: Ecosystem
+            link: /ecosystem/
 
           - text: Get involved
             link: /contribute/

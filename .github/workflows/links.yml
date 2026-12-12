@@ -67,8 +67,8 @@ jobs:
             --exclude "https://medium\.com"
             --exclude "https://opencollective\.com"
             --exclude "https://hub\.docker\.com"
-            --exclude "file://.*/(slack|benchmarks)"
-            --exclude "https://pybamm\.org/(slack|benchmarks)"
+            --exclude "file://.*/(slack|benchmarks|discussions)"
+            --exclude "https://pybamm\.org/(slack|benchmarks|discussions)"
             --exclude-path ./themes
             --exclude-path ./static/teams/contributors.html
             --exclude-path ./content/gsoc/
