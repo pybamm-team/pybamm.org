@@ -1,11 +1,11 @@
 {{ with .Site.Params.ask }}
 <dialog id="ask-panel" aria-label="Ask PyBaMM" data-pagefind-ignore>
   <div class="ask-chat">
-    <p role="status">Loading Ask PyBaMM…</p>
-    <iframe title="Ask PyBaMM about battery modelling" data-src="{{ .embed }}" data-questions="{{ .questions | jsonify }}" referrerpolicy="origin"></iframe>
+    <p role="status">Opening chat…</p>
+    <iframe title="Ask PyBaMM about battery modelling" data-questions="{{ .questions | jsonify }}" referrerpolicy="origin"></iframe>
   </div>
   <form method="dialog">
-    <a href="{{ .embed }}" target="_blank" rel="noopener">Open chat on Ionworks <span aria-hidden="true">↗</span></a>
+    <a href="{{ .embed }}" target="_blank" rel="noopener">New chat in another tab <span aria-hidden="true">↗</span></a>
     <button>Close</button>
   </form>
 </dialog>

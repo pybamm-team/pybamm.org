@@ -24,7 +24,7 @@
 #ask-panel {
   position: fixed;
   inset: 0;
-  width: min(30rem, 94vw);
+  width: min(36rem, var(--site-width));
   height: min(43rem, calc(100dvh - 7rem));
   max-width: none;
   max-height: none;
@@ -50,6 +50,10 @@ html:has(#ask-panel[open]) {
 .ask-chat {
   display: grid;
   place-items: center;
+  /* Match the light background of the hosted chat header. */
+  background: white;
+  color: #415668;
+  padding-top: 0.5rem;
 }
 .ask-chat > * {
   grid-area: 1 / 1;
@@ -63,15 +67,15 @@ html:has(#ask-panel[open]) {
 }
 .ask-chat p {
   font-size: 0.9rem;
-  color: var(--sub);
 }
 #ask-panel form {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 1.2rem;
+  padding: 0 1.25rem;
+  background: var(--wash);
   border-top: 1px solid var(--line);
-  font-size: 0.84rem;
+  font-size: 0.8125rem;
 }
 #ask-panel button {
   background: none;
@@ -79,7 +83,8 @@ html:has(#ask-panel[open]) {
   font: inherit;
   color: var(--blue);
   font-weight: 560;
-  padding: 0.85rem 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
   cursor: pointer;
 }
 #ask-panel button:hover {
@@ -102,6 +107,9 @@ html:has(#ask-panel[open]) {
     height: 100dvh;
     margin: auto;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  .ask-chat {
+    padding-top: max(0.625rem, env(safe-area-inset-top));
   }
 }
 @media (max-width: 480px) {

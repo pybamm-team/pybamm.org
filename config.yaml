@@ -67,9 +67,9 @@ params:
     url: &askURL https://ionworks.com/experts/expert/pybamm
     embed: https://ionworks.com/experts/embed?to=pybamm
     questions:
-      - How do I compare the SPM and DFN models?
-      - Which parameter sets come with PyBaMM?
-      - How do I run a drive cycle experiment?
+      - How do I compare SPM, SPMe and DFN?
+      - Which parameter set best fits my cell?
+      - How do I simulate a custom drive cycle?
 
   navbar:
     - title: Install

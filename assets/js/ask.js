@@ -5,10 +5,12 @@
   if (!panel?.showModal) return;
 
   const frame = panel.querySelector("iframe");
-  const url = new URL(frame.dataset.src);
+  const standalone = panel.querySelector("a");
+  const url = new URL(standalone.href);
   for (const question of JSON.parse(frame.dataset.questions)) {
     url.searchParams.append("s", question);
   }
+  standalone.href = url.href;
 
   function focusChat() {
     if (!panel.open) return;
