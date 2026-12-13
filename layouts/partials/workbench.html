@@ -1,0 +1,61 @@
+{{ $example := `import pybamm
+
+model = pybamm.lithium_ion.SPM()
+params = pybamm.ParameterValues("Chen2020")
+experiment = pybamm.Experiment([
+    "Discharge at 2C for 10 minutes",
+    "Rest for 10 minutes",
+])
+sim = pybamm.Simulation(
+    model, parameter_values=params, experiment=experiment
+)
+sim.solve()
+sim.plot(["Voltage [V]", "Current [A]"])` }}
+<div id="fallback">
+  <h2>Explore a discharge and rest</h2>
+  <p>Run this experiment in Python or enable JavaScript and WebAssembly to edit the profile in your browser.</p>
+  <pre><code>{{ $example }}</code></pre>
+</div>
+<figure class="lab" hidden>
+  <figcaption><h2>Lithium in the electrodes</h2><span id="stamp"></span></figcaption>
+  <div class="particles">
+    {{ range slice "Negative" "Positive" }}
+    <div class="electrode">
+      <canvas width="600" height="600" aria-hidden="true"></canvas>
+      <h3>{{ . }} particle</h3>
+      <div class="values"><span></span><span></span></div>
+    </div>
+    {{ end }}
+  </div>
+  <div class="contrast">
+    <span>Larger dots indicate more lithium.</span>
+    <label><input type="checkbox" id="boost" checked> 4× radial contrast</label>
+  </div>
+  <div class="voltage">
+    <button type="button" id="play">Play</button>
+    <span id="phase"></span>
+    <span class="voltage-value">Voltage <strong id="volt"></strong></span>
+  </div>
+  <div id="scope">
+    <svg viewBox="0 0 580 122" aria-hidden="true">
+      <g class="grid"></g>
+      <path class="trace" fill="none"/>
+      <g id="tracker"><path d="M0 0V96" stroke="currentColor"/><circle r="5"/></g>
+    </svg>
+    <input type="range" id="clock" min="0" max="1200" step="1" value="599" aria-label="Experiment time" title="Drag to inspect the experiment">
+  </div>
+  <div class="methods">
+    <a href="{{ "learn/#cell-discharge" | relURL }}">Single particle model · Chen2020</a>
+    <button type="button" id="show-model">Model &amp; Python</button>
+    <button type="button" id="csv">Download CSV</button>
+  </div>
+</figure>
+<dialog id="model-info" aria-labelledby="model-title">
+  <form method="dialog"><h2 id="model-title">About the model</h2><button>Close</button></form>
+  <p>Each bar sets one minute of current. Drag along the voltage plot to inspect a time or play the simulation at 30 times real speed. The model uses a representative particle in each electrode at constant temperature. It omits electrolyte gradients, so interpret high rates with care.</p>
+  <p>Inner and surface readings show lithium site occupancy at 27% and 100% of the particle radius. Dot area interpolates six radial samples. With 4× contrast, small differences around the midpoint of the two readings are magnified fourfold. The effect tapers near empty and full occupancy. Turn it off for proportional areas. The readings and CSV always use the original values.</p>
+  <p>The browser samples the new current at each step boundary. The Python solver may return the previous step at that exact instant.</p>
+  <div class="python-header"><h3>Run in Python</h3><button type="button" id="copy-code">Copy code</button></div>
+  <pre><code id="experiment"></code></pre>
+  <a href="{{ "learn/" | relURL }}">Install PyBaMM</a>
+</dialog>

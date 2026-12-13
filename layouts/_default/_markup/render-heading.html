@@ -1,0 +1,2 @@
+{{- $id := .Anchor | anchorize -}}
+<h{{ .Level }} id="{{ $id }}">{{ .Text | safeHTML }}<a class="headerlink" href="#{{ $id }}" aria-label="Link to {{ .PlainText }}" data-pagefind-ignore></a></h{{ .Level }}>

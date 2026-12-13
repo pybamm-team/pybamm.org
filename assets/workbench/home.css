@@ -1,0 +1,631 @@
+/* Loaded only on the homepage. */
+.home {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+}
+.home [hidden] {
+  display: none !important;
+}
+.home :is(h1, h2, h3, p, figure, pre) {
+  margin: 0;
+}
+.home :is(h1, h2, h3) {
+  color: var(--ink);
+  font-weight: 580;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.home h2 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+.home h3 {
+  font-size: 1.28rem;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+.home p {
+  color: var(--sub);
+  text-wrap: pretty;
+}
+.home a,
+.home button {
+  color: var(--blue);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.home :is(select, button, input) {
+  font: inherit;
+  cursor: pointer;
+  accent-color: var(--blue);
+}
+.home button,
+.home select {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--blue);
+  font-weight: 550;
+}
+.home select option {
+  color: var(--ink);
+  background: var(--paper);
+}
+.home a:hover,
+.home button:hover {
+  color: var(--ink);
+}
+.home .intro {
+  border-bottom: 1px solid var(--line);
+}
+.bench {
+  display: grid;
+  grid-template-columns: 44% 50%;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(2.5rem, 4vw, 4rem) 0;
+}
+.bench > * {
+  min-width: 0;
+}
+.release,
+.actions,
+.setting,
+.scale,
+.lab figcaption,
+.contrast,
+.voltage,
+.methods,
+#model-info form,
+.python-header,
+.section-title,
+.install {
+  display: flex;
+  align-items: center;
+}
+.setting,
+.scale,
+.lab figcaption,
+#model-info form,
+.python-header,
+.section-title,
+.install {
+  justify-content: space-between;
+}
+.release {
+  gap: 0.9rem;
+  font-size: 0.84rem;
+  margin-bottom: 1.3rem;
+}
+.release a:first-child:not(:only-child) {
+  color: var(--sub);
+  text-decoration: none;
+  font-weight: 480;
+}
+.release a:hover {
+  text-decoration: underline;
+}
+.home h1 {
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  line-height: 1.08;
+  font-weight: 560;
+  letter-spacing: -0.043em;
+  max-width: 9em;
+  text-wrap: balance;
+}
+.instructions > p {
+  max-width: 23.5em;
+  margin-top: 1.25rem;
+  font-size: clamp(1.06rem, 1.4vw, 1.19rem);
+  letter-spacing: -0.014em;
+  line-height: 1.65;
+}
+.actions {
+  margin-top: 1.5rem;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+}
+.actions .primary,
+#play {
+  background: var(--blue);
+  color: var(--paper);
+  padding: 0.75rem 1.32rem;
+  border-radius: 2px;
+  text-decoration: none;
+}
+.actions .primary:hover,
+#play:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+#fallback p {
+  margin: 1.25rem 0;
+}
+
+/* Current editor */
+.protocol {
+  margin-top: 1.9rem;
+  border-top: 1px solid var(--ink);
+  padding-top: 1rem;
+}
+.protocol h2,
+.lab h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.035em;
+}
+.home #preset {
+  font-size: 0.88rem;
+  padding: 0.3rem 0;
+}
+#load {
+  display: flex;
+  gap: 3px;
+  touch-action: none;
+  height: 5.125rem;
+  margin: 0.9rem 0 0.38rem;
+  user-select: none;
+}
+#load button {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(
+    to top,
+    var(--blue) max(3px, var(--high)),
+    var(--wash) max(3px, var(--high))
+  );
+  cursor: crosshair;
+}
+#load button.here {
+  box-shadow: inset 0 -5px var(--mark);
+}
+#load button:is(:hover, :focus-visible) {
+  --blue: var(--positive);
+}
+.scale,
+.values {
+  font: 0.8125rem var(--mono);
+  color: var(--sub);
+}
+.protocol p {
+  margin-top: 0.8rem;
+  font-size: 0.875rem;
+}
+
+/* Model output */
+.home .lab {
+  padding: 1.06rem 0 0.94rem;
+  border-block: 1px solid var(--ink);
+  background: none;
+  border-radius: 0;
+}
+.lab figcaption {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+#stamp {
+  font: 1.06rem var(--mono);
+  color: var(--blue);
+}
+.particles {
+  display: flex;
+  text-align: center;
+  padding-top: 0.94rem;
+}
+.electrode {
+  width: 50%;
+  color: var(--negative);
+}
+.electrode + div {
+  color: var(--positive);
+}
+.electrode canvas {
+  display: block;
+  width: min(80%, 220px);
+  margin: 0 auto 0.56rem;
+}
+.electrode h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: inherit;
+}
+.values {
+  margin-top: 0.5rem;
+  font-size: clamp(0.69rem, 1vw, 0.8125rem);
+  letter-spacing: -0.035em;
+}
+.values span {
+  white-space: nowrap;
+}
+.values span + span::before {
+  content: " · ";
+}
+.contrast {
+  justify-content: center;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  color: var(--sub);
+  margin: 0.9rem 0 1.05rem;
+}
+.contrast label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.contrast input {
+  margin: 0;
+  width: 0.94rem;
+  height: 0.94rem;
+}
+.voltage {
+  border-top: 1px solid var(--line);
+  padding: 0.88rem 0 0.5rem;
+  gap: 0.94rem;
+  font-size: 0.875rem;
+}
+.voltage-value {
+  margin-left: auto;
+  color: var(--sub);
+}
+.voltage-value strong {
+  margin-left: 0.5rem;
+  color: var(--ink);
+  font: 1rem var(--mono);
+}
+#play {
+  padding: 0.35rem;
+  width: 4.75rem;
+}
+#scope {
+  position: relative;
+  margin: 2px 0 0.88rem;
+}
+#scope svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+  font-size: 12.5px;
+}
+#scope text {
+  fill: var(--sub);
+}
+#scope .grid path {
+  stroke: var(--line);
+  stroke-dasharray: 2 3;
+}
+#scope .trace {
+  stroke: var(--blue);
+  stroke-width: 2.7;
+}
+#scope circle {
+  fill: var(--mark);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+#scope input {
+  opacity: 0;
+  margin: 0;
+  position: absolute;
+  top: 0;
+  left: 6.03%;
+  width: 91.38%;
+  height: 100%;
+  cursor: ew-resize;
+  appearance: none;
+}
+#scope input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 44px;
+}
+#scope input::-moz-range-thumb {
+  width: 1px;
+  height: 44px;
+}
+#scope:focus-within circle {
+  stroke: var(--positive);
+  stroke-width: 4;
+}
+.methods {
+  font-size: 0.8125rem;
+  gap: 1.25rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.82rem;
+}
+.methods a {
+  color: var(--sub);
+  text-decoration: none;
+  font-weight: 470;
+  margin-right: auto;
+}
+.methods a:hover {
+  text-decoration: underline;
+}
+.methods button {
+  text-decoration-color: var(--line);
+}
+#model-info {
+  color: var(--ink);
+  background: var(--paper);
+  padding: 2rem;
+  max-width: min(630px, 94vw);
+  border: 1px solid var(--line);
+  max-height: 85svh;
+}
+#model-info::backdrop {
+  background: #001320a6;
+}
+#model-info p,
+#model-info pre {
+  margin: 1rem 0;
+}
+#model-info p {
+  font-size: 0.94rem;
+}
+
+/* Notebook links and quick start */
+.capabilities {
+  padding: 3.25rem 0 4rem;
+}
+.section-title a {
+  font-size: 1rem;
+  text-decoration: none;
+}
+.section-title a:hover,
+.topics h3 a:hover {
+  text-decoration: underline;
+}
+.topics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4.5%;
+  margin-top: 2rem;
+}
+.topics article {
+  border-top: 1px solid var(--line);
+  padding-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.topic-plot {
+  width: 120px;
+  height: 90px;
+  color: var(--blue);
+  margin-bottom: 0.94rem;
+}
+.topics h3 a {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+.topics p {
+  margin: 0.56rem 0 0.94rem;
+  line-height: 1.65;
+}
+.colab {
+  margin-top: auto;
+  font-size: 0.9rem;
+}
+.quickstart {
+  border-top: 1px solid var(--ink);
+  padding: 3.4rem 0;
+  display: grid;
+  grid-template-columns: 0.9fr 1fr;
+  gap: 10%;
+}
+.quickstart p {
+  margin-top: 1.1rem;
+}
+.home .example,
+.home pre {
+  font: 0.875rem/1.6 var(--mono);
+  background: var(--wash);
+}
+.home code {
+  color: var(--ink);
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.install {
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.home pre {
+  padding: 1rem 1.25rem;
+  overflow: auto;
+  border: 0;
+}
+
+@media (max-width: 1120px) {
+  .bench {
+    grid-template-columns: 44% 52%;
+  }
+  .methods {
+    font-size: 0.75rem;
+    gap: 1rem;
+  }
+  .topics {
+    gap: 3%;
+  }
+}
+@media (max-width: 1000px) {
+  .bench,
+  .topics,
+  .quickstart {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .bench {
+    gap: 1.5rem;
+    padding: 2.4rem 0;
+  }
+  .home h1 {
+    font-size: clamp(2rem, 9.5vw, 3.5rem);
+  }
+  .release {
+    margin-bottom: 1rem;
+  }
+  .instructions > p {
+    margin-top: 1rem;
+    max-width: 530px;
+  }
+  .values {
+    font-size: 0.75rem;
+  }
+  .topics article {
+    position: relative;
+    padding-left: 135px;
+  }
+  .topic-plot {
+    position: absolute;
+    left: 0;
+    top: 0.75rem;
+  }
+}
+@media (max-width: 580px) {
+  .bench {
+    padding: 1.9rem 0;
+  }
+  .instructions > p {
+    font-size: 1rem;
+  }
+  .actions {
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    gap: 1.25rem;
+  }
+  .actions .primary {
+    padding: 0.7rem 0.9rem;
+  }
+  .home .lab {
+    padding: 1rem 0 0;
+    border-bottom: 0;
+  }
+  .lab h2,
+  .protocol h2 {
+    font-size: 1.05rem;
+  }
+  .protocol {
+    margin-top: 1.6rem;
+  }
+  .home #preset {
+    font-size: 0.82rem;
+  }
+  #stamp {
+    font-size: 0.94rem;
+  }
+  .electrode h3 {
+    font-size: 0.875rem;
+  }
+  .values {
+    font-size: 0.7rem;
+    margin: 0.38rem auto;
+    line-height: 1.5;
+  }
+  .values span {
+    display: block;
+  }
+  .values span + span::before {
+    content: none;
+  }
+  .electrode canvas {
+    width: 93%;
+  }
+  .contrast {
+    gap: 0.5rem;
+    font-size: 0.8rem;
+  }
+  .protocol p {
+    font-size: 0.8125rem;
+  }
+  .voltage {
+    gap: 0.6rem;
+    font-size: 0.8125rem;
+  }
+  .voltage strong {
+    font-size: 0.875rem;
+    margin-left: 2px;
+  }
+  #play {
+    width: 3.75rem;
+  }
+  #scope svg {
+    font-size: 18px;
+  }
+  .methods {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.6rem;
+  }
+  .methods a {
+    grid-column: 1/-1;
+  }
+  .methods button:first-of-type {
+    justify-self: start;
+  }
+  .methods button:last-of-type {
+    justify-self: end;
+  }
+  .section-title {
+    display: block;
+  }
+  .section-title h2,
+  .quickstart h2 {
+    font-size: 1.8rem;
+    margin-bottom: 0.6rem;
+  }
+  .section-title a {
+    font-size: 0.875rem;
+  }
+  .capabilities,
+  .quickstart {
+    padding: 1.9rem 0;
+  }
+  .topics {
+    margin-top: 1.25rem;
+  }
+  .topics article {
+    padding-left: 0;
+    padding-top: 0.94rem;
+  }
+  .topic-plot {
+    position: static;
+    width: 100px;
+    height: 65px;
+    margin-bottom: 0.63rem;
+  }
+  .home .example,
+  .home pre {
+    font-size: 0.75rem;
+  }
+  .install,
+  .home pre {
+    padding: 0.75rem;
+  }
+  #model-info {
+    padding: 1.25rem;
+  }
+  #model-info pre,
+  #fallback pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 360px) {
+  .voltage-value {
+    font-size: 0;
+  }
+  .actions {
+    gap: 0.88rem;
+  }
+  .scale {
+    font-size: 0.7rem;
+  }
+}

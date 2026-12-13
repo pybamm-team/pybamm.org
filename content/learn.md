@@ -3,21 +3,21 @@ title: Get started with PyBaMM
 summary: Install PyBaMM, run a lithium-ion discharge in Python and explore battery models with interactive notebooks.
 ---
 
-## Install PyBaMM
+Run your first battery simulation in Python, or open the [example notebooks](#example-notebooks) in Google Colab without installing anything.
 
-For a first simulation on Windows, macOS or Linux, install PyBaMM with plotting support in a virtual environment.
+## Installation instructions
+
+For the simulation below, install PyBaMM with its plotting dependencies on Windows, macOS or Linux.
 
 ```bash
 pip install "pybamm[plot]"
 ```
 
-For a project managed with `uv`, use `uv add "pybamm[plot]"`. With conda, use `conda install -c conda-forge pybamm`. For a minimal installation without plotting, use `pip install pybamm` or `conda install -c conda-forge pybamm-base`.
+If you use `uv`, run `uv add "pybamm[plot]"`. For the base package with Conda, run `conda install -c conda-forge pybamm-base`. See the [installation guide](https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html) for platform details and building from source.
 
-The [installation guide](https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html) covers virtual environments, optional dependencies and building from source.
+## Your first simulation
 
-## Run a model
-
-This example simulates a lithium-ion cell for up to an hour with the Doyle–Fuller–Newman model. Use the slider in the plot to explore the solution over time. The [battery modelling guide](/battery-modelling/) explains when to choose this model.
+Run this Python example for a one-hour discharge using the Doyle–Fuller–Newman (DFN) model. The [battery modelling guide](/battery-modelling/) explains when to choose this model.
 
 ```python
 import pybamm
@@ -28,25 +28,29 @@ sim.solve([0, 3600])
 sim.plot()
 ```
 
-{{< figure
-  src="/images/home/quickstart.png"
-  alt="DFN simulation halfway through discharge, showing lithium concentrations, current, potentials and cell voltage"
-  width=900
->}}
+{{< figure src="/images/home/quickstart.png" alt="A DFN simulation showing particle concentrations, electrolyte concentrations, potentials, current and voltage halfway through a discharge" width=900 >}}
 
 ## Cell discharge
 
-In the [interactive example](/#demo-title), change the discharge rate to see how long a lithium-ion cell can deliver current before it reaches 2.5 V. The Chen2020 cell has a nominal capacity of 5 Ah. At 1C the current is 5 A, and at 2C it doubles to 10 A.
+The [homepage experiment](/#home-title) uses the single particle model (SPM)
+with Chen2020 parameters. It represents each electrode by one spherical
+particle. During discharge, lithium leaves the negative particle and enters
+the positive one. During rest, diffusion reduces the differences between the
+inner and surface concentrations.
 
-The blue line shows the terminal voltage under load. The dashed line shows the open-circuit voltage calculated from the average lithium concentration in each electrode. The gap reflects the effects of diffusion and reaction kinetics in the single particle model (SPM). The SPM assumes a uniform electrolyte concentration, so it misses electrolyte losses that can matter at higher currents.
+Press **Play** just before the ten-minute mark to see the voltage recover
+when the current stops. Scrub the voltage curve to compare times, or draw
+a new load profile. The **4× radial contrast** control magnifies differences
+in dot area for visibility. The percentages always report the simulated
+fraction of occupied lithium sites.
 
-Select **Compare rates** to keep your first discharge in blue and show a second terminal voltage as a dashed line. Choose another rate to change the dashed line. Each curve stops at its own cut-off time. Clear the checkbox to return to the original discharge.
-
-Move the pointer over the plot, tap it or use the arrow keys to inspect voltages. Choose **Code** for the corresponding Python example or **CSV** to download the data. Your browser runs an isothermal PyBaMM 26.12.0.0 model at 25 °C, compiled to WebAssembly. The Python example uses the default solver and may differ slightly in the last digits.
+For the same experiment in Python, select **Model & Python**. The SPM omits
+electrolyte gradients. To explore their influence on voltage, compare the
+SPM with the single particle model with electrolyte (SPMe) in Tutorial 2.
 
 ## Example notebooks
 
-Open a tutorial in Google Colab to run it in the cloud, or [download the notebooks](https://github.com/pybamm-team/PyBaMM/tree/main/docs/source/examples/notebooks/getting_started) to run them locally.
+Open a tutorial in Google Colab or browse the [full notebook collection](https://docs.pybamm.org/en/stable/source/examples/index.html).
 
 - [Tutorial 1: How to run a model](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-1-how-to-run-a-model.ipynb)
 - [Tutorial 2: Compare models](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-2-compare-models.ipynb)
@@ -58,11 +62,9 @@ Open a tutorial in Google Colab to run it in the cloud, or [download the noteboo
 - [Tutorial 8: Solver options](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-8-solver-options.ipynb)
 - [Tutorial 9: Changing the mesh](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-9-changing-the-mesh.ipynb)
 
-For more resources, please refer to the [Examples section](https://docs.pybamm.org/en/latest/source/examples/index.html) in the PyBaMM documentation, and to the notebooks and recordings from past workshops and conferences on the [Training](/training/) page.
+The [Training](/training/) page includes recordings and notebooks from workshops and conferences.
 
-{{< admonition hint >}}
-Used PyBaMM before? [Coming back to PyBaMM?](/upgrade/) explains what has changed and how to update older code.
-{{< /admonition >}}
+Returning to PyBaMM? The [upgrade guide](/upgrade/) explains how to update older code.
 
 ## Get help
 

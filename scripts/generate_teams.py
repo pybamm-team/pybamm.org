@@ -15,6 +15,7 @@ import os
 import string
 import subprocess
 import sys
+from html import escape
 from pathlib import Path
 
 import requests
@@ -299,27 +300,29 @@ def create_team_id(team_name: str) -> str:
 
 team_template = string.Template(
     """
-<h3 id="${team_id}">${team_name}<a class="headerlink" href="#${team_id}" title="Link to this heading">#</a></h3>
-<div class="sd-container-fluid sd-mb-4 false">
-    <div class="sd-row sd-row-cols-2 sd-row-cols-xs-2 sd-row-cols-sm-3 sd-row-cols-md-4 sd-row-cols-lg-5 sd-g-2 sd-g-xs-2 sd-g-sm-3 sd-g-md-4 sd-g-lg-5">${members}</div>
-</div>
+<h2 id="${team_id}">${team_name}<a class="headerlink" href="#${team_id}" aria-label="Link to this heading" data-pagefind-ignore></a></h2>
+<ul class="members">${members}</ul>
 """
 )
 
-# Displays the members of a specific team
 member_template = string.Template(
     """
-        <div class="sd-col sd-d-flex-row">
-            <div class="sd-card sd-w-100 sd-shadow-sm sd-card-hover text-center">
-                <div class="sd-card-body">
-                <img src="${avatarUrl}" alt="Avatar of ${name}"/>
-                    ${name}
-                </div>
-            <a class="sd-stretched-link" href="${url}"></a>
-            </div>
-        </div>
+  <li><a href="${url}">
+    <img src="${avatarUrl}" width="80" height="80" loading="lazy" alt="">
+    ${name}
+  </a></li>
 """
 )
+
+
+def render_member(user: dict[str, str]) -> str:
+    """Render a named profile link with a decorative avatar."""
+    return member_template.substitute(
+        url=escape(user["html_url"]),
+        avatarUrl=escape(user["avatar_url"]),
+        name=escape(user["name"]),
+    )
+
 
 # Generate the HTML in static/teams/maintainers.html, overwriting as necessary
 print("Generating maintainers...")
@@ -330,16 +333,7 @@ with open("static/teams/maintainers.html", "w") as file:
         team_template.substitute(
             team_name=team_name,
             team_id=create_team_id(team_name),
-            members="".join(
-                [
-                    member_template.substitute(
-                        url=maintainer["html_url"],
-                        avatarUrl=maintainer["avatar_url"],
-                        name=maintainer["name"],
-                    )
-                    for maintainer in get_maintainers()
-                ]
-            ),
+            members="".join(map(render_member, get_maintainers())),
         )
     )
 
@@ -352,16 +346,7 @@ with open("static/teams/emeritus-maintainers.html", "w") as file:
         team_template.substitute(
             team_name=team_name,
             team_id=create_team_id(team_name),
-            members="".join(
-                [
-                    member_template.substitute(
-                        url=emeritus_maintainer["html_url"],
-                        avatarUrl=emeritus_maintainer["avatar_url"],
-                        name=emeritus_maintainer["name"],
-                    )
-                    for emeritus_maintainer in get_emeritus_maintainers()
-                ]
-            ),
+            members="".join(map(render_member, get_emeritus_maintainers())),
         )
     )
 
@@ -374,16 +359,7 @@ with open("static/teams/maintainer-trainees.html", "w") as file:
         team_template.substitute(
             team_name=team_name,
             team_id=create_team_id(team_name),
-            members="".join(
-                [
-                    member_template.substitute(
-                        url=maintainer_trainee["html_url"],
-                        avatarUrl=maintainer_trainee["avatar_url"],
-                        name=maintainer_trainee["name"],
-                    )
-                    for maintainer_trainee in get_maintainer_trainees()
-                ]
-            ),
+            members="".join(map(render_member, get_maintainer_trainees())),
         )
     )
 
@@ -398,16 +374,7 @@ with open("static/teams/gsoc-students.html", "w") as file:
             team_template.substitute(
                 team_name=team_name,
                 team_id=create_team_id(team_name),
-                members="".join(
-                    [
-                        member_template.substitute(
-                            url=contributor["html_url"],
-                            avatarUrl=contributor["avatar_url"],
-                            name=contributor["name"],
-                        )
-                        for contributor in gsoc_students
-                    ]
-                ),
+                members="".join(map(render_member, gsoc_students)),
             )
         )
 
@@ -420,16 +387,7 @@ with open("static/teams/past-gsoc-students.html", "w") as file:
         team_template.substitute(
             team_name=team_name,
             team_id=create_team_id(team_name),
-            members="".join(
-                [
-                    member_template.substitute(
-                        url=contributor["html_url"],
-                        avatarUrl=contributor["avatar_url"],
-                        name=contributor["name"],
-                    )
-                    for contributor in get_past_gsoc_students()
-                ]
-            ),
+            members="".join(map(render_member, get_past_gsoc_students())),
         )
     )
 
@@ -441,16 +399,7 @@ with open("static/teams/contributors.html", "w") as file:
         team_template.substitute(
             team_name=team_name,
             team_id=create_team_id(team_name),
-            members="".join(
-                [
-                    member_template.substitute(
-                        url=contributor["html_url"],
-                        avatarUrl=contributor["avatar_url"],
-                        name=contributor["name"],
-                    )
-                    for contributor in get_contributors()
-                ]
-            ),
+            members="".join(map(render_member, get_contributors())),
         )
     )
 

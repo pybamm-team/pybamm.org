@@ -1,39 +1,35 @@
 {{ define "main" }}
-  <main class="home">
-    {{ partial "hero.html" . }}
-    <section class="wrap capabilities">
-      <div class="section-heading">
-        <h2>What you can model</h2>
-        <a href="/battery-modelling/">Battery modelling guide →</a>
-      </div>
-      <div class="topics">
-        {{ range .Params.topics }}
-          <article>
-            <img src="{{ printf "images/home/%s.svg" .image | relURL }}" alt="" width="120" height="90">
-            <h3><a href="https://docs.pybamm.org/en/stable/source/examples/notebooks/{{ .notebook }}.html">{{ .title }} <span aria-hidden="true">↗</span></a></h3>
-            <p>{{ .text | markdownify }}</p>
-            <a class="run-notebook" href="https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/{{ .notebook }}.ipynb">Run in Colab<span class="visually-hidden"> — {{ .title }}</span> <span aria-hidden="true">↗</span></a>
-          </article>
-        {{ end }}
-      </div>
-    </section>
-    <section class="first-model">
-      <div class="wrap">
-        <div>
-          <h2>Your first simulation</h2>
-          <p>Start with a one-hour discharge using the Doyle–Fuller–Newman (DFN) model. Move the time slider in the Python plot to inspect lithium concentrations and electrode potentials.</p>
-          <a href="/learn/">Follow the tutorial →</a>
-        </div>
-        <div>{{ .Content }}</div>
-      </div>
-    </section>
-    <div class="wrap resources">
-      {{ range .Params.resources }}
-        <section>
-          <h2>{{ .title }}</h2>
-          {{ .text | markdownify }}
-        </section>
+<main id="main" class="home" tabindex="-1">
+  {{ partial "hero.html" . }}
+
+  <section class="site-width capabilities" aria-labelledby="topics-title">
+    <div class="section-title">
+      <h2 id="topics-title">What you can model</h2>
+      <a href="{{ "learn/#example-notebooks" | relURL }}">Example notebooks</a>
+    </div>
+    <div class="topics">
+      {{ range .Params.topics }}
+      <article>
+        {{ partial "topic-plot.html" .plot }}
+        <h3><a href="https://docs.pybamm.org/en/stable/source/examples/notebooks/{{ .notebook }}.html">{{ .title }}</a></h3>
+        <p>{{ .description | markdownify }}</p>
+        <a class="colab" href="https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/{{ .notebook }}.ipynb" aria-label="Run {{ .title }} in Colab">Run in Colab</a>
+      </article>
       {{ end }}
     </div>
-  </main>
+  </section>
+
+  <section class="site-width quickstart">
+    <div>{{ .Content }}</div>
+    <div class="example">
+      <div class="install"><code>pip install "pybamm[plot]"</code><button hidden type="button" id="copy-install">Copy</button></div>
+      <pre><code>import pybamm
+
+model = pybamm.lithium_ion.DFN()
+sim = pybamm.Simulation(model)
+sim.solve([0, 3600])
+sim.plot()</code></pre>
+    </div>
+  </section>
+</main>
 {{ end }}

@@ -23,7 +23,7 @@ donations and how you can support, please see the [Donate](/donate/) page.
 
 ### PyBaMM and Ionworks
 
-Members of the PyBaMM core team founded [Ionworks](https://ionworks.com/), which offers commercial support and custom development. Several Ionworks employees maintain PyBaMM as part of their work. Ionworks publishes [open-source tools for PyBaMM](/ecosystem/#ionworks-open-source-tools) and hosts the “Ask PyBaMM” assistant on this site.
+Members of the PyBaMM core team founded [Ionworks](https://ionworks.com/), which offers commercial support and custom development. Several Ionworks employees maintain PyBaMM as part of their work. Ionworks publishes [open-source tools for PyBaMM](/ecosystem/#ionworks-open-source-tools) and hosts the [Ask PyBaMM](https://ionworks.com/experts/expert/pybamm) assistant on this site.
 
 PyBaMM is an independent open-source project released under the BSD 3-Clause licence. NumFOCUS is its fiscal sponsor. The [governance document](/governance/) explains how contributors and the Steering Council make decisions. [Anyone can contribute](/contribute/).
 

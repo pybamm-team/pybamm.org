@@ -91,32 +91,49 @@ summary: "Summary of the news item"
 ---
 ```
 
-News items appear at `/news/`. The homepage release link uses the latest PyBaMM version on PyPI, fetched at build time. If the version is unavailable, visitors can still open the release notes. The daily rebuild workflow uses the Netlify build hook in the `NETLIFY_BUILD_HOOK` repository secret.
+News items appear on the News page. The homepage links to the latest PyBaMM release on PyPI. If the lookup fails, it still links to the release notes. The daily rebuild workflow uses the Netlify build hook in the `NETLIFY_BUILD_HOOK` repository secret.
 
-## Homepage discharge example
+## Homepage and browser model
 
-Hugo bundles `assets/discharge/plot.js` and the prebuilt `spm.wasm` only on the
-homepage. Regular builds need no Python packages or compiler for the example.
-The browser evaluates a PyBaMM single particle model for a 5 Ah Chen2020 cell
-at 25 °C. It accepts a constant positive discharge rate and stops at 2.5 V.
-Compare rates runs the same model twice and plots both terminal voltages on a
-shared time axis. The CSV includes a C-rate column in this mode and each
-discharge ends at its own cut-off. The Code view reproduces the selected
-experiment in Python. All simulation data stays in the browser.
+The homepage uses `layouts/index.html` and the introduction and notebook entries in
+`content/_index.md`. Edit the calls to action in `params.hero.buttons` in
+`config.yaml`. The three small plots are schematic notebook illustrations.
+The particle diagrams and voltage trace use live simulation results.
 
-To check the shipped binary against PyBaMM, install Node and run
-`uv run scripts/build_spm.py --check`. To regenerate it, put a WebAssembly-capable
-Clang and `wasm-ld` on your PATH and run `uv run scripts/build_spm.py`. The
-script exports the discretised equations via CasADi, compiles them and tests
-all five rates before replacing the binary. It compares both voltage traces
-with IDAKLU at every whole second to within 0.1 mV and the time to cut-off
-to within one second.
+Hugo fingerprints and serves the prebuilt module in `assets/workbench/spm.wasm`.
+Normal site builds need no model compiler. If the module cannot load, the
+homepage shows a runnable Python experiment. The interactive view uses an
+isothermal single particle model with Chen2020 parameters and one-second
+constant-current steps. The contrast checkbox affects only the particle rendering.
 
-The one-second matrix exponential is specific to linear, constant-coefficient
-diffusion at constant current. Revisit it before changing the model or parameter
-set. Keep the model version and assumptions in `content/learn.md`, the worked
-example in `content/battery-modelling.md`, the Python snippets in
-`layouts/partials/discharge.html` and the validation rates in sync.
+To change the model, edit `scripts/build_workbench.py`. Regenerate the module
+with Clang (wasm32 target) and wasm-ld on your PATH, then check it using Node.js
+and PyBaMM. Run both commands from the repository root with uv installed.
+
+```sh
+uv run scripts/build_workbench.py
+uv run scripts/check_workbench.py
+```
+
+The second command can run independently. It compares the shipped module's
+CSV data with the Python snippets generated for the three presets, a custom
+load, full discharge current and rest. At a change of current, the CSV
+samples the new step. The check evaluates the Python solution just after
+the boundary to use the same convention.
+
+## Ask PyBaMM
+
+Edit the three suggested questions under `params.ask.questions` in `config.yaml`.
+The header, footer and article links to `params.ask.url` open one dialog per page.
+The site loads the [Ionworks chat](https://ionworks.com/experts/expert/pybamm)
+on first use. Keeping its iframe mounted preserves drafts when the dialog
+closes. Navigating to another page creates a new session.
+
+To check the integration, open Ask PyBaMM, type a draft, press Escape and
+reopen it from the footer. The draft should still be there. The dialog also
+provides a direct link for browsers that block third-party frames.
+
+## Fonts
 
 The site uses the Latin variable weight file from `@fontsource-variable/inter`
 5.3.2. Its SIL Open Font License is in `static/fonts/Inter-LICENSE.txt`.

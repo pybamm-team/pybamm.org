@@ -18,8 +18,8 @@ caches:
 
 markup:
   highlight:
+    # Use the theme’s light and dark Chroma palettes.
     noClasses: false
-    style: github-dark
   goldmark:
     renderer:
       unsafe: true
@@ -38,6 +38,11 @@ params:
   images:
     - /images/pybamm_social_card.png
 
+  style:
+    vars:
+      highlightColor: "#004811"
+      menuHighlightColor: "#5CA038"
+
   # https://gohugo.io/shortcodes/youtube/#privacy
   privacy:
     youTube:
@@ -49,6 +54,22 @@ params:
     altText: The PyBaMM logo, with a battery of cells with the electrodes stacked in the standard Python blue and yellow colours
     text: PyBaMM
     link: /
+
+  hero:
+    buttons:
+      - text: Get started
+        link: /learn/
+      - text: Documentation
+        link: https://docs.pybamm.org/
+        secondary: true
+
+  ask:
+    url: &askURL https://ionworks.com/experts/expert/pybamm
+    embed: https://ionworks.com/experts/embed?to=pybamm
+    questions:
+      - How do I compare SPM, SPMe and DFN?
+      - Which parameter set best fits my cell?
+      - How do I simulate a custom drive cycle?
 
   navbar:
     - title: Install
@@ -66,18 +87,18 @@ params:
           url: /battery-modelling/
         - title: Training material
           url: /training/
-        - title: Coming back to PyBaMM?
+        - title: Upgrading
           url: /upgrade/
         - title: Release notes
           url: /changelog/
-        - title: Citing PyBaMM
+        - title: Cite PyBaMM
           url: /publications/
 
     - title: Community
       sublinks:
         - title: Contact
           url: /community/
-        - title: Get involved
+        - title: Contribute
           url: /contribute/
         - title: Ecosystem
           url: /ecosystem/
@@ -112,87 +133,74 @@ params:
     - title: Jobs
       url: /jobs/
 
+    - title: GitHub
+      url: https://github.com/pybamm-team/PyBaMM
+      is_external: true
+
   footer:
-    logo: pybamm_logo_whitetext.svg
-    socialmediatitle: ""
     socialmedia:
-      - link: https://www.linkedin.com/company/pybamm/
+      - text: GitHub
+        link: https://github.com/pybamm-team/
+        icon: github
+      - text: LinkedIn
+        link: https://www.linkedin.com/company/pybamm/
         icon: linkedin
-
-      - link: https://bsky.app/profile/pybamm.org/
+      - text: Bluesky
+        link: https://bsky.app/profile/pybamm.org/
         icon: bluesky
-
-      - link: https://www.youtube.com/@pybamm_/
+      - text: YouTube
+        link: https://www.youtube.com/@pybamm_/
         icon: youtube
 
-      - link: https://github.com/pybamm-team/
-        icon: github
-
     quicklinks:
-      column1:
-        title: ""
+      - title: Learn
         links:
-          - text: Install PyBaMM
-            is_external: true
-            link: https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html
-
-          - text: Getting started
+          - text: Get started
             link: /learn/
-
           - text: Battery modelling guide
             link: /battery-modelling/
-
-          - text: Upgrading
-            link: /upgrade/
-
+          - text: Install PyBaMM
+            link: https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html
+          - text: Documentation
+            link: https://docs.pybamm.org/
+          - text: Examples
+            link: https://docs.pybamm.org/en/latest/source/examples/index.html
           - text: Training
             link: /training/
 
-          - text: Examples
-            is_external: true
-            link: https://docs.pybamm.org/en/latest/source/examples/index.html
-
-          - text: Documentation
-            is_external: true
-            link: https://docs.pybamm.org/
-
+      - title: Resources
+        links:
+          - text: Cite PyBaMM
+            link: /publications/
+          - text: Upgrading
+            link: /upgrade/
           - text: Release notes
             link: /changelog/
-
-      column2:
-        title: ""
-        links:
-          - text: Contact
-            link: /community/
-
-          - text: Ask a question
-            is_external: true
-            link: https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a
-
           - text: Ecosystem
             link: /ecosystem/
 
-          - text: Get involved
+      - title: Community
+        links:
+          - text: Contact
+            link: /community/
+          - text: GitHub Q&A
+            link: https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a
+          - text: Ask PyBaMM
+            link: *askURL
+          - text: Contribute
             link: /contribute/
+          - text: Conference
+            link: /conference/
 
-          - text: Ionworks
-            is_external: true
-            link: https://ionworks.com/
-
-          - text: News
-            link: /news/
-
-      column3:
-        title: ""
+      - title: Project
         links:
           - text: About PyBaMM
             link: /about/
-
-          - text: Citing PyBaMM
-            link: /publications/
-
           - text: Teams
             link: /teams/
-
           - text: Governance
             link: /governance/
+          - text: News
+            link: /news/
+          - text: Ionworks
+            link: https://ionworks.com/

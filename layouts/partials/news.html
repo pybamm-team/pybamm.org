@@ -1,32 +1,21 @@
-{{- /* Use PyPI so a model zoo or solver release cannot replace PyBaMM. */ -}}
-{{- $version := "" }}
-{{- $date := "" }}
-{{- with try (resources.GetRemote "https://pypi.org/pypi/pybamm/json") }}
-  {{- with .Err }}
-    {{- warnf "Release banner: %s" . }}
-  {{- else with .Value }}
-    {{- with try (transform.Unmarshal .) }}
-      {{- with .Err }}
-        {{- warnf "Release banner: %s" . }}
-      {{- else with .Value }}
-        {{- if and (reflect.IsMap .) (reflect.IsMap .info) }}
-          {{- $version = .info.version | default "" }}
-          {{- if and .urls (reflect.IsSlice .urls) (reflect.IsMap (index .urls 0)) }}
-            {{- with try (time.AsTime (index .urls 0).upload_time) }}
-              {{- with .Value }}{{ $date = .Format "2 January 2006" }}{{ end }}
+{{- /* The PyBaMM monorepo also releases other packages, so look up this package on PyPI. */ -}}
+<div class="release">
+  {{- with try (resources.GetRemote "https://pypi.org/pypi/pybamm/json") }}
+    {{- with .Value }}
+      {{- with try (transform.Unmarshal .) }}
+        {{- if reflect.IsMap .Value }}
+          {{- with .Value.info }}
+            {{- if reflect.IsMap . }}
+              {{- with .version }}
+                <a href="https://github.com/pybamm-team/PyBaMM/releases/tag/pybamm-v{{ . }}">PyBaMM {{ . }}</a>
+              {{- end }}
             {{- end }}
           {{- end }}
         {{- end }}
       {{- end }}
+    {{- else with .Err }}
+      {{- warnf "Unable to fetch the PyBaMM release from PyPI: %s" . }}
     {{- end }}
   {{- end }}
-{{- end }}
-<div class="release">
-  {{ if $version }}
-    <a href="https://github.com/pybamm-team/PyBaMM/releases/tag/pybamm-v{{ $version }}" {{ with $date }}title="Released {{ . }}"{{ end }}>
-      <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.2"/></svg>
-      PyBaMM {{ $version }}
-    </a>
-  {{ end }}
-  <a href="{{ "changelog/" | relURL }}">Release notes <span aria-hidden="true">→</span></a>
+  <a href="{{ "changelog/" | relURL }}">Release notes</a>
 </div>

@@ -8,7 +8,23 @@ Battery modelling uses mathematical equations to predict how a cell responds to 
 
 ## How does discharge rate affect usable capacity?
 
-Try the [interactive discharge](/#demo-title). Select **1C**, then **Compare rates** to see the same lithium-ion cell discharge at **2C**. Both simulations start from the same state at 25 °C and stop when the terminal voltage reaches 2.5 V.
+Run this Python example to discharge the same lithium-ion cell at **1C** and **2C**. Both simulations start from the same state at 25 °C and stop when the terminal voltage reaches 2.5 V.
+
+```python
+import pybamm
+
+params = pybamm.ParameterValues("Chen2020")
+rates = [1, 2]
+sims = []
+for rate in rates:
+    sim = pybamm.Simulation(
+        pybamm.lithium_ion.SPM(),
+        parameter_values=params, C_rate=rate)
+    sim.solve([0, 8000])
+    sims.append(sim)
+pybamm.dynamic_plot(sims, ["Voltage [V]"],
+    labels=[f"{r}C" for r in rates])
+```
 
 The cell has a nominal capacity of 5 ampere-hours (Ah), so 1C draws 5 A. At constant current, the charge delivered in Ah is the current in amperes multiplied by the time in hours.
 
@@ -19,7 +35,7 @@ The cell has a nominal capacity of 5 ampere-hours (Ah), so 1C draws 5 A. At cons
 
 Doubling the current more than halves the run time. At higher current, larger voltage losses from reaction kinetics and diffusion cause the cell to reach the cut-off earlier. That leaves some charge unused. This difference alone does not indicate permanent capacity loss.
 
-These are predictions from PyBaMM's single particle model with the Chen2020 parameters. The model assumes a uniform electrolyte concentration, which can make its voltage predictions too optimistic at high currents.
+These are predictions from PyBaMM's single particle model with the Chen2020 parameters. The model assumes a uniform electrolyte concentration, which can make its voltage predictions too optimistic at high currents. To watch lithium move between the electrode particles under a load you draw, try the [homepage experiment](/#home-title).
 
 ## Which battery model should I use?
 

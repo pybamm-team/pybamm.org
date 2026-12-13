@@ -1,0 +1,60 @@
+// Use the same chat frame and focus/close messages as the Ionworks widget.
+// Keeping the frame mounted preserves the conversation while reading the page.
+(() => {
+  const panel = document.querySelector("#ask-panel");
+  if (!panel?.showModal) return;
+
+  const frame = panel.querySelector("iframe");
+  const standalone = panel.querySelector("a");
+  const url = new URL(standalone.href);
+  for (const question of JSON.parse(frame.dataset.questions)) {
+    url.searchParams.append("s", question);
+  }
+  standalone.href = url.href;
+
+  function focusChat() {
+    if (!panel.open) return;
+    frame.focus();
+    frame.contentWindow.postMessage(
+      { type: "ionworks-experts:focus" },
+      url.origin,
+    );
+  }
+
+  frame.addEventListener("load", () => {
+    if (!frame.hasAttribute("src")) return;
+    panel.querySelector('[role="status"]').hidden = true;
+    focusChat();
+  });
+
+  function openChat(event) {
+    // Preserve opening a link in a new tab and the direct link without JS.
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+      return;
+    event.preventDefault();
+    panel.showModal();
+    if (frame.hasAttribute("src")) focusChat();
+    else frame.src = url.href;
+  }
+
+  const launcher = document.querySelector("#ask-launch");
+  for (const link of document.links) {
+    if (link.href !== launcher.href) continue;
+    link.setAttribute("aria-haspopup", "dialog");
+    link.setAttribute("aria-controls", panel.id);
+    link.addEventListener("click", openChat);
+  }
+
+  window.addEventListener("message", (event) => {
+    if (
+      panel.open &&
+      event.origin === url.origin &&
+      event.source === frame.contentWindow &&
+      event.data?.type === "ionworks-experts:close"
+    )
+      panel.close();
+  });
+  panel.addEventListener("click", (event) => {
+    if (event.target === panel) panel.close();
+  });
+})();

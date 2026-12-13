@@ -1,42 +1,46 @@
+// The theme binds the Pagefind dialog to #search-button.
 (() => {
-  const nav = document.querySelector("#nav");
-  const burger = nav.querySelector(".navbar-burger");
-  const toggle = nav.querySelector("#theme-toggle");
-  const root = document.documentElement;
-
-  toggle.addEventListener("click", () => {
-    const theme = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.colorscheme = theme;
-    setTheme();
-    try { localStorage.setItem("pybamm-theme", theme); } catch {}
+  const nav = document.querySelector(".site-nav");
+  const menu = nav.querySelector("#menu-toggle");
+  const search = nav.querySelector("#search-button");
+  // A local Hugo server may run before Pagefind has built its index.
+  if (search && window.PagefindUI) search.hidden = false;
+  else search?.remove();
+  // A result can point to another section of the current document.
+  const dialog = document.querySelector(".search-dialog");
+  dialog?.addEventListener("click", (event) => {
+    if (event.target.closest("a[href]")) dialog.close();
   });
+  menu.hidden = false;
+  menu.onclick = () => {
+    menu.setAttribute(
+      "aria-expanded",
+      menu.getAttribute("aria-expanded") !== "true",
+    );
+  };
 
-  // The theme handles the mobile menu's is-active class.
-  burger.addEventListener("click", () => {
-    const open = burger.getAttribute("aria-expanded") !== "true";
-    burger.setAttribute("aria-expanded", open);
-    if (open) nav.querySelector("#navbar-menu a").focus();
-  });
-
-  function closeMenus(event) {
-    const escape = event.key === "Escape";
-    for (const menu of nav.querySelectorAll("details[open]")) {
-      if (!escape && menu.contains(event.target)) continue;
-      menu.open = false;
-      if (escape) {
-        menu.querySelector("summary").focus();
-        return;
-      }
-    }
-    if ((escape || !nav.contains(event.target)) && burger.classList.contains("is-active")) {
-      burger.click();
-      if (escape) burger.focus();
-    }
+  function closeMenus() {
+    menu.setAttribute("aria-expanded", "false");
+    nav
+      .querySelectorAll("details[open]")
+      .forEach((item) => (item.open = false));
   }
-
-  document.addEventListener("click", closeMenus);
-  document.addEventListener("focusin", closeMenus);
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeMenus(event);
+  document.addEventListener("click", (event) => {
+    if (!nav.contains(event.target) || event.target.closest("a,#search-button"))
+      closeMenus();
+  });
+  nav.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !nav.contains(event.relatedTarget)) closeMenus();
+  });
+  nav.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const open = nav.querySelector("details[open]");
+    if (open) {
+      open.open = false;
+      open.querySelector("summary").focus();
+    } else if (menu.getAttribute("aria-expanded") === "true") {
+      closeMenus();
+      menu.focus();
+    }
   });
 })();

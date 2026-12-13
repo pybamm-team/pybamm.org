@@ -3,7 +3,7 @@ title: PyBaMM GSoC 2022 Project Ideas
 summary: "Google Summer of Code 2022 with PyBaMM"
 ---
 
-# Projects
+## Projects
 
 * [`ExperimentalData` class](#experimentaldata-class)
 * [Electrochemical Impedance Spectroscopy (EIS) modeling](#electrochemical-impedance-spectroscopy-eis-modelling)
