@@ -6,6 +6,7 @@
 
 import ast
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -70,10 +71,18 @@ def check(name, code, output):
 
 
 if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
     data = subprocess.check_output(
         ["node", "--input-type=module", "-e", BROWSER],
-        cwd=Path(__file__).resolve().parents[1] / "assets/workbench",
+        cwd=root / "assets/workbench",
         text=True,
     )
-    for case in data.splitlines():
-        check(**json.loads(case))
+    cases = [json.loads(line) for line in data.splitlines()]
+    # The homepage shows this snippet when the browser model cannot load.
+    partial = (root / "layouts/partials/workbench.html").read_text()
+    fallback = re.search(r"\$example := `(.*?)`", partial, re.DOTALL)[1]
+    rest = next(case["code"] for case in cases if case["name"] == "rest")
+    assert fallback == rest, "Update $example in layouts/partials/workbench.html"
+    print("fallback matches the rest preset")
+    for case in cases:
+        check(**case)

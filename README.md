@@ -119,7 +119,9 @@ The second command can run independently. It compares the shipped module's
 CSV data with the Python snippets generated for the three presets, a custom
 load, full discharge current and rest. At a change of current, the CSV
 samples the new step. The check evaluates the Python solution just after
-the boundary to use the same convention.
+the boundary to use the same convention. It also checks that the Python
+example shown when the module cannot load, in `layouts/partials/workbench.html`,
+matches the code generated for the discharge and rest preset.
 
 ## Ask PyBaMM
 
@@ -131,7 +133,24 @@ closes. Navigating to another page creates a new session.
 
 To check the integration, open Ask PyBaMM, type a draft, press Escape and
 reopen it from the footer. The draft should still be there. The dialog also
-provides a direct link for browsers that block third-party frames.
+provides a direct link for browsers that block third-party frames. If the chat's
+host cannot be reached, the dialog says so and points to that link.
+
+## Theme
+
+The site uses the
+[Scientific Python Hugo theme](https://github.com/scientific-python/scientific-python-hugo-theme),
+pinned as a submodule. It replaces most of the theme's templates in `layouts/`,
+and `assets/js/shortcuts.js` and `assets/js/copy-code-blocks.js` replace the
+theme scripts of the same name. It still relies on these theme internals, so
+check them before updating the submodule:
+
+- `baseof.html`: the page skeleton and the `title` and `main` blocks.
+- `partials/css.html`: compiles the theme styles and every file in `assets/css/`.
+- `assets/js/00_dark.js`: sets `data-theme`, which selects the light or dark colours.
+- `assets/js/search.js`: opens the Pagefind dialog from `#search-button` and ⌘K or Ctrl+K.
+- `partials/svg-icon.html`: the footer's social icons.
+- Shortcodes used in content, such as `admonition`, `grid`, `button` and `include-html`.
 
 ## Fonts
 

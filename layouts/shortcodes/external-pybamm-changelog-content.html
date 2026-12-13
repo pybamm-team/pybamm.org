@@ -17,9 +17,8 @@
         {{- range first $limit (after 1 $parts) }}{{ $kept = printf "%s\n# [v%s" $kept . }}{{ end }}
         {{- $content = $kept }}
       {{- end }}
-      {{- /* Move the headings one level down */}}
-      {{- $content = $content | replaceRE "(?m)^# (.+)$" "## $1" }}
-      {{- $content = $content | replaceRE "(?m)^## (Features|Bug fixes|Bug Fixes|Optimizations|Breaking changes)$" "### $1" }}
+      {{- /* Demote every heading so each release sits at h2, below the page title. */}}
+      {{- $content = $content | replaceRE "(?m)^(#{1,5}) " "#$1 " }}
       {{- $content | markdownify }}
     {{- end }}
   {{- end }}

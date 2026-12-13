@@ -5,15 +5,17 @@
   if (!panel?.showModal) return;
 
   const frame = panel.querySelector("iframe");
-  const standalone = panel.querySelector("a");
+  const status = panel.querySelector('[role="status"]');
+  const standalone = panel.querySelector(".ask-standalone");
   const url = new URL(standalone.href);
   for (const question of JSON.parse(frame.dataset.questions)) {
     url.searchParams.append("s", question);
   }
   standalone.href = url.href;
+  let unreachable = false;
 
   function focusChat() {
-    if (!panel.open) return;
+    if (!panel.open || unreachable) return;
     frame.focus();
     frame.contentWindow.postMessage(
       { type: "ionworks-experts:focus" },
@@ -22,10 +24,22 @@
   }
 
   frame.addEventListener("load", () => {
-    if (!frame.hasAttribute("src")) return;
-    panel.querySelector('[role="status"]').hidden = true;
+    if (!frame.hasAttribute("src") || unreachable) return;
+    status.hidden = true;
     focusChat();
   });
+
+  // A blocked frame still fires "load", and Escape inside it cannot close the dialog.
+  function loadChat() {
+    frame.src = url.href;
+    fetch(new URL("/favicon.ico", url), { mode: "no-cors" }).catch(() => {
+      unreachable = true;
+      frame.hidden = true;
+      status.hidden = false;
+      status.textContent = "The chat could not load here. Open it in another tab instead.";
+      if (panel.open) standalone.focus();
+    });
+  }
 
   function openChat(event) {
     // Preserve opening a link in a new tab and the direct link without JS.
@@ -34,7 +48,7 @@
     event.preventDefault();
     panel.showModal();
     if (frame.hasAttribute("src")) focusChat();
-    else frame.src = url.href;
+    else loadChat();
   }
 
   const launcher = document.querySelector("#ask-launch");

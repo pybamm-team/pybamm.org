@@ -13,7 +13,7 @@ For the simulation below, install PyBaMM with its plotting dependencies on Windo
 pip install "pybamm[plot]"
 ```
 
-If you use `uv`, run `uv add "pybamm[plot]"`. For the base package with Conda, run `conda install -c conda-forge pybamm-base`. See the [installation guide](https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html) for platform details and building from source.
+If you use `uv`, run `uv add "pybamm[plot]"`. For the base package with Conda, run `conda install -c conda-forge pybamm-base`; new releases can reach conda-forge later than PyPI. See the [installation guide](https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html) for platform details and building from source.
 
 ## Your first simulation
 

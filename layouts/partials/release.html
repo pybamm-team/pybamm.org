@@ -1,0 +1,21 @@
+{{- /* The PyBaMM monorepo also releases other packages, so look up this package on PyPI. */ -}}
+<div class="release">
+  {{- with try (resources.GetRemote "https://pypi.org/pypi/pybamm/json") }}
+    {{- with .Err }}
+      {{- warnf "Unable to fetch the PyBaMM release from PyPI: %s" . }}
+    {{- else with .Value }}
+      {{- with try (transform.Unmarshal .) }}
+        {{- with .Err }}
+          {{- warnf "Unable to read the PyBaMM release from PyPI: %s" . }}
+        {{- else with .Value.info }}
+          {{- with .version }}
+            <a href="https://github.com/pybamm-team/PyBaMM/releases/tag/pybamm-v{{ . }}">PyBaMM {{ . }}</a>
+          {{- end }}
+        {{- end }}
+      {{- end }}
+    {{- else }}
+      {{- warnf "PyPI has no release data for pybamm" }}
+    {{- end }}
+  {{- end }}
+  <a href="{{ "changelog/" | relURL }}">Release notes</a>
+</div>

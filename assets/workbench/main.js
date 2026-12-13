@@ -30,8 +30,7 @@ function download(text) {
 
 function editor(bars, rates, onChange) {
   const sliders = rates.map((_, i) => {
-    const bar = document.createElement("button");
-    bar.type = "button";
+    const bar = document.createElement("div");
     bar.setAttribute("role", "slider");
     bar.setAttribute("aria-label", `Minute ${i + 1}, discharge rate`);
     bar.setAttribute("aria-orientation", "vertical");

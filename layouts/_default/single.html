@@ -1,3 +1,7 @@
+{{ define "title" }}
+  {{- if strings.Contains .Title site.Title }}{{ .Title }}{{ else }}{{ site.Title }} - {{ .Title }}{{ end -}}
+{{ end }}
+
 {{ define "main" }}
   {{ partial "article.html" . }}
 {{ end }}

@@ -1,0 +1,16 @@
+{{- /* The theme's version, without Font Awesome: the only icons using it are hidden. */ -}}
+{{- $js := collections.Sort (resources.Match "js/*.js") "Name" | resources.Concat "js/bundle.js" -}}
+{{- if not hugo.IsServer }}{{ $js = $js | resources.Minify }}{{ end }}
+<script src="{{ $js.RelPermalink }}"></script>
+<script>setupShortcuts({{ default 2 .Page.Params.shortcutDepth }});</script>
+
+{{- if .Page.Store.Get "hasMermaid" }}
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.esm.min.mjs';
+
+  const theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? 'dark' : 'default';
+
+  mermaid.initialize({ startOnLoad: false, theme: theme });
+  await mermaid.run({ querySelector: '.mermaid' });
+</script>
+{{ end -}}

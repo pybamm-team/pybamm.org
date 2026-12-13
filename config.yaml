@@ -1,5 +1,5 @@
 baseURL: "https://pybamm.org/"
-languageCode: "en-us"
+languageCode: "en-US"
 title: "PyBaMM" # site title
 theme: scientific-python-hugo-theme
 relativeURLs: true
