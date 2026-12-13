@@ -1,0 +1,336 @@
+/* The guide opens with the same two columns as the homepage. The article
+   navigation starts alongside the first section below the experiment. */
+.article {
+  padding-top: 0;
+}
+.article .explorer {
+  grid-column: 1 / -1;
+  margin-bottom: clamp(1.9rem, 4vw, 3.25rem);
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+}
+.article .page-contents {
+  grid-row: 2;
+}
+.article .content-container > h2:first-child,
+.explorer h2 {
+  border: 0;
+  padding: 0;
+}
+.article p {
+  text-wrap: pretty;
+}
+.article .content-container > :is(p, ol) {
+  max-width: 75ch;
+}
+.explorer [hidden] {
+  display: none !important;
+}
+.explorer :is(h2, h3, p, figure) {
+  margin: 0;
+}
+.explorer .instructions > p {
+  max-width: 28em;
+}
+.explorer .instructions > p + p {
+  font-size: 1rem;
+  letter-spacing: normal;
+}
+.rate-setting {
+  margin-top: 1.9rem;
+  border-top: 1px solid var(--ink);
+  padding-top: 1rem;
+}
+.rate-setting output,
+#explorer-point {
+  color: var(--blue);
+  font: 1rem var(--mono);
+}
+#explorer-rate {
+  display: block;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0.75rem 0 0.25rem;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+#explorer-rate:disabled,
+.rate-setting:has(:disabled) output {
+  display: none;
+}
+.rate-setting table {
+  margin: 0;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.rate-setting table :is(th, td) {
+  padding: 0.5rem 0;
+  background: none;
+  text-align: right;
+}
+.rate-setting table th:first-child {
+  text-align: left;
+}
+.rate-setting table thead th {
+  color: var(--sub);
+  font-weight: 500;
+}
+.rate-setting table tbody {
+  font-family: var(--mono);
+}
+.rate-setting table tbody tr:last-child > * {
+  color: var(--blue);
+  font-weight: 600;
+}
+#explorer-share,
+.explorer .lab p {
+  color: var(--sub);
+  font-size: 0.8125rem;
+  margin-top: 0.85rem;
+}
+.explorer .lab {
+  text-align: center;
+}
+.explorer .electrode canvas {
+  max-width: 180px;
+}
+.explorer .lab .setting,
+.explorer .model-note {
+  border-top: 1px solid var(--line);
+  padding-top: 0.85rem;
+  text-align: left;
+}
+.explorer .lab .setting {
+  font-size: 0.875rem;
+  margin: 0.85rem 0;
+}
+.explorer .model-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+.explorer-plot {
+  position: relative;
+}
+.explorer-plot input {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  cursor: ew-resize;
+}
+.explorer-plot input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 44px;
+}
+.explorer-plot input::-moz-range-thumb {
+  width: 1px;
+  height: 44px;
+}
+.explorer-plot .tracker {
+  stroke: var(--ink);
+  fill: var(--mark);
+  stroke-width: 1.5;
+}
+.explorer-plot:focus-within circle {
+  stroke-width: 4;
+}
+
+/* Cell schematics sit beside the corresponding model description. */
+.battery-model {
+  display: grid;
+  grid-template-columns: 25% 1fr;
+  align-items: center;
+  gap: 5%;
+  padding-block: 1.4rem;
+  border-top: 1px solid var(--line);
+}
+.battery-model svg {
+  width: 100%;
+  fill-opacity: 0.15;
+  stroke-width: 2;
+}
+.battery-model h3 {
+  margin: 0 0 0.5rem;
+}
+.battery-model p {
+  margin: 0;
+}
+.content-container > .battery-model + p {
+  margin-top: 0.5rem;
+}
+
+/* The static and live charts use the same axes and series colours. */
+.article .chart-set {
+  margin: 1.5rem 0 2rem;
+  padding: 0;
+  background: none;
+  border-top: 1px solid var(--ink);
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow: visible;
+}
+@media (min-width: 1200px) {
+  .chart-set svg {
+    font-size: 11.5px;
+  }
+}
+.chart-set figcaption {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 0.875rem;
+  text-align: left;
+}
+.chart :is(.grid, .axis) {
+  stroke: var(--line);
+}
+.chart .grid {
+  stroke-dasharray: 2 3;
+}
+.chart .cutoff {
+  stroke: var(--sub);
+  stroke-dasharray: 6 4;
+}
+.chart :is(.tick, .axis-title) {
+  fill: var(--sub);
+}
+.chart .label {
+  fill: var(--ink);
+  font-weight: 550;
+}
+.chart :is(.line, .key) {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chart .a {
+  stroke: var(--blue);
+}
+.chart .b {
+  stroke: var(--positive);
+  stroke-dasharray: 7 4;
+}
+.chart .ref {
+  stroke: var(--sub);
+  stroke-width: 7;
+  opacity: 0.4;
+}
+.explorer .ref {
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
+  opacity: 0.8;
+}
+
+/* Without :has(), show all rates in sequence. */
+.chart-set .switch {
+  display: none;
+}
+@supports selector(:has(*)) {
+  .chart-set .switch {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 1rem;
+    font-size: 0.94rem;
+  }
+}
+.chart-set .switch > span {
+  margin-right: auto;
+  font-weight: 580;
+}
+.chart-set .switch label {
+  position: relative;
+  padding: 0.7rem 1rem;
+  color: var(--sub);
+  font-weight: 550;
+  cursor: pointer;
+}
+.chart-set .switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chart-set .switch label:hover {
+  color: var(--blue);
+  background: var(--wash);
+}
+.chart-set .switch label:has(:checked) {
+  color: var(--blue);
+  box-shadow: inset 0 -3px var(--blue);
+}
+.chart-set .switch label:has(:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.chart-set:has(.switch label:nth-of-type(1) :checked)
+  .frames
+  > :not(:nth-child(1)),
+.chart-set:has(.switch label:nth-of-type(2) :checked)
+  .frames
+  > :not(:nth-child(2)),
+.chart-set:has(.switch label:nth-of-type(3) :checked)
+  .frames
+  > :not(:nth-child(3)),
+.chart-set:has(.switch label:nth-of-type(4) :checked)
+  .frames
+  > :not(:nth-child(4)) {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .article .explorer {
+    border-bottom: 0;
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 580px) {
+  .rate-setting table {
+    font-size: 0.8rem;
+  }
+  .rate-setting output,
+  #explorer-point {
+    font-size: 0.875rem;
+  }
+  .battery-model {
+    display: block;
+    padding-block: 1.2rem;
+  }
+  .battery-model svg {
+    width: 158px;
+    margin-bottom: 0.65rem;
+  }
+  .chart svg {
+    font-size: 20px;
+  }
+  .chart-set .switch label {
+    padding-inline: 0.8rem;
+  }
+}
+@media (max-width: 370px) {
+  .chart svg {
+    font-size: 23px;
+  }
+  .explorer .lab .setting,
+  .rate-setting table,
+  #explorer-point {
+    font-size: 0.75rem;
+  }
+  .chart-set .switch label {
+    padding-inline: 0.65rem;
+  }
+}

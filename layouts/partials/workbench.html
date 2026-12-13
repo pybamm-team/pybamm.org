@@ -18,15 +18,7 @@ sim.plot(["Voltage [V]", "Current [A]"])` }}
 </div>
 <figure class="lab" hidden>
   <figcaption><h2>Lithium in the electrodes</h2><span id="stamp"></span></figcaption>
-  <div class="particles">
-    {{ range slice "Negative" "Positive" }}
-    <div class="electrode">
-      <canvas width="600" height="600" aria-hidden="true"></canvas>
-      <h3>{{ . }} particle</h3>
-      <div class="values"><span></span><span></span></div>
-    </div>
-    {{ end }}
-  </div>
+  {{ partial "particles.html" . }}
   <div class="contrast">
     <span>Larger dots indicate more lithium.</span>
     <label><input type="checkbox" id="boost" checked> 4× radial contrast</label>

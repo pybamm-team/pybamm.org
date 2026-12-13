@@ -18,6 +18,6 @@ topics:
 
 ## Your first simulation
 
-The interactive example above uses a single particle model. For a more detailed view of the electrodes and electrolyte, simulate an hour of discharge with the Doyle–Fuller–Newman (DFN) model. Move through time in the plot to inspect lithium concentrations and electrode potentials.
+The interactive example uses a single particle model. The [battery modelling guide](/battery-modelling/) shows how including the electrolyte changes the predicted voltage. Run the Doyle–Fuller–Newman (DFN) model in Python to inspect lithium concentrations and electrode potentials during an hour of discharge.
 
 [Follow the tutorial](/learn/#your-first-simulation)

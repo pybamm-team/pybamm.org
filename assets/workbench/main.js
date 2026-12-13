@@ -1,5 +1,5 @@
 import { createModel, profiles, experiment, csv } from "./model.mjs";
-import { drawParticle } from "./particles.js";
+import { drawElectrode } from "./particles.js";
 
 const home = document.querySelector("main.home");
 const $ = (selector) => home.querySelector(selector);
@@ -153,13 +153,9 @@ function workbench(solve) {
     );
     $("#tracker").setAttribute("transform", `translate(${x(t)} 0)`);
     $("#tracker circle").setAttribute("cy", y(voltage));
-    [negative, positive].forEach((values, i) => {
-      const electrode = electrodes[i];
-      drawParticle(electrode.querySelector("canvas"), values, boost.checked);
-      const [inner, surface] = electrode.querySelectorAll(".values span");
-      inner.textContent = "Inner " + (values[0] * 100).toFixed(1) + "%";
-      surface.textContent = "Surface " + (values.at(-1) * 100).toFixed(1) + "%";
-    });
+    [negative, positive].forEach((values, i) =>
+      drawElectrode(electrodes[i], values, boost.checked),
+    );
   }
 
   function calculate() {

@@ -56,7 +56,9 @@
 {{ end }}
 
 <link rel="preload" as="font" type="font/woff2" href="{{ "fonts/inter-latin.woff2" | relURL }}" crossorigin>
-{{ if .IsHome }}
-  {{ $css := resources.Get "workbench/home.css" | minify | fingerprint }}
+{{ if or .IsHome .Params.dischargeExample }}
+  {{ $page := cond .IsHome "home" "explorer" }}
+  {{ $styles := slice (resources.Get (printf "workbench/%s.css" $page)) (resources.Get "workbench/bench.css") }}
+  {{ $css := $styles | resources.Concat (printf "%s.css" $page) | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{ end }}

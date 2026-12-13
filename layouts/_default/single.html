@@ -1,5 +1,6 @@
 {{ define "title" }}
-  {{- if strings.Contains .Title site.Title }}{{ .Title }}{{ else }}{{ site.Title }} - {{ .Title }}{{ end -}}
+  {{- /* seoTitle sets the browser and search result title without changing the page's heading. */ -}}
+  {{- with .Params.seoTitle }}{{ . }}{{ else }}{{ if strings.Contains .Title site.Title }}{{ .Title }}{{ else }}{{ site.Title }} - {{ .Title }}{{ end }}{{ end -}}
 {{ end }}
 
 {{ define "main" }}

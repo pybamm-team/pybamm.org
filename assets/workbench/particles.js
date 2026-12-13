@@ -18,7 +18,14 @@ const dots = Array.from({ length: count }, (_, i) => {
   };
 });
 
-export function drawParticle(canvas, values, boost) {
+export function drawElectrode(electrode, values, boost = false) {
+  const [inner, surface] = electrode.querySelectorAll(".values span");
+  inner.textContent = `Inner ${(values[0] * 100).toFixed(1)}%`;
+  surface.textContent = `Surface ${(values.at(-1) * 100).toFixed(1)}%`;
+  drawParticle(electrode.querySelector("canvas"), values, boost);
+}
+
+function drawParticle(canvas, values, boost) {
   const ctx = canvas.getContext("2d");
   ctx.setTransform(3, 0, 0, 3, 300, 300);
   ctx.clearRect(-100, -100, 200, 200);

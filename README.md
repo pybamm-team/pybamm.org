@@ -123,6 +123,20 @@ the boundary to use the same convention. It also checks that the Python
 example shown when the module cannot load, in `layouts/partials/workbench.html`,
 matches the code generated for the discharge and rest preset.
 
+## Battery modelling guide
+
+The [guide](content/battery-modelling.md) uses the homepage's browser model
+and particle display. Its opening table and voltage curves are available
+without JavaScript. To regenerate the four charts in `assets/figures/` and
+check the values quoted in the guide, run this from the repository root.
+
+```sh
+uv run scripts/battery_modelling_charts.py
+```
+
+Hugo also serves this script as a download. If you change the plot dimensions
+or axis ranges, update the coordinate mapping in `assets/workbench/explorer.js`.
+
 ## Ask PyBaMM
 
 Edit the three suggested questions under `params.ask.questions` in `config.yaml`.
