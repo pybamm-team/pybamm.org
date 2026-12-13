@@ -1,0 +1,21 @@
+{{/* Schematic illustrations for the three notebooks. */}}
+<svg class="topic-plot" aria-hidden="true" viewBox="0 0 104 68" stroke="currentColor" fill="none">
+  <path d="M12 30H95M12 42H95M12 18H95" opacity=".18"/>
+  <path d="M12 6V55H95"/>
+  <g stroke-width="1.5">
+    {{ if eq . "discharge" }}
+      <path opacity="1.00" d="M12 10C16 24 35 14 50 24S90 27 93 53"/>
+      <path opacity="0.86" d="M12 14C16 27 35 17 44 28S77 27 80 53"/>
+      <path opacity="0.72" d="M12 18C16 30 35 20 38 32S64 27 67 53"/>
+      <path opacity="0.58" d="M12 22C16 33 35 23 32 36S51 27 54 53"/>
+    {{ else if eq . "degradation" }}
+      <path opacity="1.00" d="M12 50Q63 48 94 24"/>
+      <path opacity="0.87" d="M12 45Q59 41 94 20"/>
+      <path opacity="0.74" d="M12 40Q55 34 94 16"/>
+      <path opacity="0.61" d="M12 35Q51 27 94 12"/>
+      <path opacity="0.48" d="M12 30Q47 20 94 8"/>
+    {{ else if eq . "cycling" }}
+      <path d="M12 32H15V13H29V32H35V51H49V32H55V13H69V32H75V51H89V32H94"/>
+    {{ end }}
+  </g>
+</svg>

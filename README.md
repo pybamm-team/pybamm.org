@@ -91,7 +91,35 @@ summary: "Summary of the news item"
 ---
 ```
 
-The `newsHeader` parameter will automatically be set to the `title:` of the latest news item and will show up on the homepage of the website.
+News items appear on the News page. The homepage links to the latest PyBaMM release on PyPI. If the lookup fails, it still links to the release notes.
+
+## Homepage and browser model
+
+The homepage uses `layouts/index.html` and the introduction and notebook entries in
+`content/_index.md`. Edit the calls to action in `params.hero.buttons` in
+`config.yaml`. The three small plots are schematic notebook illustrations.
+The particle diagrams and voltage trace use live simulation results.
+
+Hugo fingerprints and serves the prebuilt module in `assets/workbench/spm.wasm`.
+Normal site builds need no model compiler. If the module cannot load, the
+homepage shows a runnable Python experiment. The interactive view uses an
+isothermal single particle model with Chen2020 parameters and one-second
+constant-current steps. The contrast checkbox affects only the particle rendering.
+
+To change the model, edit `scripts/build_workbench.py`. Regenerate the module
+with Clang (wasm32 target) and wasm-ld on your PATH, then check it using Node.js
+and PyBaMM. Run both commands from the repository root with uv installed.
+
+```sh
+uv run scripts/build_workbench.py
+uv run scripts/check_workbench.py
+```
+
+The second command can run independently. It compares the shipped module's
+CSV data with the Python snippets generated for the three presets, a custom
+load, full discharge current and rest. At a change of current, the CSV
+samples the new step. The check evaluates the Python solution just after
+the boundary to use the same convention.
 
 ## Deployment
 

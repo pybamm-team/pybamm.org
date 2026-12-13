@@ -1,0 +1,43 @@
+{{ define "main" }}
+<main class="home">
+  {{ partial "hero.html" . }}
+
+  <section class="site-width capabilities" aria-labelledby="topics-title">
+    <div class="section-title">
+      <h2 id="topics-title">What you can model</h2>
+      <a href="{{ "learn/#example-notebooks" | relURL }}">Example notebooks</a>
+    </div>
+    <div class="topics">
+      {{ range .Params.topics }}
+      <article>
+        {{ partial "topic-plot.html" .plot }}
+        <h3><a href="https://docs.pybamm.org/en/stable/source/examples/notebooks/{{ .notebook }}.html">{{ .title }}</a></h3>
+        <p>{{ .description | markdownify }}</p>
+        <a class="colab" href="https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/{{ .notebook }}.ipynb" aria-label="Run {{ .title }} in Colab">Run in Colab</a>
+      </article>
+      {{ end }}
+    </div>
+  </section>
+
+  <section class="site-width quickstart">
+    <div>{{ .Content }}</div>
+    <div class="example">
+      <div class="install"><code>pip install "pybamm[plot]"</code><button hidden type="button" id="copy-install">Copy</button></div>
+      <pre><code>import pybamm
+
+model = pybamm.lithium_ion.DFN()
+sim = pybamm.Simulation(model)
+sim.solve([0, 3600])
+sim.plot()</code></pre>
+    </div>
+  </section>
+  <div class="site-width next-steps">
+    <a href="{{ "publications/" | relURL }}">Cite PyBaMM</a>
+    <a href="{{ "upgrade/" | relURL }}">Upgrading</a>
+    <a href="{{ "training/" | relURL }}">Training</a>
+    <a href="https://ionworks.com/experts/expert/pybamm">Ask PyBaMM</a>
+    <a href="https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a">Ask a question</a>
+    <a href="{{ "contribute/" | relURL }}">Contribute</a>
+  </div>
+</main>
+{{ end }}

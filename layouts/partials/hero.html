@@ -1,34 +1,32 @@
-{{- /* Overrides the theme's hero: the title is the page's <h1>, and the hero
-       takes a list of buttons (params.hero.buttons) instead of a single one. */ -}}
-{{- $navbarLogo     := .Site.Params.navbarlogo }}
-{{- $hero           := .Site.Params.hero }}
-{{- $title          := index $hero "title" }}
-{{- $subtitle       := index $hero "subtitle" }}
-{{- $image          := index $hero "image" }}
-
-<section class="hero">
-  <div class="hero-container">
-      <div class="hero-content">
-          <div class="hero-title-content">
-              <h1 class="hero-title">
-                  {{ $title }}
-                  <img class="hero-logo dark-light" src="{{ printf "/images/%s" $image | relURL }}" alt="{{ $title }} logo. {{ $navbarLogo.altText }}">
-              </h1>
-              <div class="flex-column">
-                  {{ with $subtitle }}
-                  <div class="hero-subtitle">
-                      {{ . }}
-                  </div>
-                  {{ end }}
-                  {{ with index $hero "buttons" }}
-                  <div class="hero-cta">
-                      {{ range . }}
-                      <a href="{{ .link }}" class="cta-button{{ if .secondary }} cta-button-secondary{{ end }}">{{ .text }}</a>
-                      {{ end }}
-                  </div>
-                  {{ end }}
-              </div>
-          </div>
+{{ $model := resources.Get "workbench/spm.wasm" | fingerprint }}
+{{ $script := resources.Get "workbench/main.js" | js.Build (dict "targetPath" "workbench.js" "minify" (not hugo.IsServer)) | fingerprint }}
+<section class="intro" aria-labelledby="home-title">
+  <div class="site-width bench" data-model="{{ $model.RelPermalink }}">
+    <div class="instructions">
+      {{ partial "news.html" . }}
+      <h1 id="home-title">{{ .Title }}</h1>
+      <p>{{ .Params.summary }}</p>
+      <div class="actions">
+        {{ range .Site.Params.hero.buttons }}
+          <a href="{{ .link | relURL }}"{{ if not .secondary }} class="primary"{{ end }}>{{ .text }}</a>
+        {{ end }}
       </div>
+      <div class="protocol" hidden>
+        <div class="setting">
+          <h2><label for="preset">Current profile</label></h2>
+          <select id="preset">
+            <option value="rest">Discharge &amp; rest</option>
+            <option value="pulse">Pulses</option>
+            <option value="ramp">Stepped load</option>
+            <option value="custom" disabled>Custom</option>
+          </select>
+        </div>
+        <div id="load" role="group" aria-label="C-rate by minute" aria-describedby="load-help"></div>
+        <div class="scale"><span>0 min</span><span id="setting-value"></span><span>20 min</span></div>
+        <p id="load-help">Draw across the bars to set the rate from 0 to 2.5C. Use ← and → to select a minute, then ↑ and ↓ to change its rate.</p>
+      </div>
+    </div>
+    {{ partial "workbench.html" . }}
   </div>
 </section>
+<script type="module" src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>

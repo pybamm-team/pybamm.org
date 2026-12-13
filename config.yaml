@@ -38,10 +38,6 @@ params:
   images:
     - /images/pybamm_social_card.png
 
-  font:
-    name: "Lato"
-    sizes: [400, 900]
-
   style:
     vars:
       highlightColor: "#004811"
@@ -60,15 +56,12 @@ params:
     link: /
 
   hero:
-    title: PyBaMM
-    subtitle: Fast and flexible physics-based battery models in Python
     buttons:
       - text: Get started
         link: /learn/
       - text: Documentation
         link: https://docs.pybamm.org/
         secondary: true
-    image: pybamm_icon.svg
 
   navbar:
     - title: Install
@@ -77,9 +70,6 @@ params:
 
     - title: Documentation
       url: https://docs.pybamm.org/
-      is_external: true
-    - title: GitHub
-      url: https://github.com/pybamm-team/PyBaMM
       is_external: true
     - title: Learn
       sublinks:
@@ -115,7 +105,7 @@ params:
         - title: Open-Source Programs
           url: /open-source-programs/
 
-    - title: About Us
+    - title: About
       sublinks:
         - title: About PyBaMM
           url: /about/
@@ -134,6 +124,10 @@ params:
 
     - title: Jobs
       url: /jobs/
+
+    - title: GitHub
+      url: https://github.com/pybamm-team/PyBaMM
+      is_external: true
 
   footer:
     logo: pybamm_logo_whitetext.svg

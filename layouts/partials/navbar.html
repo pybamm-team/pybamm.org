@@ -1,0 +1,33 @@
+{{ $brand := .Site.Params.navbarlogo }}
+<nav class="site-nav" aria-label="Main">
+  <div class="site-width">
+    <a class="brand" href="{{ $brand.link | relURL }}">
+      <img width="29" height="34" src="{{ printf "images/%s" $brand.image | relURL }}" alt="">
+      {{ $brand.text }}
+    </a>
+    <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-links" hidden>Menu</button>
+    <div id="site-links">
+      {{ range .Site.Params.navbar }}
+        {{ if .sublinks }}
+          <details name="navigation">
+            <summary>{{ .title }}</summary>
+            <div class="sub-links">
+              {{ range .sublinks }}
+                <a href="{{ .url | relURL }}">{{ .title }}</a>
+              {{ end }}
+            </div>
+          </details>
+        {{ else }}
+          <a href="{{ .url | relURL }}">{{ .title }}</a>
+        {{ end }}
+      {{ end }}
+    </div>
+    {{ if .Site.Params.search }}
+      <button type="button" class="search-button" id="search-button" aria-label="Search" hidden>
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+        </svg>
+      </button>
+    {{ end }}
+  </div>
+</nav>
