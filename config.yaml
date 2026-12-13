@@ -18,8 +18,8 @@ caches:
 
 markup:
   highlight:
-    noClasses: true
-    style: github-dark
+    # Use the theme’s light and dark Chroma palettes.
+    noClasses: false
   goldmark:
     renderer:
       unsafe: true
@@ -75,20 +75,22 @@ params:
       sublinks:
         - title: Get started
           url: /learn/
+        - title: Ask PyBaMM
+          url: https://ionworks.com/experts/expert/pybamm
         - title: Training material
           url: /training/
-        - title: Coming back to PyBaMM?
+        - title: Upgrading
           url: /upgrade/
         - title: Release notes
           url: /changelog/
-        - title: Citing PyBaMM
+        - title: Cite PyBaMM
           url: /publications/
 
     - title: Community
       sublinks:
         - title: Contact
           url: /community/
-        - title: Get Involved
+        - title: Contribute
           url: /contribute/
         - title: Ecosystem
           url: /ecosystem/
@@ -130,86 +132,69 @@ params:
       is_external: true
 
   footer:
-    logo: pybamm_logo_whitetext.svg
-    socialmediatitle: ""
     socialmedia:
-      - link: https://www.linkedin.com/company/pybamm/
+      - text: GitHub
+        link: https://github.com/pybamm-team/
+        icon: github
+      - text: LinkedIn
+        link: https://www.linkedin.com/company/pybamm/
         icon: linkedin
-
-      - link: https://bsky.app/profile/pybamm.org/
+      - text: Bluesky
+        link: https://bsky.app/profile/pybamm.org/
         icon: bluesky
-
-      - link: https://www.youtube.com/@pybamm_/
+      - text: YouTube
+        link: https://www.youtube.com/@pybamm_/
         icon: youtube
 
-      - link: https://github.com/pybamm-team/
-        icon: github
-
     quicklinks:
-      column1:
-        title: ""
+      - title: Learn
         links:
-          - text: Install PyBaMM
-            is_external: true
-            link: https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html
-
-          - text: Getting started
+          - text: Get started
             link: /learn/
-
-          - text: Upgrading
-            link: /upgrade/
-
+          - text: Install PyBaMM
+            link: https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html
+          - text: Documentation
+            link: https://docs.pybamm.org/
+          - text: Examples
+            link: https://docs.pybamm.org/en/latest/source/examples/index.html
           - text: Training
             link: /training/
 
-          - text: Examples
-            is_external: true
-            link: https://docs.pybamm.org/en/latest/source/examples/index.html
-
-          - text: Documentation
-            is_external: true
-            link: https://docs.pybamm.org/
-
+      - title: Resources
+        links:
+          - text: Cite PyBaMM
+            link: /publications/
+          - text: Upgrading
+            link: /upgrade/
           - text: Release notes
             link: /changelog/
+          - text: Ecosystem
+            link: /ecosystem/
+          - text: Roadmap
+            link: /roadmap/
 
-      column2:
-        title: ""
+      - title: Community
         links:
           - text: Contact
             link: /community/
-
-          - text: Ask a question
-            is_external: true
+          - text: GitHub Q&A
             link: https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a
-
-          - text: Ecosystem
-            link: /ecosystem/
-
-          - text: Get involved
+          - text: Ask PyBaMM
+            link: https://ionworks.com/experts/expert/pybamm
+          - text: Contribute
             link: /contribute/
+          - text: Conference
+            link: /conference/
 
-          - text: Ionworks
-            is_external: true
-            link: https://ionworks.com/
-
-          - text: News
-            link: /news/
-
-      column3:
-        title: ""
+      - title: Project
         links:
           - text: About PyBaMM
             link: /about/
-
-          - text: Citing PyBaMM
-            link: /publications/
-
           - text: Teams
             link: /teams/
-
           - text: Governance
             link: /governance/
-
-          - text: Roadmap
-            link: /roadmap/
+          - text: News
+            link: /news/
+          - text: Ionworks
+            link: https://ionworks.com/

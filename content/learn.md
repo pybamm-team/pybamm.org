@@ -3,38 +3,21 @@ title: Get started with PyBaMM
 summary: How to get started with PyBaMM
 ---
 
-{{< admonition hint >}}
-For the official PyBaMM documentation, please visit https://docs.pybamm.org/en/latest/
-{{< /admonition >}}
+Run your first battery simulation in Python, or open the [example notebooks](#example-notebooks) in Google Colab without installing anything.
 
 ## Installation instructions
 
-PyBaMM is available on the `pip` and `conda` package managers for Windows, macOS, and Linux; and the
-library (with its required dependencies) can be installed with
+For the simulation below, install PyBaMM with its plotting dependencies on Windows, macOS or Linux.
 
 ```bash
-pip install pybamm
+pip install "pybamm[plot]"
 ```
 
-or
-
-```bash
-conda install -c conda-forge pybamm-base
-```
-
-If you use `uv` to manage your project, you can add PyBaMM with
-
-```bash
-uv add pybamm
-```
-
-More detailed instructions for installing PyBaMM on different platforms and for installing from source can be found in the [installation instructions](https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html) in the documentation.
+If you use `uv`, run `uv add "pybamm[plot]"`. For the base package with Conda, run `conda install -c conda-forge pybamm-base`. See the [installation guide](https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html) for platform details and building from source.
 
 ## Your first simulation
 
-To use the interactive plot, install the plotting dependencies with
-`pip install "pybamm[plot]"`. Run this Python example for a one-hour discharge
-with the Doyle–Fuller–Newman (DFN) model.
+Run this Python example for a one-hour discharge using the Doyle–Fuller–Newman (DFN) model.
 
 ```python
 import pybamm
@@ -67,7 +50,7 @@ SPM with the single particle model with electrolyte (SPMe) in Tutorial 2.
 
 ## Example notebooks
 
-If you would like to get started with PyBaMM, you may go through the [Getting Started notebooks](https://docs.pybamm.org/en/stable/source/examples/index.html) which introduce its basic features. You can launch the notebooks on Google Colab to run them on the cloud without having to install PyBaMM on your computer.
+Open a tutorial in Google Colab or browse the [full notebook collection](https://docs.pybamm.org/en/stable/source/examples/index.html).
 
 - [Tutorial 1: How to run a model](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-1-how-to-run-a-model.ipynb)
 - [Tutorial 2: Compare models](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-2-compare-models.ipynb)
@@ -81,9 +64,7 @@ If you would like to get started with PyBaMM, you may go through the [Getting St
 
 The [Training](/training/) page includes recordings and notebooks from workshops and conferences.
 
-{{< admonition hint >}}
-Used PyBaMM before? [Coming back to PyBaMM?](/upgrade/) explains what has changed and how to update older code.
-{{< /admonition >}}
+Returning to PyBaMM? The [upgrade guide](/upgrade/) explains how to update older code.
 
 ## Get help
 

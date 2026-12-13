@@ -1,5 +1,5 @@
 {{ define "main" }}
-<main class="home">
+<main id="main" class="home" tabindex="-1">
   {{ partial "hero.html" . }}
 
   <section class="site-width capabilities" aria-labelledby="topics-title">
@@ -31,13 +31,5 @@ sim.solve([0, 3600])
 sim.plot()</code></pre>
     </div>
   </section>
-  <div class="site-width next-steps">
-    <a href="{{ "publications/" | relURL }}">Cite PyBaMM</a>
-    <a href="{{ "upgrade/" | relURL }}">Upgrading</a>
-    <a href="{{ "training/" | relURL }}">Training</a>
-    <a href="https://ionworks.com/experts/expert/pybamm">Ask PyBaMM</a>
-    <a href="https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a">Ask a question</a>
-    <a href="{{ "contribute/" | relURL }}">Contribute</a>
-  </div>
 </main>
 {{ end }}

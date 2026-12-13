@@ -37,7 +37,7 @@ For companies who want to leverage the power, flexibility, and openness of the P
 
 ### PyBaMM and Ionworks
 
-Ionworks was founded by members of the PyBaMM core team. Several Ionworks staff are PyBaMM maintainers and contribute to PyBaMM as part of their work, and Ionworks hosts the "Ask PyBaMM" assistant on this website. PyBaMM itself is an independent, BSD-3-Clause-licensed project, fiscally sponsored by NumFOCUS. Decisions about the project are made by its maintainers and Steering Council under the [governance document](/governance/), and anyone is welcome to contribute.
+Ionworks was founded by members of the PyBaMM core team. Several Ionworks staff are PyBaMM maintainers and contribute to PyBaMM as part of their work, and Ionworks hosts the [Ask PyBaMM](https://ionworks.com/experts/expert/pybamm) assistant. PyBaMM itself is an independent, BSD-3-Clause-licensed project, fiscally sponsored by NumFOCUS. Decisions about the project are made by its maintainers and Steering Council under the [governance document](/governance/), and anyone is welcome to contribute.
 
 ### The Oxford Research Software Engineering Group
 

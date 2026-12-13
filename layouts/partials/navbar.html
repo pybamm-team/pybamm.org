@@ -1,10 +1,7 @@
-{{ $brand := .Site.Params.navbarlogo }}
-<nav class="site-nav" aria-label="Main">
+<a data-pagefind-ignore class="skip-link" href="#main">Skip to content</a>
+<nav class="site-nav" aria-label="Main" data-pagefind-ignore>
   <div class="site-width">
-    <a class="brand" href="{{ $brand.link | relURL }}">
-      <img width="29" height="34" src="{{ printf "images/%s" $brand.image | relURL }}" alt="">
-      {{ $brand.text }}
-    </a>
+    {{ partial "brand.html" . }}
     <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-links" hidden>Menu</button>
     <div id="site-links">
       {{ range .Site.Params.navbar }}
@@ -13,12 +10,12 @@
             <summary>{{ .title }}</summary>
             <div class="sub-links">
               {{ range .sublinks }}
-                <a href="{{ .url | relURL }}">{{ .title }}</a>
+                <a href="{{ .url | relURL }}"{{ if eq .url $.RelPermalink }} aria-current="page"{{ end }}>{{ .title }}</a>
               {{ end }}
             </div>
           </details>
         {{ else }}
-          <a href="{{ .url | relURL }}">{{ .title }}</a>
+          <a href="{{ .url | relURL }}"{{ if eq .url $.RelPermalink }} aria-current="page"{{ end }}>{{ .title }}</a>
         {{ end }}
       {{ end }}
     </div>

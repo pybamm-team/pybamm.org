@@ -3,7 +3,7 @@ title: PyBaMM GSoC 2021 Project Ideas
 summary: "Google Summer of Code 2021 with PyBaMM"
 ---
 
-# Projects
+## Projects
 
 * [`ExperimentalData` class](#experimentaldata-class)
 * [Twitter bot to run simulations](#twitter-bot-to-run-simulations)

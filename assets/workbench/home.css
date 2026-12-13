@@ -81,8 +81,7 @@
 #model-info form,
 .python-header,
 .section-title,
-.install,
-.next-steps {
+.install {
   display: flex;
   align-items: center;
 }
@@ -412,11 +411,8 @@
   margin-top: auto;
   font-size: 0.9rem;
 }
-.quickstart,
-.next-steps {
-  border-top: 1px solid var(--ink);
-}
 .quickstart {
+  border-top: 1px solid var(--ink);
   padding: 3.4rem 0;
   display: grid;
   grid-template-columns: 0.9fr 1fr;
@@ -445,12 +441,6 @@
   padding: 1rem 1.25rem;
   overflow: auto;
   border: 0;
-}
-.next-steps {
-  padding: 2rem 0;
-  gap: 1rem 1.5rem;
-  flex-wrap: wrap;
-  font-size: 0.9rem;
 }
 
 @media (max-width: 1120px) {
