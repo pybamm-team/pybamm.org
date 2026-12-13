@@ -121,6 +121,18 @@ load, full discharge current and rest. At a change of current, the CSV
 samples the new step. The check evaluates the Python solution just after
 the boundary to use the same convention.
 
+## Ask PyBaMM
+
+Edit the three suggested questions under `params.ask.questions` in `config.yaml`.
+The header, footer and article links to `params.ask.url` open one dialog per page.
+The site loads the [Ionworks chat](https://ionworks.com/experts/expert/pybamm)
+on first use. Keeping its iframe mounted preserves drafts when the dialog
+closes. Navigating to another page creates a new session.
+
+To check the integration, open Ask PyBaMM, type a draft, press Escape and
+reopen it from the footer. The draft should still be there. The dialog also
+provides a direct link for browsers that block third-party frames.
+
 ## Deployment
 
 The website is built using the [Hugo](https://gohugo.io) static site generator

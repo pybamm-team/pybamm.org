@@ -63,6 +63,14 @@ params:
         link: https://docs.pybamm.org/
         secondary: true
 
+  ask:
+    url: &askURL https://ionworks.com/experts/expert/pybamm
+    embed: https://ionworks.com/experts/embed?to=pybamm
+    questions:
+      - How do I compare the SPM and DFN models?
+      - Which parameter sets come with PyBaMM?
+      - How do I run a drive cycle experiment?
+
   navbar:
     - title: Install
       url: https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html
@@ -75,8 +83,6 @@ params:
       sublinks:
         - title: Get started
           url: /learn/
-        - title: Ask PyBaMM
-          url: https://ionworks.com/experts/expert/pybamm
         - title: Training material
           url: /training/
         - title: Upgrading
@@ -180,7 +186,7 @@ params:
           - text: GitHub Q&A
             link: https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a
           - text: Ask PyBaMM
-            link: https://ionworks.com/experts/expert/pybamm
+            link: *askURL
           - text: Contribute
             link: /contribute/
           - text: Conference
