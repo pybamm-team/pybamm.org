@@ -1,12 +1,19 @@
 {{- $content := partial "upstream-markdown.html" "CHANGELOG.md" -}}
 {{- $limit := int (.Get 0) -}}
-{{- /* Each released version starts with a level-one linked version number. */ -}}
-{{- $releases := after 1 (split (printf "\n%s" $content) "\n# [v") -}}
+{{- /* Only comments and whitespace may precede the newest release. */ -}}
+{{- $content = replaceRE `(?s)<!--.*?-->` "" $content | strings.TrimSpace -}}
+{{- if not (strings.HasPrefix $content "# ") -}}
+  {{- errorf "Expected a level-one release heading at the start of CHANGELOG.md" -}}
+{{- end -}}
+{{- $releases := split (strings.TrimPrefix "# " $content) "\n# " -}}
 {{- if lt (len $releases) $limit -}}
   {{- errorf "Expected at least %d release headings in CHANGELOG.md, found %d" $limit (len $releases) -}}
 {{- end -}}
-{{- $notes := "" -}}
-{{- range first $limit $releases -}}
-  {{- $notes = printf "%s\n# [v%s" $notes . -}}
+{{- $recent := first $limit $releases -}}
+{{- range $recent -}}
+  {{- if or (not (findRE `^\[v\d+(\.\d+)+\]\(https://[^)\s]+\)` .)) (findRE `(?m)^##+ \[?v\d` .) -}}
+    {{- errorf "Unrecognised release heading in CHANGELOG.md near %q" (index (split . "\n") 0) -}}
+  {{- end -}}
 {{- end -}}
+{{- $notes := printf "# %s" (delimit $recent "\n# ") -}}
 {{- replaceRE "(?m)^(#{1,5}) " "#$1 " $notes | markdownify -}}

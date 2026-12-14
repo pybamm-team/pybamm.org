@@ -1,5 +1,5 @@
 baseURL: "https://pybamm.org/"
-languageCode: "en-US"
+locale: "en-US"
 title: "PyBaMM" # site title
 theme: scientific-python-hugo-theme
 relativeURLs: true
@@ -33,7 +33,6 @@ markup:
       unsafe: true
 
 params:
-  title: PyBaMM website
   description: "PyBaMM (Python Battery Mathematical Modelling) is an open-source Python package for fast, flexible physics-based battery simulation: lithium-ion DFN, SPM and SPMe models, degradation, thermal effects and more."
   author:
     name: PyBaMM Team

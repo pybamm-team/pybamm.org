@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<meta name="description" content="{{ .Params.summary | default site.Params.description }}">
+<meta name="description" content="{{ .Summary | plainify | htmlUnescape | default site.Params.description }}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {{- if eq .RelPermalink "/404/" }}
 {{- /* Netlify serves this page at every missing path (see netlify.toml). relativeURLs writes its links

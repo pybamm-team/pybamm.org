@@ -46,18 +46,14 @@ The [workshop-notebooks repository](https://github.com/pybamm-team/workshop-note
 
 {{< youtube loading="lazy" id="FA7s-Zx6O2I"
     class="workshop"
-    title="Getting Started"
-    venue="PyBaMM Training Workshop 2021"
-    author="Robert Timms" levelOffset=4 >}}
+    title="Getting Started" >}}
 
 This video explains what PyBaMM is and takes you through the basics of setting
 up and running simulations.
 
 {{< youtube loading="lazy" id="szU6H7QV_cQ"
     class="workshop"
-    title="Plug & Play Physics"
-    venue="PyBaMM Training Workshop 2021"
-    author="Robert Timms, Ferran Brosa Planella" levelOffset=4 >}}
+    title="Plug & Play Physics" >}}
 
 This video shows how submodels enable "plug and play" physics PyBaMM, and
 showcases submodels for lithium plating and multi-particle models (particle
@@ -65,9 +61,7 @@ size distributions).
 
 {{< youtube loading="lazy" id="oUhOL8ebOFw"
     class="workshop"
-    title="Parameterisation"
-    venue="PyBaMM Training Workshop 2021"
-    author="Robert Timms" levelOffset=4 >}}
+    title="Parameterisation" >}}
 
 This video shows different features related to parameterisation, including how
 to add new parameter sets, optimise the parameter values and calculate the
@@ -75,18 +69,14 @@ sensitivity of the solutions with respect to certain parameters.
 
 {{< youtube loading="lazy" id="2SrfbpVnXwI"
     class="tutorial"
-    title="Experiments"
-    venue="PyBaMM Training Workshop 2021"
-    author="Valentin Sulzer" levelOffset=4 >}}
+    title="Experiments" >}}
 
 This video shows how to simulate experiments in PyBaMM and interact with
 their solutions.
 
 {{< youtube loading="lazy" id="WkkbrgP7Sss"
     class="tutorial"
-    title="Advanced Examples"
-    venue="PyBaMM Training Workshop 2021"
-    author="Tom Tranter, Priyanshu Agarwal, Saransh Chopra" levelOffset=4 >}}
+    title="Advanced Examples" >}}
 
 This video showcases some advanced examples using PyBaMM.
 
@@ -94,9 +84,7 @@ This video showcases some advanced examples using PyBaMM.
 
 {{< youtube loading="lazy" id="1YlFr930Cv8"
     class="talk"
-    title="Open-source battery modelling"
-    venue="Early Career Researcher Day, Faraday Institution Conference, 2020"
-    author="Robert Timms" levelOffset=4 >}}
+    title="Open-source battery modelling" >}}
 
 This video gives an overview of PyBaMM, and showcases some of the research it
 has enabled.

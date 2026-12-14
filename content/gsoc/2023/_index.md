@@ -50,11 +50,11 @@ Note that the focus of this project is not on writing documentation but on impro
 * [Robert Timms](https://github.com/rtimms)
 * [Valentin Sulzer](https://github.com/valentinsulzer)
 * [Saransh Chopra](https://github.com/Saransh-cpp)
-* [Priyanshu Agarwal](https://github.com/priyanshuone6)
+* [Priyanshu Agarwal](https://github.com/actualpriyanshu)
 
 ## Techno-economic analysis
 
-While PyBaMM goes deep into advanced models of batteries, much can be done with simpler "back-of-the-envelope" calculations for the capacity, energy, mass, and cost of a battery. The goal of this project will be to create a library for techno-economic analysis that can be combined with existing PyBaMM functionality. This project will draw inspiration from existing libraries (https://github.com/mjlacey/cellmodels, https://github.com/ndrewwang/BotB). See those repositories for more detail on what the outcome might look like.
+While PyBaMM goes deep into advanced models of batteries, much can be done with simpler "back-of-the-envelope" calculations for the capacity, energy, mass, and cost of a battery. The goal of this project will be to create a library for techno-economic analysis that can be combined with existing PyBaMM functionality. This project will draw inspiration from existing libraries ([cellmodels](https://github.com/mjlacey/cellmodels) and [BotB](https://github.com/ndrewwang/BotB)). See those repositories for more detail on what the outcome might look like.
 
 ### Expected outcomes
 * A library for techno-economic analysis that can be combined with existing PyBaMM functionality

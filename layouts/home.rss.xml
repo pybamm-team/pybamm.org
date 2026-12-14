@@ -6,7 +6,7 @@
     <title>PyBaMM updates</title>
     <link>{{ .Permalink }}</link>
     <description>News, announcements and guides from PyBaMM</description>
-    <language>{{ site.LanguageCode }}</language>
+    <language>{{ site.Language.Locale }}</language>
     <atom:link href="{{ .Permalink }}index.xml" rel="self" type="application/rss+xml" />
     {{ range $posts.ByDate.Reverse }}
       {{ if and (not .Date.IsZero) (not .Params.noindex) }}
@@ -15,7 +15,7 @@
         <link>{{ .Permalink }}</link>
         <guid>{{ .Permalink }}</guid>
         <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
-        <description>{{ .Summary | plainify | htmlEscape }}</description>
+        <description>{{ .Summary | plainify | htmlUnescape | htmlEscape }}</description>
       </item>
       {{ end }}
     {{ end }}

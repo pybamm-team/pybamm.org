@@ -12,7 +12,13 @@ async function check(browser) {
   page.setDefaultTimeout(5000);
   const errors = [];
   const searchRequests = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  let blockingMetadata = false;
+  page.on("pageerror", (error) => {
+    // Pagefind 1.6 also reports the deliberately failed request from its worker.
+    if (blockingMetadata && error.message === "Failed to load Pagefind metadata" &&
+        error.stack?.includes("/pagefind/pagefind-worker.js")) return;
+    errors.push(error.message);
+  });
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
@@ -68,11 +74,18 @@ async function check(browser) {
 
   await page.goto(origin + "/gsoc/2025/");
   const search = page.locator("#search-button");
-  await page.route("**/pagefind/pagefind-ui.js", (route) => route.abort(), { times: 1 });
-  await search.click();
-  await page.getByText("Search could not load", { exact: false }).waitFor();
-  await page.keyboard.press("Escape");
-  await page.waitForSelector("#search-button:focus");
+  for (const asset of ["pagefind-ui.js", "pagefind.js", "pagefind-entry.json*"]) {
+    blockingMetadata = asset === "pagefind-entry.json*";
+    const request = "**/pagefind/" + asset;
+    await page.route(request, (route) => route.abort(), { times: 1 });
+    const failed = page.waitForRequest(request);
+    await search.click();
+    await failed;
+    await page.getByText("Search could not load", { exact: false }).waitFor();
+    blockingMetadata = false;
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#search-button:focus");
+  }
   await search.click();
   const input = page.locator(".pagefind-ui__search-input");
   await page.waitForSelector(".pagefind-ui__search-input:focus");

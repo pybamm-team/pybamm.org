@@ -113,4 +113,4 @@ Thank you all for your encouragement and dedication throughout this project.
 
 - The GitHub repository for PyBaMM: https://github.com/pybamm-team/PyBaMM
 - The PyBaMM documentation: https://docs.pybamm.org
-- The GitHub repository for `scikit-build-core`: https://scikit-build-core.readthedocs.io/en/stable/getting_started.html
+- The GitHub repository for `scikit-build-core`: https://github.com/scikit-build/scikit-build-core

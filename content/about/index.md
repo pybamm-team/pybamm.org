@@ -14,7 +14,7 @@ partners:
       Members of the PyBaMM core team founded [Ionworks](https://ionworks.com/), where several
       [maintainers](/teams/#maintainers) work. Ionworks offers commercial support and custom development,
       publishes [open-source tools](/ecosystem/#ionworks-open-source-tools) and hosts
-      [Ask PyBaMM](https://ionworks.com/experts/expert/pybamm).
+      [Ask PyBaMM]({{% param "ask.url" %}}).
   - title: Oxford Research Software Engineering Group
     id: the-oxford-research-software-engineering-group
     logo: 2024_oxrse_rectangle.svg

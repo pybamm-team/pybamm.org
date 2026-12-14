@@ -37,11 +37,22 @@ jobs:
           extended: true
       - name: Build and check all local pages
         run: pipx run nox -s build
+      - name: Test malformed upstream documents
+        run: python scripts/test_upstream.py
       - name: Check browser interactions
         run: |
           npm install --no-save --package-lock=false playwright@1.59.1
           npx playwright install --only-shell --with-deps chromium
           node scripts/check_browser.cjs
+
+      - name: Check repository links and site URLs in README and llms.txt
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --offline --include-fragments --index-files index.html
+            --remap '^https?://(www\.)?pybamm\.org/(.*)$ file://${{ github.workspace }}/public/$2'
+            README.md public/llms.txt
+          fail: true
 
       - name: Restore Lychee cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -79,8 +90,6 @@ jobs:
             --exclude "https://hub\.docker\.com"
             --exclude "^file://"
             --exclude "^https://(www\.)?pybamm\.org/"
-            --exclude-path public/gsoc
-            --exclude-path public/changelog
             --accept 200,429,999
           format: markdown
           jobSummary: true

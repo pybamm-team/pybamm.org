@@ -34,11 +34,14 @@ built index the local preview hides the search button.
 
 ### Checks
 
-- `python scripts/check_site.py` checks the built pages, internal links and
-  fragments, permanent report URLs, policies, release headings, videos and feeds.
+- `python scripts/check_site.py` checks the built pages, links and fragments,
+  redirect destinations, permanent report URLs, policies, releases, videos and feeds.
+- `python scripts/test_upstream.py` uses local Markdown fixtures to check that
+  Hugo rejects malformed release headings and empty policy sections.
 - `node scripts/check_search.mjs` runs representative queries on the built index.
-- CI runs Lychee separately for external links. It also tests both colour
-  schemes and viewport sizes in Chromium, with third-party requests blocked.
+- CI uses Lychee to check local links in `README.md` and `llms.txt`, then
+  external links across the site, including archived projects. It also tests
+  both colour schemes and viewport sizes in Chromium with third-party requests blocked.
   To repeat the browser checks after a build, run
 
 ```sh
@@ -120,8 +123,8 @@ and model zoo policy. Its arguments are the upstream path and a required
 heading. The local page supplies the title. `external-pybamm-changelog-content`
 renders the requested number of recent releases from CHANGELOG.md.
 
-A missing or empty document, missing required section or unrecognised release
-format fails the build. Check the source file and its headings before changing
+The build fails if a document or required section is missing or empty, or if
+a release heading changes format. Check the source file and its headings before changing
 the template or the corresponding checks. Netlify keeps the previous deploy
 when a new build fails. The optional PyPI lookup on the homepage falls back
 to a release notes link. To refresh the site between merges, the daily

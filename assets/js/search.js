@@ -15,7 +15,26 @@ if (dialog && button) {
     const script = document.createElement("script");
     script.src = new URL("pagefind-ui.js", base);
     const host = dialog.querySelector("#site-search");
-    script.onload = () => {
+    const status = host.querySelector("[role=status]");
+    status.textContent = "Loading search…";
+    function failed() {
+      status.textContent = "Search could not load. Close and reopen to try again.";
+      css.remove();
+      script.remove();
+      loaded = false;
+    }
+    script.onerror = failed;
+    script.onload = async () => {
+      // PagefindUI uses this same module. Wait for the index before accepting a query.
+      let index;
+      try {
+        index = await import(new URL("pagefind.js", base).href);
+        await index.filters();
+      } catch {
+        await index?.destroy();
+        failed();
+        return;
+      }
       host.replaceChildren();
       new window.PagefindUI({
         element: host,
@@ -25,13 +44,6 @@ if (dialog && button) {
         showImages: false,
       });
       if (dialog.open) host.querySelector("input")?.focus();
-    };
-    script.onerror = () => {
-      host.querySelector("[role=status]").textContent =
-        "Search could not load. Close and reopen to try again.";
-      css.remove();
-      script.remove();
-      loaded = false;
     };
     document.head.append(css, script);
   }

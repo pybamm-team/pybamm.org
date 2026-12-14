@@ -2,7 +2,14 @@
 {{- $content := partial "upstream-markdown.html" $path -}}
 {{- /* The page template supplies the title. Preserve the upstream section anchors. */ -}}
 {{- $content = replaceRE "^# [^\\n]+\\n+" "" $content -}}
-{{- if not (strings.Contains $content (.Get 1)) -}}
-  {{- errorf "Missing expected section %q in %s" (.Get 1) $path -}}
+{{- $heading := .Get 1 -}}
+{{- $sections := split (printf "\n%s\n" $content) (printf "\n%s\n" $heading) -}}
+{{- if ne (len $sections) 2 -}}
+  {{- errorf "Expected one %q section in %s" $heading $path -}}
+{{- else -}}
+  {{- $body := index (split (printf "\n%s" (index $sections 1)) "\n## ") 0 -}}
+  {{- if not (findRE `[[:alpha:]]` ($body | markdownify | plainify)) -}}
+    {{- errorf "Empty section %q in %s" $heading $path -}}
+  {{- end -}}
 {{- end -}}
 {{- $content | markdownify -}}
