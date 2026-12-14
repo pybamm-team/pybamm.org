@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.14"
 # dependencies = ["pybamm==26.12.0.0", "numpy"]
 # ///
 """Compare the shipped browser kernel and its generated Python experiments."""

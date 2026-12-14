@@ -80,8 +80,10 @@ def chart(name, *, title, desc, series, height=H, x_max=5.25):
         "b": 'stroke="#ad4423" stroke-width="2.6" stroke-dasharray="7 4"',
     }
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" '
-        f'role="img" aria-labelledby="{name}-title {name}-desc">',
+        (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" '
+            f'role="img" aria-labelledby="{name}-title {name}-desc">'
+        ),
         f'<title id="{name}-title">{escape(title)}</title>',
         f'<desc id="{name}-desc">{escape(desc)}</desc>',
     ]

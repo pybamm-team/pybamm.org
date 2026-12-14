@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.14"
 # dependencies = ["pybamm==26.12.0.0", "casadi==3.8.1", "numpy", "scipy"]
 # ///
 """Generate the homepage's isothermal SPM module using Clang and wasm-ld."""
