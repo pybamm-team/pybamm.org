@@ -8,7 +8,7 @@
   const status = panel.querySelector('[role="status"]');
   const standalone = panel.querySelector(".ask-standalone");
   const url = new URL(standalone.href);
-  for (const question of JSON.parse(frame.dataset.questions)) {
+  for (const question of JSON.parse(frame.dataset.questions) ?? []) {
     url.searchParams.append("s", question);
   }
   standalone.href = url.href;
@@ -29,16 +29,23 @@
     focusChat();
   });
 
-  // A blocked frame still fires "load", and Escape inside it cannot close the dialog.
+  // A blocked or failing frame still fires "load", and Escape inside it cannot close the dialog.
+  // Ask the host whether this chat is available, as the Ionworks widget does.
   function loadChat() {
     frame.src = url.href;
-    fetch(new URL("/favicon.ico", url), { mode: "no-cors" }).catch(() => {
-      unreachable = true;
-      frame.hidden = true;
-      status.hidden = false;
-      status.textContent = "The chat could not load here. Open it in another tab instead.";
-      if (panel.open) standalone.focus();
-    });
+    const available = new URL("embed.json", url);
+    available.search = new URLSearchParams({ to: url.searchParams.get("to") });
+    fetch(available)
+      .then((response) => {
+        if (!response.ok) throw new Error(response.statusText);
+      })
+      .catch(() => {
+        unreachable = true;
+        frame.hidden = true;
+        status.hidden = false;
+        status.textContent = "The chat could not load here. Open it in another tab instead.";
+        if (panel.open) standalone.focus();
+      });
   }
 
   function openChat(event) {
