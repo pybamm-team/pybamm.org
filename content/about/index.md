@@ -28,14 +28,7 @@ partners:
     width: 194
     description: >-
       [The Faraday Institution](https://www.faraday.ac.uk/tools/) funds researchers at universities
-      across the UK to develop PyBaMM through its [Multi-Scale Modelling project](#multi-scale-modelling-project).
-  - title: Multi-Scale Modelling project
-    logo: multi-scale-modelling.png
-    width: 190
-    description: >-
-      The [project team](https://batterymodel.co.uk/) studies how changes in battery materials
-      affect cells and packs. Its researchers have added [degradation models](https://www.faraday.ac.uk/research/materials-development-to-pack-design-and-performance/battery-system-modelling/)
-      to PyBaMM to help explain how batteries lose capacity over time.
+      across the UK to develop PyBaMM through its [Multi-Scale Modelling project](https://batterymodel.co.uk/).
   - title: NumFOCUS
     logo: NumFOCUS_sponsored_project_logo.svg
     width: 182
