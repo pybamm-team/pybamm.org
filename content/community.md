@@ -23,7 +23,7 @@ If you are asking a question on [GitHub Discussions](https://github.com/pybamm-t
 
 ## Slack
 
-[Slack](https://pybamm.org/slack/) is for chatting with the community and developers: development discussion, contributors, open-source programme students (GSoC/Outreachy/GSoD channels), and quick or casual questions. For usage questions that others may also have, [GitHub Discussions](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a) is preferred because answers there are searchable.
+[Slack](https://pybamm.org/slack/) is for chatting with the community and developers: development discussion, contributors, open-source programme students (GSoC and Outreachy channels), and quick or casual questions. For usage questions that others may also have, [GitHub Discussions](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a) is preferred because answers there are searchable.
 
 If the link doesn't work, you can email us at [pybamm@pybamm.org](mailto:pybamm@pybamm.org) for an invitation.
 

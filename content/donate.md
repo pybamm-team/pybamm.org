@@ -1,26 +1,16 @@
 ---
-title: Donate to PyBaMM 🔋
-summary: Donations, grants, and sponsorships are essential to the development of PyBaMM. If you would like to support PyBaMM, please consider donating to the project.
-shortcutDepth: 2
+title: Support PyBaMM
+summary: Donate to PyBaMM through NumFOCUS, GitHub Sponsors or Open Collective, or discuss funding a specific project.
 ---
 
-{{< github-sponsor >}} {{< opencollective-sponsor >}}
+Donations help maintain the software, improve the documentation and run community workshops. They can also help people attend events when travel costs would otherwise prevent them from taking part.
 
-PyBaMM has been a NumFOCUS Sponsored Project since 2022 and has been used by a multitude of researchers through academia and industry collaborations at numerous companies and research institutions, some of which include the University of Oxford, Carnegie Mellon University, University of Warwick, Imperial College London, National Physical Laboratory, Deutsches Zentrum für Luft- und Raumfahrt, and The Faraday Institution.
+## Ways to donate
 
-If you would like to support the project, please consider donating to PyBaMM to bring forth advancements to a multi-dimensional, interdisciplinary area of battery modelling and simulation combined with fast numerical computing.
+- [NumFOCUS](https://numfocus.org/donate-for-pybamm) accepts one-time and monthly donations. It has been PyBaMM’s fiscal sponsor since 2022.
+- [GitHub Sponsors](https://github.com/sponsors/pybamm-team) lets you support the project through your GitHub account.
+- [Open Collective](https://opencollective.com/pybamm) accepts larger or custom contributions.
 
-## Usage of funds
-The sponsorship funds will be utilised to support mini-projects revolving around code, infrastructure, and documentation. The funds will also be frequently used to build community spaces, organise sprints/hackathons, and cover other events revolving around PyBaMM and batteries. Additionally, comparatively large donations will allow us to offer bursaries for people coming from low-income countries/institutions or even sponsor a PhD candidate!
+## Fund a specific improvement
 
-## Payments
-We accept donations through a variety of platforms. Please choose the one that is most convenient for you.
-
-### GitHub
-You may sponsor the project on [GitHub](https://github.com/sponsors/pybamm-team).
-
-### NumFOCUS
-Make a one-time payment through [NumFOCUS](https://numfocus.org/donate-for-pybamm) (or make it recurring monthly!)
-
-### OpenCollective
-For larger or custom donations, we also support [OpenCollective](https://opencollective.com/pybamm).
+If your organisation wants to fund a particular feature or fix, see [Community Work Orders](/contribute/#community-work-orders) or [email the team](mailto:pybamm@pybamm.org) to discuss the scope.

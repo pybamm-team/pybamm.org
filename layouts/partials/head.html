@@ -51,7 +51,7 @@
 <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $org $website $code) | jsonify | safeJS }}</script>
 {{- end }}
 
-{{ if or (.HasShortcode "buttons/github-star") (.HasShortcode "buttons/github-fork") (.HasShortcode "github-sponsor") }}
+{{ if or (.HasShortcode "buttons/github-star") (.HasShortcode "buttons/github-fork") }}
 <script defer src="https://buttons.github.io/buttons.js"></script>
 {{ end }}
 

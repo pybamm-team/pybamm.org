@@ -1,11 +1,10 @@
 ---
-title: Google Season of Docs with PyBaMM
-summary: This page describes the process, idea lists, and other logistics for participation in the Google Season of Docs program with PyBaMM.
+title: Google Season of Docs 2024 proposal
+summary: PyBaMM’s archived proposal for the 2024 Google Season of Docs.
 shortcutDepth: 1
 ---
 
-<!-- Note: the names of individual pages in folders should be marked with an
-underscore, i.e., _index.md to treat them as branched pages. -->
+> **Archived proposal.** [Google Season of Docs](https://developers.google.com/season-of-docs) ended in 2024. See [other ways to contribute](/open-source-programs/).
 
 ## Document PyBaMM submodels
 

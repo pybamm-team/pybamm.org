@@ -43,11 +43,11 @@ params:
       highlightColor: "#004811"
       menuHighlightColor: "#5CA038"
 
-  # https://gohugo.io/shortcodes/youtube/#privacy
-  privacy:
-    youTube:
-      disable: false
-      privacyEnhanced: true
+  jobs:
+    checkout: https://app.hubspot.com/payments/k9XZMrqHpb6wdW
+    standard: "$250"
+    academic: "$125"
+    phd: "$62.50"
 
   navbarlogo:
     image: pybamm_icon.svg
@@ -209,3 +209,7 @@ params:
             link: /news/
           - text: Ionworks
             link: https://ionworks.com/
+
+privacy:
+  youTube:
+    privacyEnhanced: true

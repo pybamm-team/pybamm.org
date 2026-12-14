@@ -1,0 +1,17 @@
+{{- $listed := false -}}
+{{- range site.Data.jobs -}}
+  {{- $posted := time.AsTime .posted -}}
+  {{- $end := $posted.AddDate 0 0 90 -}}
+  {{- with .closes -}}
+    {{- $afterClosing := (time.AsTime .).AddDate 0 0 1 -}}
+    {{- if $afterClosing.Before $end }}{{ $end = $afterClosing }}{{ end -}}
+  {{- end -}}
+  {{- if and (not ($posted.After now)) (now.Before $end) -}}
+    {{- $listed = true -}}
+    <h3><a href="{{ .url }}">{{ .title }}</a></h3>
+    <p>{{ .employer }} · {{ .location }}{{ with .closes }} · Apply by {{ time.Format "2 January 2006" . }}{{ end }}</p>
+  {{- end -}}
+{{- end -}}
+{{- if not $listed }}
+  <p>There are no current vacancies on the board. Join the <a href="/slack/">PyBaMM Slack community</a> to hear about new opportunities.</p>
+{{- end -}}
