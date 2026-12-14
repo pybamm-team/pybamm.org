@@ -1,27 +1,12 @@
-{{- /* Renders the PyBaMM CHANGELOG from a URL.
-       Usage: {{< external-pybamm-changelog-content "URL" >}} for the whole file, or
-              {{< external-pybamm-changelog-content "URL" 3 >}} for the latest 3 releases only. */ -}}
-{{- if isset .Params 0 }}
-  {{- $url := index .Params 0 }}
-  {{- $limit := 0 }}
-  {{- if isset .Params 1 }}{{ $limit = int (index .Params 1) }}{{ end }}
-  {{- with try (resources.GetRemote $url) }}
-    {{- with .Err }}
-      {{- errorf "%s" . }}
-    {{- else with .Value }}
-      {{- $content := .Content | string }}
-      {{- if gt $limit 0 }}
-        {{- /* Each release starts with a "# [vX.Y...](...)" heading; keep the first $limit of them. */}}
-        {{- $parts := split $content "\n# [v" }}
-        {{- $kept := "" }}
-        {{- range first $limit (after 1 $parts) }}{{ $kept = printf "%s\n# [v%s" $kept . }}{{ end }}
-        {{- $content = $kept }}
-      {{- end }}
-      {{- /* Demote every heading so each release sits at h2, below the page title. */}}
-      {{- $content = $content | replaceRE "(?m)^(#{1,5}) " "#$1 " }}
-      {{- $content | markdownify }}
-    {{- end }}
-  {{- end }}
-{{- else }}
-  {{- errorf "You must provide a URL in the shortcode." }}
-{{- end }}
+{{- $content := partial "upstream-markdown.html" "CHANGELOG.md" -}}
+{{- $limit := int (.Get 0) -}}
+{{- /* Each released version starts with a level-one linked version number. */ -}}
+{{- $releases := after 1 (split (printf "\n%s" $content) "\n# [v") -}}
+{{- if lt (len $releases) $limit -}}
+  {{- errorf "Expected at least %d release headings in CHANGELOG.md, found %d" $limit (len $releases) -}}
+{{- end -}}
+{{- $notes := "" -}}
+{{- range first $limit $releases -}}
+  {{- $notes = printf "%s\n# [v%s" $notes . -}}
+{{- end -}}
+{{- replaceRE "(?m)^(#{1,5}) " "#$1 " $notes | markdownify -}}

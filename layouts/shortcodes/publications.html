@@ -1,0 +1,10 @@
+<ul class="publications">
+  {{ range site.Data.publications }}
+    <li>
+      <a href="https://doi.org/{{ .doi }}"><strong>{{ .title }}</strong></a><br>
+      {{ .authors }} <em>{{ .journal }}</em>
+      {{ with .preprint }} · <a href="{{ . }}">Preprint</a>{{ end }}
+      {{ with .code }} · <a href="{{ . }}">Code</a>{{ end }}
+    </li>
+  {{ end }}
+</ul>

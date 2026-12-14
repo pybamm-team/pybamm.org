@@ -17,6 +17,8 @@ If you use `uv`, run `uv add "pybamm[plot]"`. For the base package with Conda, r
 
 ## Your first simulation
 
+On first import, PyBaMM may ask about [optional telemetry](/telemetry/). You can decline and continue.
+
 Run this Python example for a one-hour discharge using the Doyle–Fuller–Newman (DFN) model. The [battery modelling guide](/battery-modelling/) explains when to choose this model.
 
 ```python
@@ -29,6 +31,8 @@ sim.plot()
 ```
 
 {{< figure src="/images/home/quickstart.png" alt="A DFN simulation showing particle concentrations, electrolyte concentrations, potentials, current and voltage halfway through a discharge" width=900 >}}
+
+Using these results in a paper? See [how to cite PyBaMM and the models you used](/publications/).
 
 ## Cell discharge
 
