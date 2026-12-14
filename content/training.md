@@ -9,30 +9,17 @@ Older material was written for the PyBaMM version current at the time, so some c
 
 ## PyBaMM Conference 2026
 
-The training material from the [PyBaMM Conference 2026](/conference/) (Ann Arbor, October 2026) is in the [pybamm-con-2026 repository](https://github.com/pybamm-team/pybamm-con-2026), tested with PyBaMM 26.10.1.0.
+Both days of the [Ann Arbor conference](/conference/#2026--ann-arbor-michigan) on 15–16 October 2026 began with a 90-minute workshop. The [2026 repository](https://github.com/pybamm-team/pybamm-con-2026) includes setup instructions for PyBaMM 26.10.1.0 and the PyBaMM model zoo 0.1.1.
 
-Day 1, "PyBaMM basics and practical simulations", covers:
-
-- getting started
-- power vs energy
-- simulating long experiments
-- reference performance test (RPT) experiments
-- custom experiments
-
-Day 2, "The model zoo, custom models and performance", covers:
-
-- using the model zoo
-- writing a custom zoo model (a thermal DFN)
-- input parameters
-- the IDAKLU solver (time stepping, tolerances, output variables, parallel solves, sensitivities)
-
-Slides are in the repository.
+- [Day 1 — practical simulations](https://github.com/pybamm-team/pybamm-con-2026/tree/main/training/day_1). Run a first simulation, compare power and energy, then build long cycling experiments with reference performance tests and custom stopping conditions. [Day 1 slides (PDF)](https://github.com/pybamm-team/pybamm-con-2026/blob/main/training/day_1/day_1_slides.pdf)
+- [Day 2 — custom models and performance](https://github.com/pybamm-team/pybamm-con-2026/tree/main/training/day_2). Build a thermal Doyle–Fuller–Newman model for the model zoo or explore input parameters and the IDAKLU solver. The performance track covers time stepping, tolerances, output variables, parallel solves and sensitivities. [Day 2 slides (PDF)](https://github.com/pybamm-team/pybamm-con-2026/blob/main/training/day_2/day_2_slides.pdf)
 
 ## PyBaMM Conference 2025
 
-The advanced-stream notebooks from the 2025 conference are in the [pybamm-con-2025 repository](https://github.com/pybamm-team/pybamm-con-2025).
+The [London conference](/conference/#2025--london-uk) concluded with a training day at Imperial College London on 7 February 2025. The [developer course](#pybamm-developer-course) ran alongside an advanced workshop. The [2025 repository](https://github.com/pybamm-team/pybamm-con-2025) includes setup instructions for the advanced notebooks using PyBaMM 25.1.1.
 
-Session 1 covers long experiments, RPT experiments, custom experiments, solvers, interpolation points, solver tolerances and callbacks. Session 2 covers power vs energy, input parameters, geometric input parameters, output variables, sensitivities and data fitting.
+- [Session 1 — experiments and solvers](https://github.com/pybamm-team/pybamm-con-2025/tree/main/training/advanced_stream/session_1). Set up long cycling experiments, reference performance tests and custom experiments. Compare solvers, choose interpolation points, adjust tolerances and use callbacks.
+- [Session 2 — parameters and data fitting](https://github.com/pybamm-team/pybamm-con-2025/tree/main/training/advanced_stream/session_2). Compare power and energy, vary input parameters including cell geometry, select output variables and use sensitivities to fit a model to data.
 
 ## PyBaMM developer course
 
