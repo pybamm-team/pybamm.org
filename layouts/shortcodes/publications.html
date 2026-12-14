@@ -1,5 +1,5 @@
 <ul class="publications">
-  {{ range site.Data.publications }}
+  {{ range hugo.Data.publications }}
     <li>
       <a href="https://doi.org/{{ .doi }}"><strong>{{ .title }}</strong></a><br>
       {{ .authors }} <em>{{ .journal }}</em>

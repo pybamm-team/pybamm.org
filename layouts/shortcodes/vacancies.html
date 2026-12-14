@@ -1,5 +1,5 @@
 {{- $listed := false -}}
-{{- range site.Data.jobs -}}
+{{- range hugo.Data.jobs -}}
   {{- $posted := time.AsTime .posted -}}
   {{- $end := $posted.AddDate 0 0 90 -}}
   {{- with .closes -}}
