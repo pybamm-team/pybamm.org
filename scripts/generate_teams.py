@@ -8,19 +8,21 @@
 # Description: This script generates the HTML for PyBaMM's maintainers and contributors
 # using the GitHub GraphQL and REST APIs.
 
-# The HTML is then used in the website's "Teams" page at https://pybamm.org/teams.
+# The Teams page includes every list. The homepage also shows the maintainers.
 # Mostly adapted from the scientific-python-hugo-theme teams generation code.
 
 import os
 import string
 import subprocess
 import sys
+import tomllib
 from html import escape
 from pathlib import Path
 
 import requests
 
 DIR = Path(__file__).parent.parent
+MAINTAINER_AVATAR_SIZE = 52
 
 
 def read_file(file_path):
@@ -92,13 +94,14 @@ def get_graphql_headers():
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
 
-def get_user_batch_graphql(usernames):
+def get_user_batch_graphql(usernames, *, avatar_size=None):
     """Get user details for a batch of usernames"""
     if not usernames:
         return []
 
     headers = get_graphql_headers()
     users = []
+    avatar = f"avatarUrl(size: {avatar_size})" if avatar_size else "avatarUrl"
 
     for i in range(0, len(usernames), 10):
         batch = usernames[i : i + 10]
@@ -110,7 +113,7 @@ def get_user_batch_graphql(usernames):
               login
               name
               url
-              avatarUrl
+              {avatar}
             }}
             """)
 
@@ -225,18 +228,15 @@ def get_contributors():
 
 
 def get_maintainers():
-    """
-    Get the "login", "html_url", and "avatar_url" fields for each maintainer from the
-    list of maintainers.
-    """
-    maintainers = [
-        maintainer["login"]
-        for maintainer in PYBAMM_CONTRIBUTORS
-        if maintainer["login"] in PYBAMM_MAINTAINERS
-        if maintainer["login"] not in PYBAMM_EMERITUS_MAINTAINERS
-    ]
-
-    return get_user_batch_graphql(maintainers)
+    """Include the full active roster, even if GitHub omits a contributor."""
+    logins = set(PYBAMM_MAINTAINERS) - set(PYBAMM_EMERITUS_MAINTAINERS)
+    # Request double-resolution thumbnails for the homepage.
+    profiles = get_user_batch_graphql(
+        sorted(logins), avatar_size=2 * MAINTAINER_AVATAR_SIZE
+    )
+    if {user["login"] for user in profiles} != logins:
+        raise RuntimeError("Incomplete maintainer profiles from GitHub")
+    return sorted(profiles, key=lambda user: user["name"].casefold())
 
 
 def get_emeritus_maintainers():
@@ -308,34 +308,67 @@ team_template = string.Template(
 member_template = string.Template(
     """
   <li><a href="${url}">
-    <img src="${avatarUrl}" width="80" height="80" loading="lazy" alt="">
-    ${name}
+    <img src="${avatarUrl}" width="${size}" height="${size}" loading="lazy" alt="">
+    ${label}
   </a></li>
 """
 )
 
 
-def render_member(user: dict[str, str]) -> str:
-    """Render a named profile link with a decorative avatar."""
+def render_member(
+    user: dict[str, str], *, size: int = 80, organisations: list[str] | None = None
+) -> str:
+    """Render a GitHub profile with an optional line of affiliations."""
+    label = escape(user["name"])
+    if organisations:
+        label = (
+            f"<span>{label} <small>{escape(' · '.join(organisations))}</small></span>"
+        )
     return member_template.substitute(
         url=escape(user["html_url"]),
         avatarUrl=escape(user["avatar_url"]),
-        name=escape(user["name"]),
+        size=size,
+        label=label,
     )
 
 
-# Generate the HTML in static/teams/maintainers.html, overwriting as necessary
+def render_maintainers(profiles):
+    """Build the shared homepage and Teams list and count each person once."""
+    with (DIR / "teams" / "affiliations.toml").open("rb") as file:
+        affiliations = tomllib.load(file)
+    for login, organisations in affiliations.items():
+        if not isinstance(organisations, list) or not all(
+            isinstance(org, str) and org and org == org.strip() for org in organisations
+        ):
+            raise ValueError(f"Expected a list of organisation names for {login}")
+
+    members = []
+    ionworks = 0
+    for user in profiles:
+        organisations = affiliations.get(user["login"], [])
+        if "Ionworks" in organisations:
+            ionworks += 1
+        members.append(
+            render_member(
+                user, size=MAINTAINER_AVATAR_SIZE, organisations=organisations
+            )
+        )
+
+    summary = ""
+    if ionworks:
+        verb = "is" if ionworks == 1 else "are"
+        summary = (
+            f"<p>{ionworks} of PyBaMM’s {len(members)} maintainers "
+            f"({ionworks / len(members):.0%}) {verb} affiliated with "
+            '<a href="https://ionworks.com/about">Ionworks</a>.</p>\n'
+        )
+    return summary + '<ul class="maintainer-list">' + "".join(members) + "</ul>\n"
+
+
 print("Generating maintainers...")
 print("Current maintainers are:", PYBAMM_MAINTAINERS)
-with open("static/teams/maintainers.html", "w") as file:
-    team_name = "Maintainers"
-    file.write(
-        team_template.substitute(
-            team_name=team_name,
-            team_id=create_team_id(team_name),
-            members="".join(map(render_member, get_maintainers())),
-        )
-    )
+maintainers = render_maintainers(get_maintainers())
+(DIR / "static/teams/maintainers.html").write_text(maintainers, encoding="utf-8")
 
 # Generate the HTML in static/teams/emeritus-maintainers.html, overwriting as necessary
 print("Generating emeritus maintainers...")

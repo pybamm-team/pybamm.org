@@ -30,6 +30,10 @@ If the link doesn't work, you can email us at [pybamm@pybamm.org](mailto:pybamm@
 
 [Ionworks](https://ionworks.com/) offers commercial training, support and custom development. Read about [its relationship with PyBaMM](/about/#pybamm-and-ionworks).
 
+## Maintainers
+
+PyBaMM’s [maintainers](/teams/#maintainers) review contributions, help users and prepare releases. See [what contributors are working on](/contribute/#current-work) and [how to get involved](/contribute/).
+
 ## Governance
 
-Read [how PyBaMM makes decisions](/governance/) or [see what contributors are working on](/contribute/#current-work).
+PyBaMM is an independent open-source project. The [Steering Council](/governance/) sets its direction. [NumFOCUS](https://numfocus.org/project/pybamm) has been PyBaMM’s fiscal sponsor since 2022 and accepts [donations to the project](/donate/).

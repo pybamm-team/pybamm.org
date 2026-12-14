@@ -111,7 +111,7 @@ Older versions of PyBaMM also need a compatible Python version:
 | 26.10.1.0 – 26.10.1.1 | 3.10 – 3.15 |
 | 26.11 onwards | 3.11 – 3.15 |
 
-Documentation for older versions is available from the version menu on [docs.pybamm.org](https://docs.pybamm.org/) (for example [23.5](https://docs.pybamm.org/en/v23.5_a/)), and [GitHub releases](https://github.com/pybamm-team/PyBaMM/releases) list every version.
+Documentation for older versions is available from the version menu on [docs.pybamm.org]({{% param "docs.home" %}}) (for example [23.5](https://docs.pybamm.org/en/v23.5_a/)), and [GitHub releases](https://github.com/pybamm-team/PyBaMM/releases) list every version.
 
 ## Getting help
 

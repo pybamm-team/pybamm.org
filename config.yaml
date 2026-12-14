@@ -55,12 +55,17 @@ params:
     text: PyBaMM
     link: /
 
+  docs:
+    home: &docsURL https://docs.pybamm.org/en/stable/
+    install: &installURL https://docs.pybamm.org/en/stable/source/user_guide/installation/index.html
+    examples: &examplesURL https://docs.pybamm.org/en/stable/source/examples/index.html
+
   hero:
     buttons:
       - text: Get started
         link: /learn/
       - text: Documentation
-        link: https://docs.pybamm.org/
+        link: *docsURL
         secondary: true
 
   ask:
@@ -73,11 +78,11 @@ params:
 
   navbar:
     - title: Install
-      url: https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html
+      url: *installURL
       is_external: true
 
     - title: Documentation
-      url: https://docs.pybamm.org/
+      url: *docsURL
       is_external: true
     - title: Learn
       sublinks:
@@ -98,6 +103,8 @@ params:
       sublinks:
         - title: Contact
           url: /community/
+        - title: Maintainers
+          url: /teams/#maintainers
         - title: Contribute
           url: /contribute/
         - title: Ecosystem
@@ -160,11 +167,11 @@ params:
           - text: Battery modelling guide
             link: /battery-modelling/
           - text: Install PyBaMM
-            link: https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html
+            link: *installURL
           - text: Documentation
-            link: https://docs.pybamm.org/
+            link: *docsURL
           - text: Examples
-            link: https://docs.pybamm.org/en/latest/source/examples/index.html
+            link: *examplesURL
           - text: Training
             link: /training/
 

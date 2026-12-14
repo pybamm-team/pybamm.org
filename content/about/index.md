@@ -23,7 +23,7 @@ donations and how you can support, please see the [Donate](/donate/) page.
 
 ### PyBaMM and Ionworks
 
-Members of the PyBaMM core team founded [Ionworks](https://ionworks.com/), which offers commercial support and custom development. Several Ionworks employees maintain PyBaMM as part of their work. Ionworks publishes [open-source tools for PyBaMM](/ecosystem/#ionworks-open-source-tools) and hosts the [Ask PyBaMM](https://ionworks.com/experts/expert/pybamm) assistant on this site.
+Members of the PyBaMM core team founded [Ionworks](https://ionworks.com/), which offers commercial support and custom development. Several [PyBaMM maintainers](/teams/#maintainers) work at Ionworks. Ionworks publishes [open-source tools for PyBaMM](/ecosystem/#ionworks-open-source-tools) and hosts the [Ask PyBaMM](https://ionworks.com/experts/expert/pybamm) assistant on this site.
 
 PyBaMM is an independent open-source project released under the BSD 3-Clause licence. NumFOCUS is its fiscal sponsor. The [governance document](/governance/) explains how contributors and the Steering Council make decisions. [Anyone can contribute](/contribute/).
 
@@ -60,7 +60,7 @@ The Faraday Institution supports many PyBaMM contributors, who contribute to the
 
 ### NumFOCUS
 
-PyBaMM is a Sponsored Project of NumFOCUS, a 501(c)(3) nonprofit charity in the United States. The mission of NumFOCUS is to promote open practices in research, data, and scientific computing by serving as a fiscal sponsor for open source projects and organizing community-driven educational programs.
+[NumFOCUS](https://numfocus.org/project/pybamm) has been PyBaMM’s fiscal sponsor since 2022 and accepts [donations to PyBaMM](/donate/). A US 501(c)(3) nonprofit, NumFOCUS promotes open research, data and scientific computing through fiscal sponsorship and community-led education.
 
 {{< figure
   src="/images/logos/NumFOCUS_sponsored_project_logo.svg"

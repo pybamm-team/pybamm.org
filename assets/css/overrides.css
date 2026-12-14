@@ -397,6 +397,9 @@ a {
 .to-top {
   font-size: 0.825rem;
 }
+.footer-identity small a {
+  text-decoration: underline;
+}
 .to-top span {
   margin-left: 0.25rem;
 }

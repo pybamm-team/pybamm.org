@@ -73,7 +73,15 @@ install `prek` manually separately.
 nox -s teams
 ```
 
-It is recommended to verify the changes to the teams page before committing. The teams page is generated from the files in `static/teams/` and the script `scripts/get_teams_info.py` and the output is displayed in `content/teams.md`.
+The homepage and [Teams page](content/teams.md) share the maintainer list.
+Edit `teams/MAINTAINERS` for membership and `teams/affiliations.toml` for
+public affiliations, keyed by GitHub login. Omit an entry if the affiliation
+is unknown. The Ionworks share counts each active maintainer once, including
+those with more than one affiliation.
+
+`scripts/generate_teams.py` uses `GITHUB_TOKEN` or an authenticated GitHub CLI
+to refresh names and avatars. Review the generated changes in `static/teams/`
+and commit them with the roster changes.
 
 > [!CAUTION]
 > The `nox -s teams` command will overwrite the files in the `static/teams/` directory.
@@ -99,6 +107,10 @@ The homepage uses `layouts/index.html` and the introduction and notebook entries
 `content/_index.md`. Edit the calls to action in `params.hero.buttons` in
 `config.yaml`. The three small plots are schematic notebook illustrations.
 The particle diagrams and voltage trace use live simulation results.
+
+Keep the documentation, installation and example links in `params.docs` in
+`config.yaml`. The navigation and Markdown pages share these stable URLs.
+For example, use `[documentation]({{% param "docs.home" %}})` in a page.
 
 Hugo fingerprints and serves the prebuilt module in `assets/workbench/spm.wasm`.
 Normal site builds need no model compiler. If the module cannot load, the
@@ -186,7 +198,8 @@ Some shortcodes for adding general-purpose buttons and links are available in `l
 
 2. There are also special shortcodes: `external-pybamm-changelog-content` and `external-content-simple` to avoid truncated data from the GitHub API v.s. what is served by the raw GitHub CDN URLs. They are used only for the Code of Conduct and the CHANGELOG pages, respectively. We use [the GitHack CDN](https://raw.githack.com/) to serve the contents for these pages. The content is stored in the main PyBaMM repository on GitHub and is automatically updated when the file in the repository is changed. The title MUST be present in the frontmatter, since Hugo has to use it at build time, not runtime.
 
-3. To change how things look, edit `assets/css/overrides.css` or add any additional CSS file to the `assets/css/` directory. These files are loaded after the theme-specific CSS files, so they can be used to override any styles set by the theme.
+3. Use `assets/css/` for shared styles. Hugo loads these styles after the theme's CSS.
+   For layout specific to the homepage, edit `assets/workbench/home.css`.
 
 For more information, please refer to the [Hugo documentation](https://gohugo.io/documentation/) and the [Scientific Python Hugo theme guides](https://theme.scientific-python.org/shortcodes/).
 

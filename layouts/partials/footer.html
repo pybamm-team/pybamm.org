@@ -7,7 +7,10 @@
           <a href="{{ .link }}" aria-label="PyBaMM on {{ .text }}">{{ partial "svg-icon" .icon }}</a>
         {{ end }}
       </div>
-      <small>&copy; {{ now.Year }} {{ .Site.Params.author.name }}</small>
+      <small>
+        &copy; {{ now.Year }} {{ .Site.Params.author.name }}<br>
+        A <a href="https://numfocus.org/project/pybamm">NumFOCUS</a> Sponsored&nbsp;Project
+      </small>
       <a class="to-top" href="#">Back to top <span aria-hidden="true">↑</span></a>
     </div>
     <nav aria-label="Footer">

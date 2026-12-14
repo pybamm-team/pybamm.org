@@ -13,7 +13,7 @@ For the simulation below, install PyBaMM with its plotting dependencies on Windo
 pip install "pybamm[plot]"
 ```
 
-If you use `uv`, run `uv add "pybamm[plot]"`. For the base package with Conda, run `conda install -c conda-forge pybamm-base`; new releases can reach conda-forge later than PyPI. See the [installation guide](https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html) for platform details and building from source.
+If you use `uv`, run `uv add "pybamm[plot]"`. For the base package with Conda, run `conda install -c conda-forge pybamm-base`; new releases can reach conda-forge later than PyPI. See the [installation guide]({{% param "docs.install" %}}) for platform details and building from source.
 
 ## Your first simulation
 
@@ -50,7 +50,7 @@ SPM with the single particle model with electrolyte (SPMe) in Tutorial 2.
 
 ## Example notebooks
 
-Open a tutorial in Google Colab or browse the [full notebook collection](https://docs.pybamm.org/en/stable/source/examples/index.html).
+Open a tutorial in Google Colab or browse the [full notebook collection]({{% param "docs.examples" %}}).
 
 - [Tutorial 1: How to run a model](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-1-how-to-run-a-model.ipynb)
 - [Tutorial 2: Compare models](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-2-compare-models.ipynb)

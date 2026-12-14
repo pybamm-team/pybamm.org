@@ -14,6 +14,8 @@ Contributions of any kind are welcome!
 
 {{< /admonition >}}
 
+## Maintainers
+
 {{< include-html "static/teams/maintainers.html" >}}
 
 {{< include-html "static/teams/emeritus-maintainers.html" >}}
