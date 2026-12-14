@@ -45,7 +45,7 @@ built index the local preview hides the search button.
   To repeat the browser checks after a build, run
 
 ```sh
-npm install --no-save --package-lock=false playwright@1.59.1
+npm install --no-save --package-lock=false playwright@1.66.0
 npx playwright install --only-shell chromium
 node scripts/check_browser.cjs
 ```
