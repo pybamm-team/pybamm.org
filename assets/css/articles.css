@@ -181,6 +181,11 @@
   color: var(--ink);
   font-weight: 600;
 }
+/* Keep the Since column readable beside long method names. */
+#common-updates-to-older-code + table :is(th, td):last-child {
+  min-width: 5em;
+  white-space: nowrap;
+}
 .article :not(pre) > code {
   padding: 0.1rem 0.25rem;
   background: var(--wash);

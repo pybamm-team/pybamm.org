@@ -41,6 +41,17 @@ async function check(browser) {
       if (url === origin + "/battery-modelling/") {
         await page.waitForSelector("#explorer-rate:enabled");
       }
+      if (url === origin + "/upgrade/") {
+        const versions = page.locator("#common-updates-to-older-code + table tbody td:last-child");
+        const singleLine = await versions.evaluateAll((cells) =>
+          cells.length > 0 && cells.every((cell) => {
+            const range = document.createRange();
+            range.selectNodeContents(cell);
+            return range.getClientRects().length === 1;
+          })
+        );
+        assert.ok(singleLine, `Expected single-line versions in the Since column at ${width}px`);
+      }
     }
   }
   assert.deepEqual(searchRequests, []);
