@@ -433,7 +433,13 @@
   .methods {
     display: grid;
     grid-template-columns: auto auto;
-    gap: 0.6rem;
+    gap: 0 0.6rem;
+    padding-top: 0.25rem;
+  }
+  .methods :is(a, button) {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
   .methods a {
     grid-column: 1/-1;

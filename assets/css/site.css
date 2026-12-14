@@ -419,6 +419,13 @@ a:hover {
   .footer-identity :is(.social-links, .to-top) {
     justify-self: end;
   }
+  .social-links {
+    margin-left: 0;
+  }
+  .social-links a {
+    width: 2.5rem;
+    height: 2.75rem;
+  }
   .site-footer li a {
     padding: 0.45rem 0;
   }
@@ -434,9 +441,6 @@ a:hover {
   .site-footer .brand {
     font-size: 1.25rem;
     gap: 0.4rem;
-  }
-  .social-links a {
-    width: 2rem;
   }
   .site-footer .brand img {
     width: 23px;

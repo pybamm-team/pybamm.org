@@ -199,7 +199,10 @@ host cannot be reached, the dialog says so and points to that link.
 [The base template](layouts/_default/baseof.html) sets the colour scheme
 before rendering and lists the files in the shared stylesheet. Add shared
 styles in `assets/css/` and import browser code from [site.js](assets/js/site.js).
-Hugo fingerprints both bundles. The homepage and battery modelling guide
+Hugo fingerprints both bundles. The [navigation template](layouts/partials/navbar.html)
+inlines [navigation.js](assets/js/navigation.js) so the mobile menu starts
+collapsed before the shared script loads. With JavaScript disabled, the links
+remain visible. The homepage and battery modelling guide
 load their own additional styles and scripts from `assets/workbench/`.
 Pagefind loads on the first search, using the index built by Nox.
 

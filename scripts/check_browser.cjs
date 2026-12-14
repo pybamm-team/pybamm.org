@@ -111,6 +111,14 @@ async function check(browser) {
   await page.waitForSelector(".ask-standalone:focus");
   await page.keyboard.press("Escape");
   await page.waitForSelector("#ask-panel", { state: "hidden" });
+
+  // The mobile menu must start collapsed even before external scripts arrive.
+  await page.route("**/*.js", (route) => route.abort());
+  await page.goto(origin + "/");
+  const links = page.locator("#site-links");
+  assert.ok(await links.isHidden(), "Expanded navigation would push the page down");
+  await menu.click();
+  assert.ok(await links.isVisible());
   assert.deepEqual(errors, []);
   console.log("Browser layout, simulations, code copying, search and menu checks passed.");
 }
