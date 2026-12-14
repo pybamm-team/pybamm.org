@@ -53,8 +53,9 @@
 <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $org $website $code) | jsonify | safeJS }}</script>
 {{- end }}
 
-{{ if or (.HasShortcode "buttons/github-star") (.HasShortcode "buttons/github-fork") }}
-<script defer src="https://buttons.github.io/buttons.js"></script>
+{{ if eq .Layout "about" }}
+  {{ $css := resources.Get "css/about.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{ end }}
 
 <link rel="preload" as="font" type="font/woff2" href="{{ "fonts/inter-latin.woff2" | relURL }}" crossorigin>

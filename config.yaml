@@ -9,6 +9,14 @@ enableEmoji: true
 enableInlineShortcodes: true
 enableRobotsTXT: true
 
+# Let Hugo resize partner logos while preserving the original public URLs.
+module:
+  mounts:
+    - source: assets
+      target: assets
+    - source: static/images/logos
+      target: assets/images/logos
+
 # Remote resources (the latest release on PyPI, the CHANGELOG) are re-fetched at most hourly.
 # Netlify keeps Hugo's cache between builds, so without this they would never refresh.
 caches:

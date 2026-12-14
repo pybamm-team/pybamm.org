@@ -200,6 +200,12 @@ Hugo fingerprints both bundles. The homepage and battery modelling guide
 load their own additional styles and scripts from `assets/workbench/`.
 Pagefind loads on the first search, using the index built by Nox.
 
+Edit the partner descriptions and logo widths in [About](content/about/index.md).
+Keep original logos in `static/images/logos/`. The [About template](layouts/_default/about.html)
+serves SVGs directly and scales PNGs for high-density displays. The widths
+are in CSS pixels and the [page styles](assets/css/about.css) constrain them
+on narrow screens.
+
 The [Scientific Python Hugo theme](https://github.com/scientific-python/scientific-python-hugo-theme)
 is pinned as a submodule. Check these dependencies before changing its revision.
 
