@@ -1,6 +1,7 @@
 ---
 title: PyBaMM Jobs Board Terms and Conditions
 shortcutDepth: 1
+searchWeight: 0.5
 summary: "Terms and conditions for posting jobs on the PyBaMM Jobs Board"
 ---
 

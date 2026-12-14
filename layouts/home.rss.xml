@@ -1,0 +1,23 @@
+{{- $posts := where site.RegularPages "Section" "news" -}}
+{{- $posts = $posts | union (where site.RegularPages "Params.feed" true) -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>PyBaMM updates</title>
+    <link>{{ .Permalink }}</link>
+    <description>News, announcements and guides from PyBaMM</description>
+    <language>{{ site.LanguageCode }}</language>
+    <atom:link href="{{ .Permalink }}index.xml" rel="self" type="application/rss+xml" />
+    {{ range $posts.ByDate.Reverse }}
+      {{ if and (not .Date.IsZero) (not .Params.noindex) }}
+      <item>
+        <title>{{ .Title | htmlEscape }}</title>
+        <link>{{ .Permalink }}</link>
+        <guid>{{ .Permalink }}</guid>
+        <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
+        <description>{{ .Summary | plainify | htmlEscape }}</description>
+      </item>
+      {{ end }}
+    {{ end }}
+  </channel>
+</rss>

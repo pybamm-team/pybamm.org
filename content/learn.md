@@ -52,6 +52,20 @@ For the same experiment in Python, select **Model & Python**. The SPM omits
 electrolyte gradients. To explore their influence on voltage, compare the
 SPM with the single particle model with electrolyte (SPMe) in Tutorial 2.
 
+## PyBaMM documentation
+
+The [stable documentation]({{% param "docs.home" %}}) includes the user guide and API reference. These examples show how to adapt your first simulation.
+
+<div data-pagefind-weight="6">
+
+- [Parameter sets](https://docs.pybamm.org/en/stable/source/api/parameters/parameter_sets.html) — choose the properties of your cell.
+- [Cycling experiments](https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-5-run-experiments.html) — combine charge, discharge and rest steps into repeatable experiments.
+- [Thermal models](https://docs.pybamm.org/en/stable/source/examples/notebooks/models/thermal-models.html) — calculate how cell temperature changes.
+- [Solver options](https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-8-solver-options.html) — select a solver and set tolerances.
+- [Data fitting](https://docs.pybamm.org/en/stable/source/examples/notebooks/parameterization/sensitivities_and_data_fitting.html) — estimate parameters from measurements.
+
+</div>
+
 ## Example notebooks
 
 Open a tutorial in Google Colab or browse the [full notebook collection]({{% param "docs.examples" %}}).

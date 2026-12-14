@@ -1,4 +1,7 @@
-<main id="main" class="site-width article" tabindex="-1">
+{{- $archive := or (and (eq .Section "news") .IsPage) (eq .Section "gsod") (and (eq .Section "gsoc") (gt (len .Ancestors) 1)) -}}
+<main id="main" class="site-width article" tabindex="-1"
+  {{- if not .Params.noindex }} data-pagefind-body{{ end }}
+  {{- if $archive }} data-pagefind-weight="0.1"{{ else if .Params.searchWeight }} data-pagefind-weight="{{ .Params.searchWeight }}"{{ end }}>
   {{ if .Params.dischargeExample }}
     {{ partial "discharge-explorer.html" . }}
   {{ else }}

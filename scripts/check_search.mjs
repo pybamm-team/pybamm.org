@@ -1,0 +1,35 @@
+// Run the generated Pagefind index in Node, serving only the local index files.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+const root = pathToFileURL((process.argv[2] ?? "public") + "/");
+globalThis.fetch = async (request) => {
+  const url = new URL(request, "https://pybamm.org");
+  assert.equal(url.origin, "https://pybamm.org");
+  assert.ok(url.pathname.startsWith("/pagefind/"));
+  return new Response(await readFile(new URL(url.pathname.slice(1), root)));
+};
+
+const index = await import(new URL("pagefind/pagefind.js", root));
+await index.options({ basePath: "/pagefind/", baseUrl: "/" });
+const queries = {
+  "how to cite": "/publications/",
+  "release notes": "/changelog/",
+  "battery modelling": "/battery-modelling/",
+  documentation: "/learn/",
+  install: "/learn/",
+  conference: "/conference/",
+  jobs: "/jobs/",
+  GSoC: "/gsoc/",
+};
+for (const [query, expected] of Object.entries(queries)) {
+  const { results } = await index.search(query);
+  const first = await results[0]?.data();
+  assert.equal(first?.url, expected, `Unexpected first result for "${query}": ${first?.url}`);
+}
+const { results } = await index.search("page not found");
+for (const result of results) {
+  assert.notEqual((await result.data()).url, "/404/");
+}
+console.log("Search results and 404 exclusion passed.");
