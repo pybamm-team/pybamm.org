@@ -10,7 +10,7 @@ summary: Find battery modelling jobs, express interest in future roles or advert
 
 ## Expressions of interest
 
-Ionworks welcomes expressions of interest for future full-time, remote roles based in the US or UK. This is an invitation to introduce yourself for future opportunities.
+Ionworks welcomes expressions of interest for future full-time, remote roles based in the US or UK.
 
 The team is interested in battery modelling, simulation and scientific software development. Relevant experience includes Python, battery modelling software such as PyBaMM, and postgraduate research in engineering, applied mathematics or physics.
 

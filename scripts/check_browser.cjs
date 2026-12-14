@@ -1,0 +1,104 @@
+// Exercise the deployed URLs against local files. Never contact third parties.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const root = path.resolve(process.argv[2] || "public");
+const origin = "https://pybamm.org";
+
+async function check(browser) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  const searchRequests = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname.startsWith("/pagefind/")) searchRequests.push(url.pathname);
+    const file = path.join(root, url.pathname, url.pathname.endsWith("/") ? "index.html" : "");
+    if (!fs.existsSync(file)) {
+      errors.push("Missing " + url.pathname);
+      return route.fulfill({ status: 404 });
+    }
+    return route.fulfill({ path: file });
+  });
+
+  const sitemap = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.ok(urls.includes(origin + "/learn/"));
+  for (const [width, colorScheme] of [[360, "light"], [1440, "dark"]]) {
+    await page.setViewportSize({ width, height: 820 });
+    await page.emulateMedia({ colorScheme });
+    for (const url of [...urls, origin + "/404/"]) {
+      await page.goto(url);
+      await page.evaluate(() => document.fonts.ready);
+      const html = page.locator("html");
+      assert.equal(await html.getAttribute("data-theme"), colorScheme);
+      assert.equal(await html.evaluate((el) => el.scrollWidth), width, url);
+      if (url === origin + "/") await page.waitForSelector("#play");
+      if (url === origin + "/battery-modelling/") {
+        await page.waitForSelector("#explorer-rate:enabled");
+      }
+    }
+  }
+  assert.deepEqual(searchRequests, []);
+  await page.goto(origin + "/learn/");
+  // Exercise the copy button without touching the developer's clipboard.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (text) => { window.copied = text; } },
+    });
+  });
+  const example = page.locator(".highlight").first();
+  await example.locator(".copy-code").click();
+  assert.equal(await page.evaluate(() => window.copied), await example.locator("pre").textContent());
+
+  await page.goto(origin + "/gsoc/2025/");
+  const search = page.locator("#search-button");
+  await page.route("**/pagefind/pagefind-ui.js", (route) => route.abort(), { times: 1 });
+  await search.click();
+  await page.getByText("Search could not load", { exact: false }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#search-button:focus");
+  await search.click();
+  const input = page.locator(".pagefind-ui__search-input");
+  await page.waitForSelector(".pagefind-ui__search-input:focus");
+  await input.fill("conference");
+  const result = page.locator(".pagefind-ui__result-link").first();
+  assert.equal(await result.getAttribute("href"), "/conference/");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".search-dialog", { state: "hidden" });
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.waitForSelector(".pagefind-ui__search-input:focus");
+  await input.fill("conference");
+  await result.click();
+  await page.waitForURL(origin + "/conference/");
+
+  await page.setViewportSize({ width: 360, height: 820 });
+  const menu = page.locator("#menu-toggle");
+  await menu.click();
+  await page.locator("#site-links summary").first().click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  assert.equal(await menu.getAttribute("aria-expanded"), "false");
+  await page.locator("#ask-launch").click();
+  await page.waitForSelector(".ask-standalone:focus");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#ask-panel", { state: "hidden" });
+  assert.deepEqual(errors, []);
+  console.log("Browser layout, simulations, code copying, search and menu checks passed.");
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  try {
+    await check(browser);
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

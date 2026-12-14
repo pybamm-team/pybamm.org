@@ -1,16 +1,6 @@
-// The theme binds the Pagefind dialog to #search-button.
 (() => {
   const nav = document.querySelector(".site-nav");
   const menu = nav.querySelector("#menu-toggle");
-  const search = nav.querySelector("#search-button");
-  // A local Hugo server may run before Pagefind has built its index.
-  if (search && window.PagefindUI) search.hidden = false;
-  else search?.remove();
-  // A result can point to another section of the current document.
-  const dialog = document.querySelector(".search-dialog");
-  dialog?.addEventListener("click", (event) => {
-    if (event.target.closest("a[href]")) dialog.close();
-  });
   menu.hidden = false;
   menu.onclick = () => {
     menu.setAttribute(

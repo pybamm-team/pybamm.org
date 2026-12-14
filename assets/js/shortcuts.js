@@ -1,8 +1,9 @@
-// The theme calls this after rendering. Include headings from HTML shortcodes
+// Include headings from HTML shortcodes
 // (teams and release notes) as well as headings rendered from Markdown.
-function setupShortcuts(depth = 2) {
+function setupShortcuts() {
   const nav = document.querySelector(".page-contents");
   if (!nav) return;
+  const depth = Number(nav.dataset.depth);
   const headings = Array.from(
     document.querySelectorAll(".content-container > :is(h2,h3,h4)[id]"),
   ).filter((heading) => Number(heading.tagName[1]) <= depth + 1);
@@ -40,3 +41,5 @@ function setupShortcuts(depth = 2) {
   details.addEventListener("toggle", highlight);
   highlight();
 }
+
+setupShortcuts();

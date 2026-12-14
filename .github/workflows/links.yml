@@ -1,4 +1,4 @@
-name: Check URLs with Lychee
+name: Build and check the website
 
 on:
   push:
@@ -12,6 +12,37 @@ jobs:
   Check-URLs:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Read deployment versions
+        id: versions
+        run: |
+          python - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          import tomllib
+          from pathlib import Path
+          env = tomllib.loads(Path("netlify.toml").read_text())["build"]["environment"]
+          print("hugo=" + env["HUGO_VERSION"])
+          print("node=" + env["NODE_VERSION"])
+          PYTHON
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.versions.outputs.node }}
+      - uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
+        with:
+          hugo-version: ${{ steps.versions.outputs.hugo }}
+          extended: true
+      - name: Build and check all local pages
+        run: pipx run nox -s build
+      - name: Check browser interactions
+        run: |
+          npm install --no-save --package-lock=false playwright@1.59.1
+          npx playwright install --only-shell --with-deps chromium
+          node scripts/check_browser.cjs
+
       - name: Restore Lychee cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -19,40 +50,18 @@ jobs:
           key: cache-lychee-${{ github.sha }}
           restore-keys: cache-lychee-
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-      - uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
-        with:
-          hugo-version: "0.158.0"
-          extended: true
-
-      - name: Install Dart Sass
-        run: |
-          DART_SASS_VERSION="1.79.4"
-          DART_SASS_URL="https://github.com/sass/dart-sass/releases/download"
-          DART_SASS_TARBALL="dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
-          curl -LJO ${DART_SASS_URL}/${DART_SASS_VERSION}/${DART_SASS_TARBALL}
-          tar -xf ${DART_SASS_TARBALL}
-          rm ${DART_SASS_TARBALL}
-          echo "$GITHUB_WORKSPACE/dart-sass" >> $GITHUB_PATH
-
-      - name: Build site
-        run: pipx run nox -s themes && pipx run nox -s html && pipx run nox -s search
-
-      - name: Link checker
+      - name: Check external links with Lychee
         id: lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          # --remap: new pages are not live until merged.
+          # Local pages and fragments are checked by the build, including archived sections.
           # No comments inside args: the action evals them as one line, so # would drop the rest.
           args: |
             --cache
-            --max-cache-age 3d .
+            --max-cache-age 3d
             --verbose
             --no-progress
-            --root-dir $GITHUB_WORKSPACE/public "public/**/*.html"
+            --root-dir $GITHUB_WORKSPACE/public "public/**/*.html" README.md public/llms.txt
             --timeout 10
             --max-retries 5
             --skip-missing
@@ -68,14 +77,8 @@ jobs:
             --exclude "https://medium\.com"
             --exclude "https://opencollective\.com"
             --exclude "https://hub\.docker\.com"
-            --exclude "file://.*/(slack|benchmarks|discussions)"
-            --exclude "https://pybamm\.org/(slack|benchmarks|discussions)"
-            --remap '^https://pybamm\.org/(.*)$ file://${{ github.workspace }}/public/$1'
-            --exclude-path ./themes
-            --exclude-path ./layouts
-            --exclude-path ./assets
-            --exclude-path ./static/teams/contributors.html
-            --exclude-path ./content/gsoc/
+            --exclude "^file://"
+            --exclude "^https://(www\.)?pybamm\.org/"
             --exclude-path public/gsoc
             --exclude-path public/changelog
             --accept 200,429,999
@@ -85,5 +88,3 @@ jobs:
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
           GITHUB_WORKSPACE: ${{ github.workspace }}
-
-      # TBD: automatically open an issue if any links fail

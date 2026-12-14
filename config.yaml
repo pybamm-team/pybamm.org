@@ -38,11 +38,6 @@ params:
   images:
     - /images/pybamm_social_card.png
 
-  style:
-    vars:
-      highlightColor: "#004811"
-      menuHighlightColor: "#5CA038"
-
   jobs:
     checkout: https://app.hubspot.com/payments/k9XZMrqHpb6wdW
     standard: "$250"
@@ -51,7 +46,6 @@ params:
 
   navbarlogo:
     image: pybamm_icon.svg
-    altText: The PyBaMM logo, with a battery of cells with the electrodes stacked in the standard Python blue and yellow colours
     text: PyBaMM
     link: /
 
@@ -79,11 +73,9 @@ params:
   navbar:
     - title: Install
       url: *installURL
-      is_external: true
 
     - title: Documentation
       url: *docsURL
-      is_external: true
     - title: Learn
       sublinks:
         - title: Get started
@@ -126,7 +118,6 @@ params:
           url: /teams/
         - title: Ionworks
           url: https://ionworks.com/
-          is_external: true
         - title: Governance
           url: /governance/
         - title: Telemetry
@@ -140,7 +131,6 @@ params:
 
     - title: GitHub
       url: https://github.com/pybamm-team/PyBaMM
-      is_external: true
 
   footer:
     socialmedia:
