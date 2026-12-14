@@ -274,49 +274,18 @@
   text-decoration: underline;
   text-underline-offset: 0.22em;
 }
-.article .members {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-  gap: 1.5rem 1rem;
-  list-style: none;
-}
 .article .content-container > .members {
-  padding: 0;
-}
-.article .members li {
-  margin: 0;
-}
-.members a {
-  display: block;
-  text-align: center;
-  text-decoration: none;
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-.members a:hover {
-  text-decoration: underline;
-}
-.members img {
-  display: block;
-  margin: 0 auto 0.6rem;
-  aspect-ratio: 1;
-  object-fit: cover;
-}
-
-/* The homepage and Teams page share the same set of profiles. */
-.home .maintainer-list,
-.article .content-container > .maintainer-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: clamp(1rem, 2vw, 1.5rem) 1rem;
   list-style: none;
   padding: 0;
-  margin: 2rem 0 0;
+  margin: 1.5rem 0 0;
 }
-.maintainer-list li + li {
+.article .members li {
   margin: 0;
 }
-.maintainer-list li a {
+.members a {
   display: flex;
   gap: 0.875rem;
   align-items: center;
@@ -325,18 +294,18 @@
   color: var(--ink);
   text-decoration: none;
 }
-.maintainer-list img {
+.members img {
   flex: none;
   border-radius: 50%;
   object-fit: cover;
 }
-.maintainer-list small {
+.members small {
   display: block;
   color: var(--sub);
   font-weight: 400;
   font-size: 0.875rem;
 }
-.maintainer-list a:hover {
+.members a:hover {
   color: var(--blue);
   text-decoration: underline;
 }

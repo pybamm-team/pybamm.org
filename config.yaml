@@ -103,8 +103,6 @@ params:
       sublinks:
         - title: Contact
           url: /community/
-        - title: Maintainers
-          url: /teams/#maintainers
         - title: Contribute
           url: /contribute/
         - title: Ecosystem
@@ -124,6 +122,8 @@ params:
       sublinks:
         - title: About PyBaMM
           url: /about/
+        - title: Maintainers
+          url: /teams/
         - title: Ionworks
           url: https://ionworks.com/
           is_external: true
@@ -131,8 +131,6 @@ params:
           url: /governance/
         - title: Telemetry
           url: /telemetry/
-        - title: PyBaMM Teams
-          url: /teams/
 
     - title: News
       url: /news/

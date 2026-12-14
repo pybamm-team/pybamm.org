@@ -73,11 +73,10 @@ install `prek` manually separately.
 nox -s teams
 ```
 
-The homepage and [Teams page](content/teams.md) share the maintainer list.
-Edit `teams/MAINTAINERS` for membership and `teams/affiliations.toml` for
-public affiliations, keyed by GitHub login. Omit an entry if the affiliation
-is unknown. The Ionworks share counts each active maintainer once, including
-those with more than one affiliation.
+To update the [Teams page](content/teams.md), edit `teams/MAINTAINERS` and
+`teams/EMERITUS-MAINTAINERS` for active and emeritus membership. List active
+maintainers’ public affiliations in `teams/affiliations.toml`, keyed by GitHub
+login. Omit an entry if the affiliation is unknown.
 
 `scripts/generate_teams.py` uses `GITHUB_TOKEN` or an authenticated GitHub CLI
 to refresh names and avatars. Review the generated changes in `static/teams/`

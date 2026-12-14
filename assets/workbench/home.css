@@ -331,18 +331,14 @@
   margin-top: auto;
   font-size: 0.9rem;
 }
-.quickstart,
-.maintainers {
+.quickstart {
   border-top: 1px solid var(--ink);
   padding: 3.4rem 0;
-}
-.quickstart {
   display: grid;
   grid-template-columns: 0.9fr 1fr;
   gap: 10%;
 }
-.quickstart p,
-.maintainers p {
+.quickstart p {
   margin-top: 1.1rem;
 }
 .home .example,
@@ -460,8 +456,7 @@
     font-size: 0.875rem;
   }
   .capabilities,
-  .quickstart,
-  .maintainers {
+  .quickstart {
     padding: 1.9rem 0;
   }
   .topics {
