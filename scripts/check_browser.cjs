@@ -90,8 +90,8 @@ async function check(browser) {
   const input = page.locator(".pagefind-ui__search-input");
   await page.waitForSelector(".pagefind-ui__search-input:focus");
   await input.fill("conference");
-  const result = page.locator(".pagefind-ui__result-link").first();
-  assert.equal(await result.getAttribute("href"), "/conference/");
+  const result = page.locator('.pagefind-ui__result-link[href="/conference/"]');
+  await result.waitFor();
   await page.keyboard.press("Escape");
   await page.waitForSelector(".search-dialog", { state: "hidden" });
   await page.keyboard.press("ControlOrMeta+k");

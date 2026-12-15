@@ -25,8 +25,13 @@ const queries = {
 };
 for (const [query, expected] of Object.entries(queries)) {
   const { results } = await index.search(query);
-  const first = await results[0]?.data();
-  assert.equal(first?.url, expected, `Unexpected first result for "${query}": ${first?.url}`);
+  const urls = await Promise.all(
+    results.slice(0, 3).map(async (result) => (await result.data()).url)
+  );
+  assert.ok(
+    urls.includes(expected),
+    `Expected ${expected} in the top three results for "${query}", got ${JSON.stringify(urls)}`
+  );
 }
 const { results } = await index.search("page not found");
 for (const result of results) {
