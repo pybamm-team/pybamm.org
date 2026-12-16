@@ -27,6 +27,8 @@ $env:PYBAMM_DISABLE_TELEMETRY = "true"
 
 The team uses event counts to understand which parts of the software people use. In PyBaMM 26.12.0.0, opting in creates a random identifier stored in your local configuration. PyBaMM sends this identifier with the event name and the Python and PyBaMM versions to PostHog at `us.i.posthog.com`. The identifier connects events from the same configuration across sessions.
 
+The PostHog client also includes information about your operating system and its version, your Python runtime and the PostHog library version. On Linux, this may include the distribution name.
+
 PyBaMM records `user-opted-in` when you opt in and `simulation-solved` at the start of each solve attempt, even if the solve later fails. The event properties omit your model, parameter values and simulation results.
 
 See the [telemetry implementation](https://github.com/pybamm-team/PyBaMM/blob/pybamm-v26.12.0.0/packages/pybamm/src/pybamm/telemetry.py), [saved preferences](https://github.com/pybamm-team/PyBaMM/blob/pybamm-v26.12.0.0/packages/pybamm/src/pybamm/config.py) and [PostHog privacy information](https://posthog.com/docs/privacy/gdpr-compliance).
