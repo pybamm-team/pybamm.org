@@ -36,7 +36,7 @@ Since 26.3, `pybamm` no longer declares CasADi directly. Installing `pybamm` sti
 ## Changes that alter results
 
 {{< admonition important >}}
-Some recent changes alter simulation results without any change to your code. If you are comparing against older published results, check the two items below.
+Some changes to PyBaMM can alter simulation results without any change to your code. The two examples below are from 26.12. If you are comparing against older published results, review the [CHANGELOG](https://github.com/pybamm-team/PyBaMM/blob/main/CHANGELOG.md) for every release between your original version and the version you are using.
 {{< /admonition >}}
 
 **Heat of mixing in 26.12.** Thermal lithium-ion models now include heat of mixing by default, except when using MSMR open-circuit potentials. The default for lead-acid models is unchanged. To reproduce earlier lithium-ion results, set the option explicitly.
@@ -67,8 +67,6 @@ sim = pybamm.Simulation(
     spatial_methods=spatial_methods,
 )
 ```
-
-In general, check the "Breaking changes" section of each release in the [CHANGELOG](https://github.com/pybamm-team/PyBaMM/blob/main/CHANGELOG.md) between your old version and the new one.
 
 ## Common updates to older code
 
