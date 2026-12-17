@@ -1,0 +1,11 @@
+{{- /* Keep the plain GitHub link if the API is unavailable or rate-limited. */ -}}
+{{- $repo := try (resources.GetRemote "https://api.github.com/repos/pybamm-team/PyBaMM") -}}
+{{- with $repo.Value -}}
+  {{- $data := try (transform.Unmarshal .) -}}
+  {{- if reflect.IsMap $data.Value -}}
+    {{- with $data.Value.stargazers_count -}}
+      {{- $stars := lang.FormatNumber 0 . -}}
+      <span class="github-stars" role="img" aria-label="{{ $stars }} stars">★ {{ $stars }}</span>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

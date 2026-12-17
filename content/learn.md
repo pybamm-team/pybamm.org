@@ -24,10 +24,10 @@ guides:
 
 ## Installation instructions
 
-Install PyBaMM with plotting support in your Python environment.
+Install PyBaMM with plotting and citation support in your Python environment.
 
 ```bash
-pip install "pybamm[plot]"
+pip install "pybamm[plot,cite]"
 ```
 
 For other installation options, including Conda and uv, see the [installation guide]({{% param "docs.install" %}}).

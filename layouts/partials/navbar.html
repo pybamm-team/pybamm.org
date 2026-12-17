@@ -51,6 +51,8 @@
 
 {{ define "nav-links" }}
   {{ range .links }}
-    <a href="{{ .url | relURL }}"{{ if eq .url $.current }} aria-current="page"{{ end }}>{{ .title }}</a>
+    <a href="{{ .url | relURL }}"{{ if eq .url $.current }} aria-current="page"{{ end }}>
+      {{- .title }}{{ if .showStars }}{{ partialCached "github-stars.html" . }}{{ end -}}
+    </a>
   {{ end }}
 {{ end }}

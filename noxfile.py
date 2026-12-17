@@ -36,7 +36,7 @@ def add_search(session):
 def build(session):
     """Build and verify the production site from a clean output directory."""
     session.run(sys.executable, "scripts/check_site.py")
-    session.run("node", "scripts/check_search.mjs")
+    session.run("node", "scripts/check_search.mjs", "--index-only")
 
 
 @nox.session(name="serve")

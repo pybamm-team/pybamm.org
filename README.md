@@ -38,7 +38,10 @@ built index the local preview hides the search button.
   structured data, redirect destinations, permanent report URLs, policies, releases, videos and feeds.
 - `python scripts/test_upstream.py` uses local Markdown fixtures to check that
   Hugo rejects malformed release headings and empty policy sections.
-- `node scripts/check_search.mjs` runs representative queries on the built index.
+- `nox -s build` runs `node scripts/check_search.mjs --index-only` to check that
+  Pagefind returns readable results and excludes the 404 page. CI also runs
+  `node scripts/check_search.mjs` to check the top three results for representative
+  queries. A change in ranking alone cannot block a Netlify deploy.
 - CI uses Lychee to check local links in `README.md` and `llms.txt`, then
   external links across the site, including archived projects. It also tests
   both colour schemes and viewport sizes in Chromium with third-party requests blocked.
@@ -127,7 +130,9 @@ The build fails if a document or required section is missing or empty, or if
 a release heading changes format. Check the source file and its headings before changing
 the template or the corresponding checks. Netlify keeps the previous deploy
 when a new build fails. The optional PyPI lookup on the homepage falls back
-to a release notes link. To refresh the site between merges, the daily
+to a release notes link. Hugo also fetches the PyBaMM star count from GitHub
+at build time. If the API is unavailable the navigation keeps the plain
+GitHub link. To refresh the site between merges, the daily
 workflow uses the Netlify build hook in the `NETLIFY_BUILD_HOOK` repository secret.
 
 Edit [data/publications.yaml](data/publications.yaml) to update the selected
@@ -252,3 +257,16 @@ and is hosted on [Netlify](https://pybamm-developer-preview.netlify.app/).
 ## Analytics
 
 The website uses a privacy-friendly analytics service called [Plausible](https://plausible.io/). The analytics data is available for authorised users at [https://plausible.io/pybamm.org](https://plausible.io/pybamm.org).
+
+In the site settings under **Goals**, create four [custom event goals](https://plausible.io/docs/custom-event-goals)
+with these exact names.
+
+| Event | When it counts |
+| --- | --- |
+| `Get started` | A visitor follows the main Get started link on the homepage. |
+| `Open notebook` | A visitor follows a notebook link in the page content. |
+| `Open Ask PyBaMM` | The chat dialog opens. |
+| `Play simulation` | A visitor starts or resumes the homepage simulation. |
+
+Only pybamm.org sends these events. They carry no custom properties, chat
+content or simulation inputs. The site works with the tracker blocked.
