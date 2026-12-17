@@ -28,7 +28,8 @@
         </button>
       {{ end }}
       {{ with .Site.Params.ask }}
-        <a id="ask-launch" href="{{ .url }}">
+        {{- /* ask.js finds the launcher by its class, as in the docs; ask.css styles its id */ -}}
+        <a id="ask-launch" class="ask-launch" href="{{ .url }}">
           <svg viewBox="0 0 30 18" width="26" height="16" fill="none" aria-hidden="true">
             <path d="M1 2C3 7 10 3 16 14V7C19 3 24 3 29 3" stroke="currentColor" stroke-width="1.8"/>
             <circle cx="16" cy="14" r="2.7" fill="var(--mark)"/>
