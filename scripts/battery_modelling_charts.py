@@ -2,7 +2,7 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["pybamm==26.12.0.0", "numpy"]
 # ///
-"""Simulate the discharges in the battery modelling guide and draw its figures.
+"""Simulate the discharges in the battery modelling guides and draw their figures.
 
 Run `uv run battery_modelling_charts.py` from the download directory, or
 `uv run scripts/battery_modelling_charts.py` from the website repository root.
@@ -11,6 +11,7 @@ This prints the comparison and writes the SVG charts under assets/figures/.
 
 from html import escape
 from pathlib import Path
+from timeit import repeat
 
 import numpy as np
 import pybamm
@@ -24,10 +25,18 @@ MODELS = {
 }
 
 
-def discharge(model, rate):
+def simulation(model, rate, parameters=PARAMETERS):
+    return pybamm.Simulation(
+        MODELS[model](),
+        parameter_values=pybamm.ParameterValues(parameters),
+        C_rate=rate,
+        solver=pybamm.IDAKLUSolver(),
+    )
+
+
+def discharge(model, rate, parameters=PARAMETERS):
     """Discharge at a constant C-rate from the parameter set's initial state to the 2.5 V cut-off."""
-    params = pybamm.ParameterValues(PARAMETERS)
-    sim = pybamm.Simulation(MODELS[model](), parameter_values=params, C_rate=rate)
+    sim = simulation(model, rate, parameters)
     # Adaptive output steps: forcing a dense output grid makes IDAKLU fail near electrolyte depletion at 3C.
     sol = sim.solve([0, 1.2 * 3600 / rate])
     # At high rates the reduced model can predict negative concentrations
@@ -49,6 +58,16 @@ def discharge(model, rate):
             "Negative electrolyte concentration [mol.m-3]"
         ].entries.min(),
     }
+
+
+def benchmark():
+    """Time repeated 1C discharges, excluding the first build and solve."""
+    print("\nMedian wall time for 11 calls to Simulation.solve at 1C (IDAKLU)")
+    for name in MODELS:
+        sim = simulation(name, 1)
+        sim.solve([0, 4320])
+        times = repeat(lambda sim=sim: sim.solve([0, 4320]), number=1, repeat=11)
+        print(f"  {name}: {1000 * np.median(times):.1f} ms")
 
 
 def difference_mv(run, reference, start, stop):
@@ -175,7 +194,7 @@ def main():
     for (m, r), run in runs.items():
         if m != "SPM":
             print(
-                f"  {r}C {m}: positive {run['c_e positive min']:.0f}, negative {run['c_e negative min']:.0f}"
+                f"  {r}C {m}: positive {run['c_e positive min']:.3g}, negative {run['c_e negative min']:.3g}"
             )
 
     one, two = runs[("SPM", 1)], runs[("SPM", 2)]
@@ -217,7 +236,25 @@ def main():
                 {"name": "SPM", "style": "b", **spm},
             ],
         )
-    print(f"\nWrote four discharge curves to {FIGURES}")
+    chen = runs[("DFN", 1)]
+    oregan = discharge("DFN", 1, "ORegan2022")
+    print(
+        f"\n1C DFN with ORegan2022: {oregan['q'][-1]:.2f} Ah, {oregan['termination']}"
+    )
+    chart(
+        "lg-m50-parameters",
+        title="Two parameter sets for the LG M50 at 1C",
+        desc=(
+            f"DFN discharge at 5 A from each set's initial state to 2.5 V. "
+            f"Chen2020 delivers {chen['q'][-1]:.2f} Ah and ORegan2022 delivers {oregan['q'][-1]:.2f} Ah."
+        ),
+        series=[
+            {"name": "Chen", "style": "a", **chen},
+            {"name": "O’Regan", "style": "b", **oregan},
+        ],
+    )
+    print(f"\nWrote five discharge charts to {FIGURES}")
+    benchmark()
 
 
 if __name__ == "__main__":

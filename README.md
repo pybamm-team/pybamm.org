@@ -35,7 +35,7 @@ built index the local preview hides the search button.
 ### Checks
 
 - `python scripts/check_site.py` checks the built pages, links and fragments,
-  redirect destinations, permanent report URLs, policies, releases, videos and feeds.
+  structured data, redirect destinations, permanent report URLs, policies, releases, videos and feeds.
 - `python scripts/test_upstream.py` uses local Markdown fixtures to check that
   Hugo rejects malformed release headings and empty policy sections.
 - `node scripts/check_search.mjs` runs representative queries on the built index.
@@ -143,6 +143,15 @@ The particle diagrams and voltage trace use live simulation results.
 Keep the documentation, installation and example links in `params.docs` in
 `config.yaml`. The navigation and Markdown pages share these stable URLs.
 For example, use `[documentation]({{% param "docs.home" %}})` in a page.
+The stable docs host the notebook collection, launch links and API reference.
+[Learn](content/learn.md) supplies the first Python example for both Learn
+and the homepage. The Learn menu lives in `params.navbar`. The documentation
+site has its own navigation configuration in the PyBaMM repository.
+
+[Training](content/training.md) keeps the setup versions used at each event.
+Add workshops and recordings to its front matter. Each recording links to
+YouTube directly. When a visitor selects one, [recordings.js](assets/js/recordings.js)
+opens the player with that recording and removes it on close.
 
 Hugo fingerprints and serves the prebuilt module in `assets/workbench/spm.wasm`.
 Normal site builds need no model compiler. If the module cannot load, the
@@ -169,16 +178,23 @@ matches the code generated for the discharge and rest preset.
 
 ## Battery modelling guide
 
-The [guide](content/battery-modelling.md) uses the homepage's browser model
+The [guide](content/battery-modelling/_index.md) uses the homepage's browser model
 and particle display. Its opening table and voltage curves are available
-without JavaScript. To regenerate the four charts in `assets/figures/` and
-check the values quoted in the guide, run this from the repository root.
+without JavaScript. Its `faq` entries supply both the visible answers and the
+JSON-LD. Give new pages under `content/battery-modelling/` a publication
+date and list their topics and sources in `about` and `citations`.
+
+To regenerate the five charts in `assets/figures/`, check the [parameter set
+comparison](content/battery-modelling/parameter-sets.md) and repeat the
+[DFN timings](content/battery-modelling/dfn.md), run this from the repository root.
 
 ```sh
 uv run scripts/battery_modelling_charts.py
 ```
 
-Hugo also serves this script as a download. If you change the plot dimensions
+Hugo serves this script as a download and reads its pinned PyBaMM version for
+the label. When changing the pin, regenerate the charts and check the values
+and timing notes in the guides. If you change the plot dimensions
 or axis ranges, update the coordinate mapping in `assets/workbench/explorer.js`.
 
 ## Ask PyBaMM
@@ -204,6 +220,8 @@ inlines [navigation.js](assets/js/navigation.js) so the mobile menu starts
 collapsed before the shared script loads. With JavaScript disabled, the links
 remain visible. The homepage and battery modelling guide
 load their own additional styles and scripts from `assets/workbench/`.
+Only Training loads the recording player script. Learn and Training each
+load a separate stylesheet for their page layout.
 Pagefind loads on the first search, using the index built by Nox.
 
 Edit the partner descriptions and logo widths in [About](content/about/index.md).

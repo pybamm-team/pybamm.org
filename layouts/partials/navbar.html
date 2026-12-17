@@ -5,17 +5,22 @@
     <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-links" hidden>Menu</button>
     <div id="site-links">
       {{ range .Site.Params.navbar }}
-        {{ if .sublinks }}
+        {{ if or .sublinks .groups }}
           <details name="navigation">
             <summary>{{ .title }}</summary>
-            <div class="sub-links">
-              {{ range .sublinks }}
-                <a href="{{ .url | relURL }}"{{ if eq .url $.RelPermalink }} aria-current="page"{{ end }}>{{ .title }}</a>
+            <div class="sub-links{{ if .groups }} grouped-links{{ end }}">
+              {{ range .groups }}
+                <div role="group" aria-label="{{ .title }}">
+                  <strong>{{ .title }}</strong>
+                  {{ template "nav-links" (dict "links" .links "current" $.RelPermalink) }}
+                </div>
+              {{ else }}
+                {{ template "nav-links" (dict "links" .sublinks "current" $.RelPermalink) }}
               {{ end }}
             </div>
           </details>
         {{ else }}
-          <a href="{{ .url | relURL }}"{{ if eq .url $.RelPermalink }} aria-current="page"{{ end }}>{{ .title }}</a>
+          {{ template "nav-links" (dict "links" (slice .) "current" $.RelPermalink) }}
         {{ end }}
       {{ end }}
     </div>
@@ -43,3 +48,9 @@
 {{- $navigation := resources.Get "js/navigation.js" | minify }}
 <script>{{ $navigation.Content | safeJS }}</script>
 {{ partial "ask.html" . }}
+
+{{ define "nav-links" }}
+  {{ range .links }}
+    <a href="{{ .url | relURL }}"{{ if eq .url $.current }} aria-current="page"{{ end }}>{{ .title }}</a>
+  {{ end }}
+{{ end }}

@@ -63,6 +63,43 @@
 .article li + li {
   margin-top: 0.4rem;
 }
+.learning-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.35rem;
+  margin-block: 1.35rem;
+  font-size: 0.95rem;
+  font-weight: 550;
+}
+.learning-actions a:first-child {
+  padding: 0.58rem 1rem;
+  background: var(--blue);
+  color: var(--paper);
+  border-radius: 3px;
+  text-decoration: none;
+}
+.learning-actions a:first-child:hover {
+  background: var(--ink);
+}
+.next-guide {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem 2rem;
+  flex-wrap: wrap;
+  margin-top: 3rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--ink);
+}
+.next-guide a {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.next-guide p {
+  margin: 0.25rem 0 0;
+  max-width: 55ch;
+}
 .article a.headerlink {
   font-size: 0.75em;
   text-decoration: none;
@@ -184,6 +221,10 @@
 /* Keep the Since column readable beside long method names. */
 #common-updates-to-older-code + table :is(th, td):last-child {
   min-width: 5em;
+  white-space: nowrap;
+}
+/* Keep copyable parameter set names together on small screens. */
+#other-bundled-parameter-sets + p + table td:first-child code {
   white-space: nowrap;
 }
 .article :not(pre) > code {

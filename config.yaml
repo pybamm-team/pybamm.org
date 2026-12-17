@@ -58,8 +58,25 @@ params:
 
   docs:
     home: &docsURL https://docs.pybamm.org/en/stable/
+    api: https://docs.pybamm.org/en/stable/source/api/index.html
     install: &installURL https://docs.pybamm.org/en/stable/source/user_guide/installation/index.html
     examples: &examplesURL https://docs.pybamm.org/en/stable/source/examples/index.html
+    first: https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-1-how-to-run-a-model.html
+    compare: https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-2-compare-models.html
+    parameters: https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-4-setting-parameter-values.html
+    cycling: https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-5-run-experiments.html
+    degradation: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/coupled-degradation.html
+    bpx: https://docs.pybamm.org/en/stable/source/examples/notebooks/parameterization/bpx.html
+    composite_particle: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/composite_particle.html
+    comsol: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/compare-comsol-discharge-curve.html
+    dfn: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/DFN.html
+    half_cell: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/half-cell.html
+    lead_acid: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/lead-acid.html
+    parameter_sets: https://docs.pybamm.org/en/stable/source/api/parameters/parameter_sets.html
+    sodium_ion: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/sodium-ion.html
+    thermal: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/thermal-models.html
+    thevenin: https://docs.pybamm.org/en/stable/source/api/models/equivalent_circuit/thevenin.html
+    timing: https://docs.pybamm.org/en/stable/source/examples/notebooks/performance/01-simulation-pipeline.html
 
   hero:
     buttons:
@@ -77,6 +94,14 @@ params:
       - Which parameter set best fits my cell?
       - How do I simulate a custom drive cycle?
 
+  learnResources: &learnResources
+    - title: Upgrade PyBaMM
+      url: /upgrade/
+    - title: Release notes
+      url: /changelog/
+    - title: Cite PyBaMM
+      url: /publications/
+
   navbar:
     - title: Install
       url: *installURL
@@ -84,19 +109,25 @@ params:
     - title: Documentation
       url: *docsURL
     - title: Learn
-      sublinks:
+      groups:
         - title: Get started
-          url: /learn/
-        - title: Battery modelling guide
-          url: /battery-modelling/
-        - title: Training material
-          url: /training/
-        - title: Upgrading
-          url: /upgrade/
-        - title: Release notes
-          url: /changelog/
-        - title: Cite PyBaMM
-          url: /publications/
+          links:
+            - title: Your first simulation
+              url: /learn/
+            - title: Example notebooks
+              url: *examplesURL
+            - title: Workshops and training
+              url: /training/
+        - title: Battery modelling
+          links:
+            - title: Battery modelling guide
+              url: /battery-modelling/
+            - title: DFN model
+              url: /battery-modelling/dfn/
+            - title: Parameter sets
+              url: /battery-modelling/parameter-sets/
+        - title: Resources
+          links: *learnResources
 
     - title: Community
       sublinks:

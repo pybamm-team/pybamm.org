@@ -7,6 +7,11 @@
     <p data-pagefind-weight="5">{{ .Params.subtitle }}</p>
     <p>{{ .Params.dischargeExample }}</p>
 
+    <div class="learning-actions">
+      <a href="#which-battery-model-should-i-use">Choose a model ↓</a>
+      <a href="#battery-simulation-in-python">Compare in Python ↓</a>
+    </div>
+
     <div class="rate-setting">
       <div class="setting">
         <label for="explorer-rate">Discharge rate</label>
@@ -27,7 +32,7 @@
   </div>
 
   <figure class="lab chart">
-    <figcaption><h2>Cell discharge</h2><span id="explorer-stamp"></span></figcaption>
+    <figcaption><h2>Discharge curves</h2><span id="explorer-stamp"></span></figcaption>
     <div class="explorer-live" hidden>
       {{ partial "particles.html" . }}
       <p>Larger dots indicate more lithium.</p>

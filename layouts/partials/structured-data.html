@@ -1,0 +1,91 @@
+{{- $graph := slice -}}
+{{- $orgID := printf "%s#organization" .Site.Home.Permalink -}}
+{{- $publisher := dict "@id" $orgID -}}
+{{- if .IsHome }}
+  {{- $sameAs := slice }}
+  {{- range .Site.Params.footer.socialmedia }}{{ $sameAs = $sameAs | append .link }}{{ end }}
+  {{- $org := dict
+    "@type" "Organization"
+    "@id" $orgID
+    "name" "PyBaMM"
+    "url" .Site.Home.Permalink
+    "logo" ("images/pybamm_logo.png" | absURL)
+    "sameAs" $sameAs
+  }}
+  {{- $website := dict
+    "@type" "WebSite"
+    "name" .Site.Title
+    "alternateName" "Python Battery Mathematical Modelling"
+    "url" .Site.Home.Permalink
+    "publisher" $publisher
+  }}
+  {{- $code := dict
+    "@type" "SoftwareSourceCode"
+    "name" "PyBaMM"
+    "alternateName" "Python Battery Mathematical Modelling"
+    "description" .Site.Params.description
+    "url" .Site.Home.Permalink
+    "codeRepository" "https://github.com/pybamm-team/PyBaMM"
+    "programmingLanguage" "Python"
+    "license" "https://opensource.org/licenses/BSD-3-Clause"
+    "keywords" (slice "battery modelling" "battery simulation" "lithium-ion" "Doyle-Fuller-Newman" "single particle model" "electrochemistry" "Python")
+    "publisher" $publisher
+    "citation" (dict
+      "@type" "ScholarlyArticle"
+      "name" "Python Battery Mathematical Modelling (PyBaMM)"
+      "isPartOf" (dict "@type" "Periodical" "name" "Journal of Open Research Software")
+      "datePublished" "2021"
+      "sameAs" "https://doi.org/10.5334/jors.309")
+  }}
+  {{- $graph = slice $org $website $code }}
+{{- else if $type := partial "article-type.html" . }}
+  {{- $article := dict
+    "@type" $type
+    "headline" .Title
+    "description" (.Summary | plainify | htmlUnescape)
+    "url" .Permalink
+    "datePublished" (.Date.Format "2006-01-02")
+    "dateModified" (.Lastmod.Format "2006-01-02")
+    "author" (dict "@type" "Organization" "@id" $orgID "name" "PyBaMM")
+    "publisher" $publisher
+  }}
+  {{- with .Params.about }}
+    {{- $topics := slice }}
+    {{- range . }}{{ $topics = $topics | append (dict "@type" "Thing" "name" .) }}{{ end }}
+    {{- $article = merge $article (dict "about" $topics) }}
+  {{- end }}
+  {{- with .Params.citations }}{{ $article = merge $article (dict "citation" .) }}{{ end }}
+  {{- with .Params.isBasedOn }}{{ $article = merge $article (dict "isBasedOn" .) }}{{ end }}
+  {{- $graph = $graph | append $article }}
+{{- end }}
+
+{{- with .Params.faq }}
+  {{- $questions := slice }}
+  {{- range . }}
+    {{- $answer := $.RenderString .answer | plainify | htmlUnescape }}
+    {{- $questions = $questions | append (dict
+      "@type" "Question"
+      "name" .question
+      "acceptedAnswer" (dict "@type" "Answer" "text" $answer)
+    ) }}
+  {{- end }}
+  {{- $graph = $graph | append (dict "@type" "FAQPage" "mainEntity" $questions) }}
+{{- end }}
+
+{{- /* Match the visible breadcrumb and include the current page as the final item. */ -}}
+{{- if gt (len .Ancestors) 1 }}
+  {{- $items := slice }}
+  {{- range $i, $page := .Ancestors.Reverse | append . }}
+    {{- $items = $items | append (dict
+      "@type" "ListItem"
+      "position" (add $i 1)
+      "name" (cond $page.IsHome "Home" $page.Title)
+      "item" $page.Permalink
+    ) }}
+  {{- end }}
+  {{- $graph = $graph | append (dict "@type" "BreadcrumbList" "itemListElement" $items) }}
+{{- end }}
+
+{{- with $graph }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" . | jsonify | safeJS }}</script>
+{{- end }}

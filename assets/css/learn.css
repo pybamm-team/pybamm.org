@@ -1,0 +1,109 @@
+.learn {
+  display: block;
+}
+.learn-intro,
+.learn-local {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 7%;
+}
+.learn-intro {
+  align-items: center;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: clamp(1.5rem, 4vw, 3rem);
+}
+.learn-intro p {
+  max-width: 44ch;
+  margin-top: 1rem;
+  font-size: 1.1rem;
+}
+.learn-intro .learning-actions {
+  margin-bottom: 0;
+}
+.learn .first-example {
+  grid-column: auto;
+  padding: 1.2rem clamp(1rem, 2vw, 1.6rem);
+  background: var(--wash);
+}
+.learn .first-example strong {
+  font-size: 0.88rem;
+  color: var(--sub);
+}
+.learn .first-example .highlight {
+  margin: 0.65rem 0 0;
+}
+.learn .first-example .highlight :is(pre, .copy-code) {
+  padding: 0;
+}
+.learn-title,
+.learn-resources {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.35rem;
+  font-weight: 550;
+  font-size: 0.95rem;
+}
+.learn-title {
+  justify-content: space-between;
+  margin: 1.75rem 0 1rem;
+}
+.learn-title h2,
+.learn-local .content-container > h2:first-child {
+  border: none;
+  margin-top: 0;
+  padding: 0;
+}
+.learn-title h2 {
+  margin-bottom: 0;
+}
+.guide-list {
+  display: grid;
+  gap: 0 2rem;
+  grid-template-columns: repeat(3, 1fr);
+}
+.guide-list a {
+  border-top: 1px solid var(--line);
+  padding-block: 1.2rem;
+  text-decoration: none;
+}
+.guide-list strong {
+  color: inherit;
+  font-weight: 590;
+  font-size: 1.13rem;
+  letter-spacing: -0.025em;
+}
+.guide-list a:hover strong {
+  text-decoration: underline;
+}
+.guide-list span {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--sub);
+}
+.learn-resources {
+  border-block: 1px solid var(--line);
+  padding-block: 1rem;
+}
+.learn-local {
+  margin-top: 2.5rem;
+}
+.learn-local figure {
+  margin: 0;
+}
+.learn-local img {
+  border: 1px solid var(--line);
+}
+.learn-local figcaption {
+  font-size: 0.88rem;
+  color: var(--sub);
+  margin-top: 0.6rem;
+}
+@media (max-width: 1000px) {
+  .learn-intro, .learn-local, .guide-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide-list a {
+    padding-block: 0.9rem;
+  }
+}

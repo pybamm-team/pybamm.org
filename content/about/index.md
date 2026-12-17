@@ -52,7 +52,7 @@ supporters:
 
 PyBaMM is an independent project released under the BSD 3-Clause licence. The [Steering Council](/governance/) sets its direction. [Maintainers and trainees](/teams/) review contributions and prepare releases.
 
-[Star PyBaMM](https://github.com/pybamm-team/PyBaMM) or [fork the repository](https://github.com/pybamm-team/PyBaMM/fork) on GitHub.
+Explore the team's [battery modelling guide](/battery-modelling/), [star PyBaMM](https://github.com/pybamm-team/PyBaMM) or [fork the repository](https://github.com/pybamm-team/PyBaMM/fork) on GitHub.
 
 </section>
 <section>

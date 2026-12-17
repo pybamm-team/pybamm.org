@@ -120,10 +120,6 @@
   border-top: 1px solid var(--ink);
   padding-top: 1rem;
 }
-.protocol h2 {
-  font-size: 1.25rem;
-  letter-spacing: -0.035em;
-}
 .home #preset {
   font-size: 0.88rem;
   padding: 0.3rem 0;
@@ -295,8 +291,7 @@
   font-size: 1rem;
   text-decoration: none;
 }
-.section-title a:hover,
-.topics h3 a:hover {
+.section-title a:hover {
   text-decoration: underline;
 }
 .topics {
@@ -318,16 +313,11 @@
   color: var(--blue);
   margin-bottom: 0.94rem;
 }
-.topics h3 a {
-  color: inherit;
-  font-weight: inherit;
-  text-decoration: none;
-}
 .topics p {
   margin: 0.56rem 0 0.94rem;
   line-height: 1.65;
 }
-.colab {
+.topics .notebook {
   margin-top: auto;
   font-size: 0.9rem;
 }
@@ -399,9 +389,6 @@
   }
   .actions .primary {
     padding: 0.7rem 0.9rem;
-  }
-  .protocol h2 {
-    font-size: 1.05rem;
   }
   .protocol {
     margin-top: 1.6rem;

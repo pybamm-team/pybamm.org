@@ -1,2 +1,7 @@
-{{- $source := readFile "scripts/battery_modelling_charts.py" | resources.FromString "downloads/battery_modelling_charts.py" -}}
-<p><a href="{{ $source.RelPermalink }}" download>Download the Python script</a> to regenerate the discharge curves with PyBaMM 26.12.0.0.</p>
+{{- $script := readFile "scripts/battery_modelling_charts.py" -}}
+{{- $source := $script | resources.FromString "downloads/battery_modelling_charts.py" -}}
+{{- with findRESubmatch `pybamm==([0-9.]+)` $script 1 }}
+<p><a href="{{ $source.RelPermalink }}" download>Download the Python script</a> to regenerate the discharge curves with PyBaMM {{ index . 0 1 }}.</p>
+{{- else }}
+  {{- errorf "Expected a pinned PyBaMM version in scripts/battery_modelling_charts.py" }}
+{{- end }}

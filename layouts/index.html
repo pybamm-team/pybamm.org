@@ -5,15 +5,15 @@
   <section class="site-width capabilities" aria-labelledby="topics-title">
     <div class="section-title">
       <h2 id="topics-title">What you can model</h2>
-      <a href="{{ "learn/#example-notebooks" | relURL }}">Example notebooks</a>
+      <a href="{{ site.Params.docs.examples }}">Example notebooks</a>
     </div>
     <div class="topics">
       {{ range .Params.topics }}
       <article>
         {{ partial "topic-plot.html" .plot }}
-        <h3><a href="https://docs.pybamm.org/en/stable/source/examples/notebooks/{{ .notebook }}.html">{{ .title }}</a></h3>
-        <p>{{ .description | markdownify }}</p>
-        <a class="colab" href="https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/{{ .notebook }}.ipynb" aria-label="Run {{ .title }} in Colab">Run in Colab</a>
+        <h3>{{ .title }}</h3>
+        <p>{{ $.RenderString .description }}</p>
+        <a class="notebook" href="{{ index site.Params.docs .notebook }}" aria-label="Open the {{ .title }} notebook">Open notebook ↗</a>
       </article>
       {{ end }}
     </div>
@@ -23,12 +23,7 @@
     <div>{{ .Content }}</div>
     <div class="example">
       <div class="install"><code>pip install "pybamm[plot]"</code><button hidden type="button" id="copy-install">Copy</button></div>
-      <pre><code>import pybamm
-
-model = pybamm.lithium_ion.DFN()
-sim = pybamm.Simulation(model)
-sim.solve([0, 3600])
-sim.plot()</code></pre>
+      <pre><code>{{ (site.GetPage "/learn").Params.example | strings.TrimSpace }}</code></pre>
     </div>
   </section>
 </main>
