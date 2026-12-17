@@ -61,7 +61,30 @@ async function check(browser) {
     }
   }
   assert.deepEqual(searchRequests, []);
+  await page.goto(origin + "/");
+  const install = await page.locator(".install code").textContent();
+  assert.equal(install, 'pip install "pybamm[plot,cite]"');
+  // Record every argument locally, including any unintended event properties.
+  await page.evaluate(() => {
+    window.events = [];
+    window.plausible = (...args) => window.events.push(args);
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("a")) event.preventDefault();
+    });
+  });
+  await page.getByRole("link", { name: "Get started", exact: true }).click();
+  await page.locator(".topics a.colab").first().click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.locator("#ask-launch").click();
+  await page.waitForFunction(() => window.events.length >= 4);
+  await page.keyboard.press("Escape");
+  assert.deepEqual(await page.evaluate(() => window.events), [
+    ["Get started"], ["Open notebook"], ["Play simulation"], ["Open Ask PyBaMM"],
+  ]);
+
   await page.goto(origin + "/learn/");
+  await page.getByText(install, { exact: true }).first().waitFor();
   // Exercise the copy button without touching the developer's clipboard.
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", {

@@ -17,6 +17,11 @@
   status = 301
 
 [[redirects]]
+  from = "/discourse"
+  to = "https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a"
+  status = 301
+
+[[redirects]]
   from = "/discussions"
   to = "https://github.com/pybamm-team/PyBaMM/discussions"
   status = 301

@@ -15,7 +15,9 @@
             </div>
           </details>
         {{ else }}
-          <a href="{{ .url | relURL }}"{{ if eq .url $.RelPermalink }} aria-current="page"{{ end }}>{{ .title }}</a>
+          <a href="{{ .url | relURL }}"{{ if eq .url $.RelPermalink }} aria-current="page"{{ end }}>
+            {{- .title }}{{ if .showStars }}{{ partialCached "github-stars.html" . }}{{ end -}}
+          </a>
         {{ end }}
       {{ end }}
     </div>

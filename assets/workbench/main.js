@@ -189,6 +189,7 @@ function workbench(solve) {
       else stop();
     }
     animation = requestAnimationFrame(advance);
+    if (location.hostname === "pybamm.org") window.plausible?.("Play simulation");
   };
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
