@@ -62,6 +62,13 @@ async function check(browser) {
   }
   assert.deepEqual(searchRequests, []);
   await page.goto(origin + "/");
+  const header = page.locator(".site-nav .site-width");
+  for (const width of [1001, 1181, 1241]) {
+    await page.setViewportSize({ width, height: 820 });
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await header.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      `Navigation exceeds the content width at ${width}px`);
+  }
   const install = await page.locator(".install code").textContent();
   assert.equal(install, 'pip install "pybamm[plot,cite]"');
   // Record every argument locally, including any unintended event properties.

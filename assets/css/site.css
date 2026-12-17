@@ -149,7 +149,7 @@ a:hover {
   color: var(--sub);
   font-size: 0.85em;
 }
-@media (1000px < width <= 1180px) {
+@media (1000px < width <= 1240px) {
   .github-stars {
     display: none;
   }
