@@ -72,7 +72,7 @@ async function check(browser) {
       if (event.target.closest("a")) event.preventDefault();
     });
   });
-  await page.getByRole("link", { name: "Get started", exact: true }).click();
+  await page.locator("main").getByRole("link", { name: "Get started", exact: true }).click();
   await page.locator(".topics a.colab").first().click();
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await page.getByRole("button", { name: "Pause" }).click();
