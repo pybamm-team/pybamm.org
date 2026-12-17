@@ -140,6 +140,7 @@ params:
 
     - title: GitHub
       url: https://github.com/pybamm-team/PyBaMM
+      showStars: true
       is_external: true
 
   footer:

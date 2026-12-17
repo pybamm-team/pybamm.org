@@ -7,13 +7,13 @@ Run your first battery simulation in Python, or open the [example notebooks](#ex
 
 ## Installation instructions
 
-For the simulation below, install PyBaMM with its plotting dependencies on Windows, macOS or Linux.
+Install PyBaMM with plotting and citation support on Windows, macOS or Linux.
 
 ```bash
-pip install "pybamm[plot]"
+pip install "pybamm[plot,cite]"
 ```
 
-If you use `uv`, run `uv add "pybamm[plot]"`. For the base package with Conda, run `conda install -c conda-forge pybamm-base`; new releases can reach conda-forge later than PyPI. See the [installation guide]({{% param "docs.install" %}}) for platform details and building from source.
+If you use `uv`, run `uv add "pybamm[plot,cite]"`. For the base package with Conda, run `conda install -c conda-forge pybamm-base`. New releases can reach conda-forge later than PyPI. See the [installation guide]({{% param "docs.install" %}}) for platform details and building from source.
 
 ## Your first simulation
 

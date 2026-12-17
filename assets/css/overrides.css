@@ -142,6 +142,17 @@ a {
 }
 #site-links > a:last-child {
   margin-left: auto;
+  white-space: nowrap;
+}
+.github-stars {
+  margin-left: 0.4em;
+  color: var(--sub);
+  font-size: 0.85em;
+}
+@media (1000px < width <= 1180px) {
+  .github-stars {
+    display: none;
+  }
 }
 .site-nav details {
   position: relative;

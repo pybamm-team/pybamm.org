@@ -205,3 +205,16 @@ For more information, please refer to the [Hugo documentation](https://gohugo.io
 ## Analytics
 
 The website uses a privacy-friendly analytics service called [Plausible](https://plausible.io/). The analytics data is available for authorised users at [https://plausible.io/pybamm.org](https://plausible.io/pybamm.org).
+
+In the site settings under **Goals**, create four [custom event goals](https://plausible.io/docs/custom-event-goals)
+with these exact names.
+
+| Event | When it counts |
+| --- | --- |
+| `Get started` | A visitor follows the main Get started link on the homepage. |
+| `Open notebook` | A visitor follows a notebook link in the page content. |
+| `Open Ask PyBaMM` | The chat dialog opens. |
+| `Play simulation` | A visitor starts or resumes the homepage simulation. |
+
+Only pybamm.org sends these events. They carry no custom properties, chat
+content or simulation inputs. The site works with the tracker blocked.
