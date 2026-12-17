@@ -38,7 +38,10 @@ built index the local preview hides the search button.
   redirect destinations, permanent report URLs, policies, releases, videos and feeds.
 - `python scripts/test_upstream.py` uses local Markdown fixtures to check that
   Hugo rejects malformed release headings and empty policy sections.
-- `node scripts/check_search.mjs` runs representative queries on the built index.
+- `nox -s build` runs `node scripts/check_search.mjs --index-only` to check that
+  Pagefind returns readable results and excludes the 404 page. CI also runs
+  `node scripts/check_search.mjs` to check the top three results for representative
+  queries. A change in ranking alone cannot block a Netlify deploy.
 - CI uses Lychee to check local links in `README.md` and `llms.txt`, then
   external links across the site, including archived projects. It also tests
   both colour schemes and viewport sizes in Chromium with third-party requests blocked.
