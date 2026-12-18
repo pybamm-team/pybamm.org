@@ -124,13 +124,17 @@ def fields_of(text):
     if not text.startswith("---\n"):
         return {}
     front = yaml.safe_load(text.split("\n---", 1)[0]) or {}
-    return {k.lower(): v for k, v in front.items()}
+    if isinstance(front, dict):
+        # YAML reads keys such as `yes` as booleans, which cannot name a field.
+        return {k.lower(): v for k, v in front.items() if isinstance(k, str)}
+    raise ValueError("Front matter is not a mapping")
 
 
 def release_tags(text):
     fields = fields_of(text)
     tag = fields.get("releasetag")
-    if not tag:
+    # Every release tag is a string, so no other value can announce one.
+    if not tag or not isinstance(tag, str):
         return set()
     if fields.get("releaserepository") == ARCHIVE:
         return {f"pybammsolvers-{tag}"}
@@ -163,8 +167,18 @@ def open_announcements():
                 and name.endswith(".md")
                 and change["status"] != "removed"
             ):
-                text = github(f"{SITE}/git/blobs/{change['sha']}", raw=True)
-                tags.update(release_tags(text))
+                try:
+                    text = github(f"{SITE}/git/blobs/{change['sha']}", raw=True)
+                    tags.update(release_tags(text))
+                # Deeply nested YAML exhausts the parser's recursion limit.
+                except (ValueError, RecursionError, yaml.YAMLError) as error:
+                    # One escaped line of PR text cannot issue workflow commands.
+                    reason = (str(error).splitlines() or [""])[0]
+                    print(
+                        f"::warning::Ignoring {name!r} in pull request "
+                        f"#{pr['number']}: {reason!r}",
+                        file=sys.stderr,
+                    )
     return tags
 
 
@@ -193,8 +207,9 @@ def releases(known):
                 yield key, entry
 
 
-def pending(since):
-    known = announced()
+def pending(since, skip=frozenset()):
+    # Skipped releases also count towards the archive backfill.
+    known = announced() | skip
     candidates = []
     for tag, release in releases(known):
         if not stable(release) or published(release) < since or tag in known:
@@ -236,17 +251,26 @@ def solver_notes(release, body):
     def expand(match):
         number = match[1]
         # A bare #number can also be an issue. Never give it a PR citation.
-        issue = github(f"{release.repo}/issues/{number}")
+        try:
+            issue = github(f"{release.repo}/issues/{number}")
+        except requests.HTTPError as error:
+            # A deleted or mistyped reference has nothing to cite.
+            if getattr(error.response, "status_code", None) not in (404, 410):
+                raise
+            return match[0]
         if issue.get("pull_request"):
             return f"([#{number}]({release.project}/pull/{number}))"
         return match[0]
 
     body = (body or "").replace("\r\n", "\n").strip()
     body = re.split(r"(?im)^(?:## New Contributors|\*\*Full changelog\*\*)", body)[0]
-    body = re.sub(r"(?m)^\* ", "- ", body)
+    body = re.sub(r"(?m)^(?:[*+]|[0-9]+\.) ", "- ", body)
     if re.search(r"(?m)^- ", body):
         # Skip uncited introductions about other packages. Preserve section headings.
-        notes = re.sub(r"(?ms)\A.*?(?=^(?:- |#{1,3} ))", "", body, count=1)
+        notes = re.sub(r"(?ms)\A.*?(?=^(?:- |#{1,6} ))", "", body, count=1)
+    elif re.search(r"(?m)^#{1,6} ", body):
+        # A breaking-changes heading only counts if it stays a heading.
+        notes = re.sub(r"(?m)^(?!#{1,6} )(?=\S)", "- ", body)
     else:
         notes = "- " + body
     return re.sub(r"\(#([0-9]+)\)", expand, notes).strip()
@@ -643,7 +667,8 @@ def main():
             args.draft or args.preview, preview=bool(args.preview), pr_body=args.pr_body
         )
     else:
-        print(json.dumps(list(pending(args.since))))
+        skip = set(re.split(r"[\s,]+", os.getenv("RELEASE_NEWS_SKIP", ""))) - {""}
+        print(json.dumps(list(pending(args.since, skip))))
 
 
 if __name__ == "__main__":
