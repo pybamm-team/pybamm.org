@@ -142,8 +142,11 @@ locally, use `--draft TAG` in place of `--preview TAG`.
 
 The writer sends the [editorial prompt](scripts/release_news_prompt.md),
 version and that release's public changelog section to OpenRouter. Python
-sets the metadata, checks cited pull requests, looks up their authors and
-adds links. The writer may quote API names and options from the cited entries.
+checks the title and summary against the version, sets the publication
+date, checks cited pull requests, looks up their authors and adds links.
+Check that the title captures the first highlight in a short sentence,
+such as “PyBaMM 26.12.0.0 shows how each electrode contributes to impedance”.
+The writer may quote API names and options from the cited entries.
 Add and test any runnable examples during review.
 
 Allow GitHub Actions to create pull requests in the repository's Actions
