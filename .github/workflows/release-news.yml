@@ -1,0 +1,230 @@
+name: Draft release announcements
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      discover_only:
+        description: List missing tags without calling the model or opening PRs
+        type: boolean
+        default: true
+      check_auth:
+        description: Only verify Anthropic access, without drafting or opening PRs
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency: release-news
+
+jobs:
+  discover:
+    if: github.repository == 'pybamm-team/pybamm.org' && github.ref == 'refs/heads/main' && !inputs.check_auth
+    runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.pending.outputs.tags }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - id: pending
+        name: Find feature releases without an announcement
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_NEWS_SINCE: ${{ vars.RELEASE_NEWS_SINCE }}
+          RELEASE_NEWS_SKIP: ${{ vars.RELEASE_NEWS_SKIP }}
+        run: |
+          tags=$(uv run --locked scripts/release_news.py)
+          echo "Pending releases: $tags"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+
+  # The model's dependencies run here, so this job cannot write to the repository.
+  draft:
+    needs: discover
+    if: needs.discover.outputs.tags != '[]' && !inputs.discover_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        tag: ${{ fromJSON(needs.discover.outputs.tags) }}
+    env:
+      TAG: ${{ matrix.tag }}
+      BRANCH: release-news/${{ matrix.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Read deployment version
+        id: versions
+        run: |
+          python - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          import tomllib
+          from pathlib import Path
+          env = tomllib.loads(Path("netlify.toml").read_text())["build"]["environment"]
+          print("hugo=" + env["HUGO_VERSION"])
+          PYTHON
+      - uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
+        with:
+          hugo-version: ${{ steps.versions.outputs.hugo }}
+          extended: true
+      - name: Recover a draft if the previous run stopped after pushing
+        id: branch
+        run: |
+          ref="refs/remotes/origin/$BRANCH"
+          git show-ref --verify --quiet "$ref" || exit 0
+
+          # Only restore a single, unchanged article into the trusted main checkout.
+          change=$(git diff --name-status HEAD..."$ref")
+          tree=$(git rev-parse "$ref^{tree}")
+          if [[ $(git rev-list --count HEAD.."$ref") != 1 ||
+                $(git log -1 --format=%s "$ref") != "Draft release announcement for $TAG ($tree)" ||
+                ! $change =~ ^A[[:space:]](content/news/[0-9]{4}/[0-9]{2}/[0-9]{2}/(pybamm|pybammsolvers|pybamm-model-zoo)-[0-9.]+\.md)$ ]]; then
+            echo "::error::Branch $BRANCH has other edits. Please review it manually."
+            exit 1
+          fi
+          file=${BASH_REMATCH[1]}
+          test ! -e "$file"
+          git ls-tree "$ref" -- "$file" | grep -q '^100644 blob '
+          git restore --source="$ref" --worktree -- "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          git log -1 --format=%b "$ref" > "$RUNNER_TEMP/review.md"
+          echo "resume=true" >> "$GITHUB_OUTPUT"
+      - name: Draft from the package release notes
+        if: steps.branch.outputs.resume != 'true'
+        id: article
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          RELEASE_NEWS_MODEL: ${{ vars.RELEASE_NEWS_MODEL }}
+        run: |
+          file=$(bash scripts/release_news_oidc.sh --draft "$TAG" --pr-body "$RUNNER_TEMP/review.md")
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+      - name: Check the generated article, site links and feeds
+        env:
+          FILE: ${{ steps.branch.outputs.file || steps.article.outputs.file }}
+          RESUME: ${{ steps.branch.outputs.resume == 'true' }}
+        run: |
+          title=$(uv run --locked scripts/release_news.py --check-post "$TAG" "$FILE")
+          hugo --minify
+          python scripts/check_site.py
+
+          checked="$RUNNER_TEMP/checked"
+          mkdir "$checked"
+          cp -- "$FILE" "$checked/article.md"
+          cp -- "$RUNNER_TEMP/review.md" "$checked/review.md"
+          printf '%s\n' "$FILE" > "$checked/path"
+          printf '%s\n' "$title" > "$checked/title"
+          printf '%s\n' "$RESUME" > "$checked/resume"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-news-${{ matrix.tag }}
+          path: ${{ runner.temp }}/checked
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+      - name: Explain how to stop retrying a release
+        if: failure() && steps.article.outcome == 'failure'
+        run: echo "::error::If $TAG can never be drafted, announce it by hand or add it to the RELEASE_NEWS_SKIP repository variable."
+
+  # Only this job can push and open pull requests. It runs no package code.
+  publish:
+    needs: [discover, draft]
+    # A release that failed to draft must not hold back the others.
+    if: ${{ !cancelled() && needs.draft.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.discover.outputs.tags) }}
+    env:
+      TAG: ${{ matrix.tag }}
+      BRANCH: release-news/${{ matrix.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Unlike a name, a pattern that matches nothing is not an error.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-news-${{ matrix.tag }}
+          path: ${{ runner.temp }}/checked
+      - name: Push the checked article and open a draft pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          checked="$RUNNER_TEMP/checked"
+          if [[ ! -e $checked/path ]]; then
+            echo "No checked article for $TAG. See its draft job."
+            exit 0
+          fi
+          file=$(<"$checked/path")
+          if [[ ! $file =~ ^content/news/[0-9]{4}/[0-9]{2}/[0-9]{2}/(pybamm|pybammsolvers|pybamm-model-zoo)-[0-9.]+\.md$ ]]; then
+            echo "::error::The draft job did not return a News article for $TAG."
+            exit 1
+          fi
+
+          if [[ $(<"$checked/resume") != true ]]; then
+            test ! -e "$file"
+            mkdir -p -- "${file%/*}"
+            cp -- "$checked/article.md" "$file"
+            git add -- "$file"
+            tree=$(git write-tree)
+            gh auth setup-git
+            # A re-run finds the branch that an earlier attempt pushed.
+            if git ls-remote --exit-code origin "refs/heads/$BRANCH" > /dev/null; then
+              git fetch --quiet origin "refs/heads/$BRANCH"
+              if [[ $(git rev-parse 'FETCH_HEAD^{tree}') != "$tree" ]]; then
+                echo "::error::Branch $BRANCH has other edits. Please review it manually."
+                exit 1
+              fi
+            else
+              git config user.name 'github-actions[bot]'
+              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+              git commit -m "Draft release announcement for $TAG ($tree)" -m "$(<"$checked/review.md")"
+              git push origin "HEAD:refs/heads/$BRANCH"
+            fi
+          fi
+
+          # Closing a draft PR opts out, so never open a second one.
+          prs=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=all&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" --jq length)
+          if [[ $prs == 0 ]]; then
+            gh pr create --draft --base main --head "$BRANCH" \
+              --title "$(<"$checked/title")" --body-file "$checked/review.md"
+          fi
+
+  check-auth:
+    if: github.repository == 'pybamm-team/pybamm.org' && github.ref == 'refs/heads/main' && inputs.check_auth
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Verify federation and access to the configured model
+        env:
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          RELEASE_NEWS_MODEL: ${{ vars.RELEASE_NEWS_MODEL }}
+        run: bash scripts/release_news_oidc.sh --check-auth

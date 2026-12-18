@@ -97,6 +97,124 @@ to link its versioned changelog. Preserve old URLs and add an update linking
 to current information when registration or applications close. To include a
 guide in the root feed, give it an explicit `date` and `feed: true`.
 
+### Drafting release announcements
+
+[Draft release announcements](.github/workflows/release-news.yml) checks
+GitHub daily for stable feature releases published since 1 January 2025.
+Each package gets its own article, even when several ship on the same day.
+The workflow uses the GitHub publication date and skips patch releases,
+prereleases, drafts and releases already covered by News.
+
+| Package | Example release ID | Source for the announcement |
+| --- | --- | --- |
+| PyBaMM | `pybamm-v26.7.1.0` | Version section of the tagged `CHANGELOG.md` |
+| pybammsolvers | `pybammsolvers-v0.14.0` | GitHub release notes for that solver tag |
+| PyBaMM Model Zoo | `pybamm-model-zoo-v0.2.0` | Version section of the tagged `packages/pybamm-model-zoo/CHANGELOG.md` |
+
+PyBaMM accepts both the original `v` tags and the newer `pybamm-v` tags.
+The final component is the patch number, so `26.7.1.0` is a feature release.
+The other two packages use three-part versions and retain the final zero
+in their titles and filenames. Use the full solver release ID even for
+0.1.0 through 0.8.0. Those posts record the original tag (such as `v0.8.0`)
+and `releaseRepository: pybamm-team/pybammsolvers` so links and credits
+point to the standalone repository.
+
+Run discovery locally with `uv run scripts/release_news.py` or select
+**Run workflow** on `main` and leave **List missing tags** checked.
+Discovery reads GitHub and makes no model requests. To change the start
+date, set the repository variable `RELEASE_NEWS_SINCE` to `YYYY-MM-DD`.
+Locally, `--since YYYY-MM-DD` overrides the environment variable.
+
+GitHub Actions uses [Anthropic workload identity federation](https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions).
+In **Settings → Secrets and variables → Actions → Variables**, set
+`ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID` and
+`ANTHROPIC_WORKSPACE_ID`. These are identifiers. No API key secret is needed.
+The [OIDC script](scripts/release_news_oidc.sh) requests a GitHub identity
+token for the audience `https://api.anthropic.com`. The Anthropic SDK
+exchanges it for short-lived workspace access. The script removes the
+identity token file on exit.
+
+The federation rule trusts only `repo:pybamm-team/pybamm.org:ref:refs/heads/main`.
+Adding a GitHub environment to the draft or access check job changes that
+subject and requires an update to the rule.
+
+To test the exchange after merging, select **Run workflow** on `main` and
+tick **Only verify Anthropic access**. This option skips discovery and
+drafting, reads the configured model's metadata and prints its ID. It
+works even when every release has an announcement.
+
+Drafts and local previews use Anthropic's Messages API with
+`claude-haiku-5-5` by default. To use another model,
+set the optional repository variable `RELEASE_NEWS_MODEL` to a Claude API
+model ID that supports [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
+
+Each draft or preview makes one generation request with a limit of 6,000 output
+tokens, including thinking. [Anthropic's API rates](https://platform.claude.com/docs/en/about-claude/pricing)
+apply to input and output tokens. Actions reports request and validation
+failures, and the next daily run checks again.
+
+Some releases can never be drafted. For example, a tagged changelog may have
+a malformed heading, or a solver release may link no creditable pull
+requests. Such a release fails every day until you write its post by hand
+or add its release ID to the repository variable `RELEASE_NEWS_SKIP`.
+Separate several IDs with spaces or commas. Discovery never lists a
+skipped release.
+
+To try the writer locally, put `ANTHROPIC_API_KEY` in a `.env` file at
+the repository root. Preview calls the selected model and prints the
+Markdown without changing the site, even for an existing announcement.
+If you already export the key in your shell, omit `--env-file .env`.
+Each preview looks up the author of every linked pull request, which can
+exceed GitHub's anonymous rate limit. Run `export GITHUB_TOKEN=$(gh auth token)`
+first.
+
+```sh
+uv run --env-file .env scripts/release_news.py --check-auth
+uv run --env-file .env scripts/release_news.py --preview pybamm-v26.7.1.0
+uv run --env-file .env scripts/release_news.py --preview pybammsolvers-v0.14.0
+uv run --env-file .env scripts/release_news.py --preview pybamm-model-zoo-v0.2.0
+uv run scripts/test_release_news.py
+```
+
+Locally, `--check-auth` verifies the credentials available to the SDK on
+your machine. Use the workflow on `main` to verify GitHub's identity.
+The offline tests use simulated responses and require Bash, Git and `jq`.
+The workflow installs the versions pinned in
+[scripts/release_news.py.lock](scripts/release_news.py.lock) and stops if
+the lock is out of date. After changing the dependencies in the script
+header, run `uv lock --script scripts/release_news.py`.
+To write a missing announcement locally, use `--draft RELEASE_ID` in
+place of `--preview RELEASE_ID`.
+
+The writer sends the [editorial prompt](scripts/release_news_prompt.md),
+package name, version and public notes for that release to Anthropic.
+Python adds the package name, version and colon to the lead topic, for
+example “PyBaMM 26.12.0.0: Three-electrode impedance spectroscopy”.
+Quote the whole title in YAML when editing it by hand. Check that it
+matches the first highlight. Before calling the model, the generator
+checks the author of every linked pull request in the source repository.
+It leaves out changes it cannot credit, such as bot-authored, unmerged
+or missing PRs, and stops if no PR references remain. For solver
+notes, include full PR links in each bullet so the writer can cite them.
+Add and test any runnable examples during review.
+
+Allow GitHub Actions to create pull requests in the repository's Actions
+settings. The scheduled run and manual runs with discovery-only mode off
+check each article with Hugo and open a draft PR on `release-news/<release-id>`.
+The draft job can request the Anthropic identity but cannot write to the
+repository. A separate publish job, which runs no Python packages or Hugo,
+pushes the checked article and opens the PR.
+Choose highlights by their impact on readers. Each section should explain
+what someone can do or how to interpret a result, even if they skip the
+API names. Review the linked sources, credits and upgrade guidance before
+merging. GitHub may ask a maintainer to approve the PR checks. Discovery
+skips release tags in open News PRs, including manually written posts.
+It warns about and ignores a post in an open PR whose front matter it cannot
+read, so fix that YAML to avoid a duplicate draft. Closing a generated PR
+opts out of that announcement. Reopen it to resume
+review. If a run stops after pushing, the next run rechecks the saved
+article before opening the PR. Edited branches need manual review.
+
 ## Job listings
 
 Add approved listings to [data/jobs.yaml](data/jobs.yaml), replacing the empty

@@ -23,5 +23,6 @@ __pycache__/
 .nox/
 node_modules/
 
-# env Folder
+# Local environment and secrets
 env/
+.env
