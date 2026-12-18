@@ -14,7 +14,7 @@ from pathlib import Path
 
 import requests
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 ROOT = Path(__file__).resolve().parents[1]
 NEWS = ROOT / "content/news"
@@ -144,14 +144,14 @@ class Highlight(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     heading: str
     paragraph: str
-    pull_requests: list[int]
+    pull_requests: list[int] = Field(min_length=1, max_length=3)
 
 
 class Article(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     summary: str
     introduction: str
-    highlights: list[Highlight]
+    highlights: list[Highlight] = Field(min_length=1, max_length=4)
 
 
 def completion(model, version, notes):
@@ -195,6 +195,9 @@ def completion(model, version, notes):
             },
         },
     }
+    if model == DEFAULT_MODEL:
+        # Leave room for the article within the shared 6,000-token budget.
+        payload["reasoning"] = {"effort": "low"}
     response = requests.post(
         "https://openrouter.ai/api/v1/chat/completions",
         headers={"Authorization": f"Bearer {key}"},
@@ -242,12 +245,14 @@ def check_text(text, limit, *, field="paragraph", sources=""):
         raise ValueError(f"Backticks are not allowed in {field}")
     parts = text.split("`")
     names = set(re.findall(r"`([^`\n]+)`", sources))
-    # Changelogs often spell a method as `Simulation.build()`. The prose
-    # may name the method, but calls and expressions still fail below.
-    names.update(re.findall(r"`([a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*)\(\)`", sources))
-    names.update(re.findall(r'"([^"\n]+)"', sources))
+    # Keep only the qualified name at the start of a cited call.
+    names.update(re.findall(r"`([a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*)\(", sources))
+    # A setting can supply two separate spans, e.g. `"heat of mixing"` and `"false"`.
+    for quoted in re.findall(r'"[^"\n]+"', sources):
+        names.update((quoted, quoted[1:-1]))
     if len(parts) % 2 == 0 or any(
-        span not in names or not re.fullmatch(r'("?)\w[\w .\[\]/-]*\1', span)
+        span not in names
+        or not re.fullmatch(r'("?)\w[\w .\[\]/-]*\1|[a-zA-Z_]\w*=(?:True|False)', span)
         for span in parts[1::2]
     ):
         raise ValueError(
@@ -278,18 +283,11 @@ def change_sources(notes):
 def validate(article, notes):
     check_text(article.summary, 200, field="summary")
     check_text(article.introduction, 600, field="introduction")
-    if not 1 <= len(article.highlights) <= 4:
-        raise ValueError("Expected one to four highlights")
-
     entries, breaking = change_sources(notes)
     used = set()
     for highlight in article.highlights:
         numbers = set(highlight.pull_requests)
-        if (
-            not 1 <= len(numbers) <= 3
-            or len(numbers) != len(highlight.pull_requests)
-            or not numbers.issubset(entries)
-        ):
+        if len(numbers) != len(highlight.pull_requests) or numbers.difference(entries):
             raise ValueError("Each highlight must cite pull requests from this release")
         used.update(numbers)
         check_text(highlight.heading, 100, field="heading")
@@ -352,10 +350,12 @@ def review_notes(tag, article, authors, model):
         ),
         "",
         (
-            "The generator checked PR numbers, authors and inline API names. "
-            "Compare each paragraph with its sources before merging. Check numerical "
-            "values, exceptions, upgrade advice and who contributed each change."
+            "Read each highlight without the API names. Is it clear what a modeller "
+            "can do or which results might change? Combine overlapping topics and "
+            "cut details that belong in the changelog."
         ),
+        "",
+        "Check the summary, numbers, exceptions, upgrade advice and credits against these sources.",
         "",
     ]
     for highlight in article.highlights:

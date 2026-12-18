@@ -149,7 +149,9 @@ Add and test any runnable examples during review.
 Allow GitHub Actions to create pull requests in the repository's Actions
 settings. The scheduled run and manual runs with discovery-only mode off
 check each article with Hugo and open a draft PR on `release-news/<tag>`.
-Review the linked sources, contributor credits and upgrade guidance before
+Choose highlights by their impact on readers. Each section should explain
+what someone can do or how to interpret a result, even if they skip the
+API names. Review the linked sources, credits and upgrade guidance before
 merging. GitHub may ask a maintainer to approve the PR checks. Discovery
 skips release tags in open News PRs, including manually written posts.
 Closing a generated PR opts out of that announcement. Reopen it to resume
