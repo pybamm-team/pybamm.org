@@ -28,15 +28,12 @@ If the link doesn't work, you can email us at [pybamm@pybamm.org](mailto:pybamm@
 
 ## Commercial support
 
-[Ionworks](https://ionworks.com/) is a company founded by members of the PyBaMM core development team to ensure [PyBaMM's long-term success](https://ionworks.com/blog/our-relationship-with-pybamm).
-Ionworks provides support and custom feature development for PyBaMM, as well as software to make modeling easier and faster.
-For companies who want to leverage the power, flexibility, and openness of the Python ecosystem for their battery simulation needs, Ionworks is the go-to partner.
-[Contact Ionworks](https://ionworks.com/) to find out more.
+[Ionworks](https://ionworks.com/) offers commercial training, support and custom development. Read about [its relationship with PyBaMM](/about/#pybamm-and-ionworks).
+
+## Maintainers
+
+PyBaMM’s [maintainers](/teams/#maintainers) review contributions, help users and prepare releases. See [what contributors are working on](/contribute/#current-work) and [how to get involved](/contribute/).
 
 ## Governance
 
-You may view the PyBaMM governance document on the [Governance](/governance/) page.
-
-## Roadmap
-
-You may view the PyBaMM roadmap on the [Roadmap](/roadmap/) page.
+PyBaMM is an independent open-source project. The [Steering Council](/governance/) sets its direction. [NumFOCUS](https://numfocus.org/project/pybamm) has been PyBaMM’s fiscal sponsor since 2022 and accepts [donations to the project](/donate/).

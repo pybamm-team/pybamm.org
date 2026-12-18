@@ -1,0 +1,27 @@
+# Rebuild the site daily, so that content fetched at build time (the latest
+# release banner on the homepage and the release notes page) stays current
+# between merges. Needs a Netlify build hook URL in the NETLIFY_BUILD_HOOK secret
+# (Netlify: Site configuration > Build & deploy > Build hooks).
+name: Daily rebuild
+
+on:
+  schedule:
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    if: github.repository == 'pybamm-team/pybamm.org'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger a Netlify build
+        env:
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$NETLIFY_BUILD_HOOK" ]; then
+            echo "::warning::NETLIFY_BUILD_HOOK is not set; skipping the rebuild."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST -d '{}' "$NETLIFY_BUILD_HOOK"

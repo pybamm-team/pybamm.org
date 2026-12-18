@@ -21,12 +21,11 @@ donations and how you can support, please see the [Donate](/donate/) page.
 
 ## Institutional Partners
 
-### Ionworks
+### PyBaMM and Ionworks
 
-[Ionworks](https://ionworks.com/) is a company founded by members of the PyBaMM core development team to ensure [PyBaMM's long-term success](https://ionworks.com/blog/our-relationship-with-pybamm).
-Ionworks provides support and custom feature development for PyBaMM, as well as software to make modeling easier and faster.
-For companies who want to leverage the power, flexibility, and openness of the Python ecosystem for their battery simulation needs, Ionworks is the go-to partner.
-[Contact Ionworks](https://ionworks.com/) to find out more.
+Members of the PyBaMM core team founded [Ionworks](https://ionworks.com/), which offers commercial support and custom development. Several [PyBaMM maintainers](/teams/#maintainers) work at Ionworks. Ionworks publishes [open-source tools for PyBaMM](/ecosystem/#ionworks-open-source-tools) and hosts the [Ask PyBaMM](https://ionworks.com/experts/expert/pybamm) assistant on this site.
+
+PyBaMM is an independent open-source project released under the BSD 3-Clause licence. NumFOCUS is its fiscal sponsor. The [governance document](/governance/) explains how contributors and the Steering Council make decisions. [Anyone can contribute](/contribute/).
 
 {{< figure
   src="/images/logos/ionworks-logo.png"
@@ -35,14 +34,10 @@ For companies who want to leverage the power, flexibility, and openness of the P
   attributionlink=""
 >}}
 
-### PyBaMM and Ionworks
-
-Ionworks was founded by members of the PyBaMM core team. Several Ionworks staff are PyBaMM maintainers and contribute to PyBaMM as part of their work, and Ionworks hosts the "Ask PyBaMM" assistant on this website. PyBaMM itself is an independent, BSD-3-Clause-licensed project, fiscally sponsored by NumFOCUS. Decisions about the project are made by its maintainers and Steering Council under the [governance document](/governance/), and anyone is welcome to contribute.
-
 ### The Oxford Research Software Engineering Group
 
 [OxRSE](https://www.rse.ox.ac.uk/) is the central RSE team at the University of Oxford. They have been part of the PyBaMM core development team since its inception and provide on-going software development support,
-funded by the [Faraday Institution](https://faraday.ac.uk/). If you want to know more about OxRSE can support your research, please [get in touch](https://www.rse.ox.ac.uk/contact).
+funded by the [Faraday Institution](https://faraday.ac.uk/). If you want to know more about how OxRSE can support your research, please [get in touch](https://www.rse.ox.ac.uk/contact).
 
 {{< figure
   src="/images/logos/2024_oxrse_rectangle.svg"
@@ -65,7 +60,7 @@ The Faraday Institution supports many PyBaMM contributors, who contribute to the
 
 ### NumFOCUS
 
-PyBaMM is a Sponsored Project of NumFOCUS, a 501(c)(3) nonprofit charity in the United States. The mission of NumFOCUS is to promote open practices in research, data, and scientific computing by serving as a fiscal sponsor for open source projects and organizing community-driven educational programs.
+[NumFOCUS](https://numfocus.org/project/pybamm) has been PyBaMM’s fiscal sponsor since 2022 and accepts [donations to PyBaMM](/donate/). A US 501(c)(3) nonprofit, NumFOCUS promotes open research, data and scientific computing through fiscal sponsorship and community-led education.
 
 {{< figure
   src="/images/logos/NumFOCUS_sponsored_project_logo.svg"

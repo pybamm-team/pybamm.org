@@ -1,0 +1,44 @@
+<main id="main" class="site-width article" tabindex="-1">
+  {{ if .Params.dischargeExample }}
+    {{ partial "discharge-explorer.html" . }}
+  {{ else }}
+    <header>
+      {{ if gt (len .Ancestors) 1 }}
+        <nav class="ancestors" aria-label="Breadcrumb" data-pagefind-ignore>
+          {{ range .Ancestors.Reverse }}
+            <a href="{{ .RelPermalink }}">{{ if .IsHome }}Home{{ else }}{{ .Title }}{{ end }}</a>
+          {{ end }}
+        </nav>
+      {{ end }}
+      <h1>{{ .Title }}</h1>
+      {{ with .Params.subtitle }}<p class="subtitle">{{ . }}</p>{{ end }}
+      {{ if and .IsPage (eq .Section "news") }}
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+      {{ end }}
+    </header>
+  {{ end }}
+
+  {{ if ne .Params.shortcutDepth 0 }}
+    <nav class="page-contents" aria-label="On this page" data-pagefind-ignore hidden>
+      <details>
+        <summary>On this page</summary>
+      </details>
+    </nav>
+  {{ end }}
+
+  <div class="content-container">
+    {{ .Content }}
+    {{ if and .IsSection (or (not .Content) .Params.listPages) }}
+      <ul class="page-list">
+        {{ range .Pages }}
+          <li>
+            {{ if not .Date.IsZero }}
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+            {{ end }}
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+          </li>
+        {{ end }}
+      </ul>
+    {{ end }}
+  </div>
+</main>

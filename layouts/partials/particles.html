@@ -1,0 +1,9 @@
+<div class="particles">
+  {{ range slice "Negative" "Positive" }}
+  <div class="electrode">
+    <canvas width="600" height="600" aria-hidden="true"></canvas>
+    <h3>{{ . }} particle</h3>
+    <div class="values"><span></span><span></span></div>
+  </div>
+  {{ end }}
+</div>

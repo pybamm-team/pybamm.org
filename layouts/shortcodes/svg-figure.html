@@ -1,0 +1,31 @@
+{{- /* Inlines SVGs from assets/figures/, so they take the page's colours and fonts in light and dark mode.
+  scripts/battery_modelling_charts.py draws them, and the inner text becomes the caption.
+  With options="1C,2C,3C", it shows NAME-1c.svg, NAME-2c.svg and NAME-3c.svg behind a switch that needs no
+  JavaScript. Browsers without :has() show them all, one after another. */ -}}
+{{- $name := .Get "name" -}}
+{{- $options := slice "" -}}
+{{- with .Get "options" }}{{ $options = split . "," }}{{ end -}}
+{{- $selected := .Get "selected" | default (index $options 0) -}}
+<figure class="chart{{ if gt (len $options) 1 }} chart-set{{ end }}">
+  {{- if gt (len $options) 1 }}
+  <div class="switch" role="radiogroup" aria-labelledby="{{ $name }}-switch">
+    <span id="{{ $name }}-switch">{{ .Get "label" | default "Show" }}</span>
+    {{- range $options }}
+    <label><input type="radio" name="{{ $name }}" value="{{ . }}"{{ if eq . $selected }} checked{{ end }}>{{ . }}</label>
+    {{- end }}
+  </div>
+  {{- end }}
+  <div class="frames">
+    {{- range $options }}
+    {{- $file := cond (eq . "") $name (printf "%s-%s" $name (lower .)) }}
+    {{- with resources.Get (printf "figures/%s.svg" $file) }}
+    <div class="chart-frame">{{ .Content | safeHTML }}</div>
+    {{- else }}
+    {{- errorf "svg-figure: assets/figures/%s.svg not found. %s" $file $.Position }}
+    {{- end }}
+    {{- end }}
+  </div>
+  {{- with .Inner }}
+  <figcaption>{{ . | $.Page.RenderString }}</figcaption>
+  {{- end }}
+</figure>

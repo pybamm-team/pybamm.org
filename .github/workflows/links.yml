@@ -68,7 +68,7 @@ jobs:
             --exclude "https://medium\.com"
             --exclude "https://opencollective\.com"
             --exclude "https://hub\.docker\.com"
-            --exclude "file://.*/(slack|benchmarks|discussions|conference)"
+            --exclude "file://.*/(slack|benchmarks|discussions)"
             --exclude "https://pybamm\.org/(slack|benchmarks|discussions)"
             --remap '^https://pybamm\.org/(.*)$ file://${{ github.workspace }}/public/$1'
             --exclude-path ./themes

@@ -1,13 +1,48 @@
 ---
 title: Training
-summary: "Past recordings and training material for PyBaMM for researchers and users"
+summary: "Notebooks, slides and recordings from PyBaMM workshops and conferences, for users and developers"
 ---
 
-<!-- TODO: specify all authors for all videos -->
+For a first introduction, start with the [getting started tutorials](/learn/). This page collects training material from past events: notebooks, slides and recordings from PyBaMM workshops and conferences, for users and developers alike.
 
-These recordings are from previous PyBaMM workshops and conferences and are
-meant to serve the purpose of training material for use by the PyBaMM
-community of researchers, developers, and users alike.
+Older material was written for the PyBaMM version current at the time, so some code may need updating. If you are unsure, see [Coming back to PyBaMM?](/upgrade/).
+
+## PyBaMM Conference 2026
+
+The training material from the [PyBaMM Conference 2026](/conference/) (Ann Arbor, October 2026) is in the [pybamm-con-2026 repository](https://github.com/pybamm-team/pybamm-con-2026), tested with PyBaMM 26.10.1.0.
+
+Day 1, "PyBaMM basics and practical simulations", covers:
+
+- getting started
+- power vs energy
+- simulating long experiments
+- reference performance test (RPT) experiments
+- custom experiments
+
+Day 2, "The model zoo, custom models and performance", covers:
+
+- using the model zoo
+- writing a custom zoo model (a thermal DFN)
+- input parameters
+- the IDAKLU solver (time stepping, tolerances, output variables, parallel solves, sensitivities)
+
+Slides are in the repository.
+
+## PyBaMM Conference 2025
+
+The advanced-stream notebooks from the 2025 conference are in the [pybamm-con-2025 repository](https://github.com/pybamm-team/pybamm-con-2025).
+
+Session 1 covers long experiments, RPT experiments, custom experiments, solvers, interpolation points, solver tolerances and callbacks. Session 2 covers power vs energy, input parameters, geometric input parameters, output variables, sensitivities and data fitting.
+
+## PyBaMM developer course
+
+The [PyBaMM developer course](https://train.rse.ox.ac.uk/material/HPCu/libraries/pybamm-developer) is a self-paced course from the Oxford Research Software Engineering group, and was used in the 2025 conference training.
+
+## Earlier workshops
+
+The [workshop-notebooks repository](https://github.com/pybamm-team/workshop-notebooks) has notebooks from the March 2020 user workshop, the June 2020 Faraday Institution tech series and the September 2021 workshop.
+
+### 2021 training workshop recordings
 
 {{< youtube id="FA7s-Zx6O2I"
     class="workshop"

@@ -23,6 +23,13 @@
   "logo" ("images/pybamm_logo.png" | absURL)
   "sameAs" $sameAs
 }}
+{{- $website := dict
+  "@type" "WebSite"
+  "name" .Site.Title
+  "alternateName" "Python Battery Mathematical Modelling"
+  "url" .Site.Home.Permalink
+  "publisher" (dict "@id" (index $org "@id"))
+}}
 {{- $code := dict
   "@type" "SoftwareSourceCode"
   "name" "PyBaMM"
@@ -33,21 +40,25 @@
   "programmingLanguage" "Python"
   "license" "https://opensource.org/licenses/BSD-3-Clause"
   "keywords" (slice "battery modelling" "battery simulation" "lithium-ion" "Doyle-Fuller-Newman" "single particle model" "electrochemistry" "Python")
-  "publisher" (dict "@id" (printf "%s#organization" .Site.Home.Permalink))
+  "publisher" (dict "@id" (index $org "@id"))
   "citation" (dict
     "@type" "ScholarlyArticle"
     "name" "Python Battery Mathematical Modelling (PyBaMM)"
-    "isPartOf" "Journal of Open Research Software"
+    "isPartOf" (dict "@type" "Periodical" "name" "Journal of Open Research Software")
     "datePublished" "2021"
     "sameAs" "https://doi.org/10.5334/jors.309")
 }}
-<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $org $code) | jsonify | safeJS }}</script>
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $org $website $code) | jsonify | safeJS }}</script>
 {{- end }}
 
-<!-- "Ask PyBaMM": a chat button that answers questions from the PyBaMM docs, the model zoo and papers that use
-     PyBaMM, citing the section or page each claim comes from. Hosted by Ionworks:
-     https://ionworks.com/experts/expert/pybamm -->
-<script src="https://ionworks.com/experts/widget.js" data-expert="pybamm"
-  data-question-1="Can I model lithium plating with the DFN?"
-  data-question-2="Which parameter sets come with PyBaMM?"
-  data-question-3="How do I run a drive cycle experiment?" defer></script>
+{{ if or (.HasShortcode "buttons/github-star") (.HasShortcode "buttons/github-fork") (.HasShortcode "github-sponsor") }}
+<script defer src="https://buttons.github.io/buttons.js"></script>
+{{ end }}
+
+<link rel="preload" as="font" type="font/woff2" href="{{ "fonts/inter-latin.woff2" | relURL }}" crossorigin>
+{{ if or .IsHome .Params.dischargeExample }}
+  {{ $page := cond .IsHome "home" "explorer" }}
+  {{ $styles := slice (resources.Get (printf "workbench/%s.css" $page)) (resources.Get "workbench/bench.css") }}
+  {{ $css := $styles | resources.Concat (printf "%s.css" $page) | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{ end }}

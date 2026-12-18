@@ -1,0 +1,29 @@
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="site-width">
+    <div class="footer-identity">
+      {{ partial "brand.html" . }}
+      <div class="social-links">
+        {{ range .Site.Params.footer.socialmedia }}
+          <a href="{{ .link }}" aria-label="PyBaMM on {{ .text }}">{{ partial "svg-icon" .icon }}</a>
+        {{ end }}
+      </div>
+      <small>
+        &copy; {{ now.Year }} {{ .Site.Params.author.name }}<br>
+        A <a href="https://numfocus.org/project/pybamm">NumFOCUS</a> Sponsored&nbsp;Project
+      </small>
+      <a class="to-top" href="#">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+    <nav aria-label="Footer">
+      {{ range .Site.Params.footer.quicklinks }}
+        <div>
+          <h2>{{ .title }}</h2>
+          <ul>
+            {{ range .links }}
+              <li><a href="{{ .link | relURL }}"{{ if eq .link $.RelPermalink }} aria-current="page"{{ end }}>{{ .text }}</a></li>
+            {{ end }}
+          </ul>
+        </div>
+      {{ end }}
+    </nav>
+  </div>
+</footer>

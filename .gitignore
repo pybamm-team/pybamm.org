@@ -1,5 +1,6 @@
-# Hugo lockfile
+# Hugo-generated files
 /.hugo_build.lock
+/assets/jsconfig.json
 
 # Text editor configs
 .vscode/

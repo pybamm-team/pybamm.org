@@ -1,0 +1,2 @@
+{{- $source := readFile "scripts/battery_modelling_charts.py" | resources.FromString "downloads/battery_modelling_charts.py" -}}
+<p><a href="{{ $source.RelPermalink }}" download>Download the Python script</a> to regenerate the discharge curves with PyBaMM 26.12.0.0.</p>

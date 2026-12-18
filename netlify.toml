@@ -42,6 +42,11 @@
 
 # Removed pages
 [[redirects]]
+  from = "/roadmap"
+  to = "/contribute/#current-work"
+  status = 301
+
+[[redirects]]
   from = "/premium"
   to = "/donate/"
   status = 301
@@ -49,11 +54,6 @@
 [[redirects]]
   from = "/news/2025/10/01/user_questionnaire"
   to = "/news/"
-  status = 301
-
-[[redirects]]
-  from = "/conference"
-  to = "https://eeg.engin.umich.edu/pybamm_conf/"
   status = 301
 
 [[redirects]]
