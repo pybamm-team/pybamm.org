@@ -80,9 +80,7 @@ class ReleaseTests(unittest.TestCase):
         self.copy = self.enterContext(
             patch.object(news, "completion", return_value=json.dumps(COPY))
         )
-        self.enterContext(
-            patch.dict(os.environ, {"OPENROUTER_API_KEY": "fixture"}, clear=True)
-        )
+        self.enterContext(patch.dict(os.environ, clear=True))
 
     def test_discovery_checks_all_pages_and_excludes_unsupported_tags(self):
         (self.news / "old.md").write_text('---\nreleaseTag: "v25.12.0"\n---\n')
@@ -684,44 +682,54 @@ class RecoveryTests(unittest.TestCase):
                 )
 
 
-class OpenRouterTests(unittest.TestCase):
+class AnthropicTests(unittest.TestCase):
     def setUp(self):
         self.enterContext(
-            patch.dict(os.environ, {"OPENROUTER_API_KEY": "fixture"}, clear=True)
+            patch.dict(os.environ, {"ANTHROPIC_API_KEY": "fixture"}, clear=True)
         )
         self.post = self.enterContext(patch.object(requests, "post"))
-        self.post.return_value = response(
-            {
-                "choices": [
-                    {"finish_reason": "stop", "message": {"content": json.dumps(COPY)}}
-                ]
-            }
-        )
+        self.message = {
+            "stop_reason": "end_turn",
+            "content": [{"type": "text", "text": json.dumps(COPY)}],
+        }
+        self.post.return_value = response(self.message)
 
-    def test_default_uses_deepseek_with_capped_rates_and_structured_outputs(self):
-        _, model = news.write_copy(CORE, NOTES)
-        self.assertEqual(model, "deepseek/deepseek-v4.1-flash-1214")
+    def test_default_sends_one_structured_message_to_anthropic(self):
+        article, model = news.write_copy(CORE, NOTES)
+        self.assertEqual(article.model_dump(), COPY)
+        self.assertEqual(model, "claude-haiku-5-5")
         self.post.assert_called_once()
         call = self.post.call_args
-        self.assertEqual(call.args[0], "https://openrouter.ai/api/v1/chat/completions")
-        self.assertEqual(call.kwargs["headers"]["Authorization"], "Bearer fixture")
+        self.assertEqual(call.args[0], "https://api.anthropic.com/v1/messages")
+        self.assertEqual(call.kwargs["headers"]["x-api-key"], "fixture")
+        self.assertEqual(call.kwargs["headers"]["anthropic-version"], "2026-10-21")
+        self.assertFalse(call.kwargs["allow_redirects"])
         payload = call.kwargs["json"]
         self.assertEqual(payload["model"], model)
         self.assertEqual(payload["max_tokens"], 6000)
-        self.assertEqual(payload["reasoning"], {"effort": "low"})
+        prompt = Path(__file__).with_name("release_news_prompt.md").read_text()
+        self.assertEqual(payload["system"], prompt)
+        (message,) = payload["messages"]
+        self.assertEqual(message["role"], "user")
         self.assertEqual(
-            payload["provider"]["max_price"],
-            {"prompt": 0.034, "completion": 0.55, "request": 0},
+            json.loads(message["content"]), {"release": CORE.label, "notes": NOTES}
         )
-        self.assertTrue(payload["provider"]["require_parameters"])
-        self.assertTrue(payload["response_format"]["json_schema"]["strict"])
+        output = payload["output_config"]["format"]
+        self.assertEqual(output["type"], "json_schema")
+        schema = output["schema"]
+        self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(schema["properties"]["highlights"]["minItems"], 1)
+        self.assertNotIn("maxItems", json.dumps(schema))
 
-    def test_schema_limits_highlights_and_sourced_prs(self):
-        schema = news.Article.model_json_schema()
-        highlights = schema["properties"]["highlights"]
-        citations = schema["$defs"]["Highlight"]["properties"]["pull_requests"]
-        self.assertEqual((highlights["minItems"], highlights["maxItems"]), (1, 4))
-        self.assertEqual((citations["minItems"], citations["maxItems"]), (1, 3))
+    def test_array_limits_still_apply_locally(self):
+        highlight = COPY["highlights"][0]
+        for highlights in (
+            [],
+            [highlight] * 5,
+            [highlight | {"pull_requests": [1, 2, 3, 4]}],
+        ):
+            with self.subTest(highlights=highlights), self.assertRaises(ValueError):
+                news.Article.model_validate(COPY | {"highlights": highlights})
 
     def test_empty_actions_variable_uses_the_default_model(self):
         os.environ["RELEASE_NEWS_MODEL"] = ""
@@ -730,28 +738,21 @@ class OpenRouterTests(unittest.TestCase):
             self.post.call_args.kwargs["json"]["model"], news.DEFAULT_MODEL
         )
 
-    def test_configured_free_model_or_router(self):
-        for model in ("example/writer:free", "openrouter/free"):
-            with self.subTest(model=model):
-                os.environ["RELEASE_NEWS_MODEL"] = model
-                _, chosen = news.write_copy(CORE, NOTES)
-                self.assertEqual(chosen, model)
-                payload = self.post.call_args.kwargs["json"]
-                self.assertEqual(payload["model"], model)
-                self.assertNotIn("reasoning", payload)
-                self.assertEqual(payload["max_tokens"], 6000)
-                self.assertEqual(
-                    payload["provider"]["max_price"],
-                    {"prompt": 0, "completion": 0, "request": 0},
-                )
+    def test_configured_claude_model(self):
+        os.environ["RELEASE_NEWS_MODEL"] = "claude-sonnet-4-6"
+        _, model = news.write_copy(CORE, NOTES)
+        self.assertEqual(model, "claude-sonnet-4-6")
+        self.assertEqual(self.post.call_args.kwargs["json"]["model"], model)
 
-    def test_missing_key_and_other_paid_models_fail_before_request(self):
-        os.environ["RELEASE_NEWS_MODEL"] = "deepseek/deepseek-v4.1-flash"
-        with self.assertRaisesRegex(ValueError, "OpenRouter"):
+    def test_invalid_model_fails_before_request(self):
+        os.environ["RELEASE_NEWS_MODEL"] = "vendor/model"
+        with self.assertRaisesRegex(ValueError, "RELEASE_NEWS_MODEL"):
             news.write_copy(CORE, NOTES)
-        del os.environ["RELEASE_NEWS_MODEL"]
-        del os.environ["OPENROUTER_API_KEY"]
-        with self.assertRaisesRegex(ValueError, "OPENROUTER_API_KEY"):
+        self.post.assert_not_called()
+
+    def test_missing_key_fails_before_request(self):
+        del os.environ["ANTHROPIC_API_KEY"]
+        with self.assertRaisesRegex(ValueError, "ANTHROPIC_API_KEY"):
             news.write_copy(CORE, NOTES)
         self.post.assert_not_called()
 
@@ -760,6 +761,13 @@ class OpenRouterTests(unittest.TestCase):
         with self.assertRaises(requests.Timeout):
             news.write_copy(CORE, NOTES)
         self.post.assert_called_once()
+
+    def test_http_error_stops_before_parsing_a_draft(self):
+        self.post.return_value.raise_for_status.side_effect = requests.HTTPError()
+        with self.assertRaises(requests.HTTPError):
+            news.write_copy(CORE, NOTES)
+        self.post.assert_called_once()
+        self.post.return_value.json.assert_not_called()
 
     def test_invalid_draft_stops_after_one_request(self):
         wrong = json.dumps(
@@ -770,11 +778,36 @@ class OpenRouterTests(unittest.TestCase):
                 news.write_copy(CORE, NOTES)
             call.assert_called_once_with(news.DEFAULT_MODEL, CORE.label, NOTES)
 
-    def test_truncated_response_is_rejected(self):
-        self.post.return_value = response({"choices": [{"finish_reason": "length"}]})
-        with self.assertRaisesRegex(ValueError, "incomplete draft"):
-            news.write_copy(CORE, NOTES)
-        self.post.assert_called_once()
+    def test_thinking_before_the_article_is_ignored(self):
+        self.message["content"].insert(0, {"type": "thinking", "thinking": ""})
+        article, _ = news.write_copy(CORE, NOTES)
+        self.assertEqual(article.model_dump(), COPY)
+
+    def test_only_completed_turns_are_accepted_even_with_valid_json(self):
+        for reason in ("max_tokens", "refusal", "pause_turn", None):
+            self.message["stop_reason"] = reason
+            with (
+                self.subTest(reason=reason),
+                self.assertRaisesRegex(ValueError, "Anthropic"),
+            ):
+                news.write_copy(CORE, NOTES)
+
+    def test_missing_or_ambiguous_draft_is_rejected(self):
+        for content in (
+            None,
+            [],
+            [None],
+            [{"type": "thinking"}],
+            [{"type": "text", "text": ""}],
+            [{"type": "text", "text": COPY}],
+            self.message["content"] * 2,
+        ):
+            self.message["content"] = content
+            with (
+                self.subTest(content=content),
+                self.assertRaisesRegex(ValueError, "Anthropic"),
+            ):
+                news.write_copy(CORE, NOTES)
 
 
 if __name__ == "__main__":

@@ -126,22 +126,17 @@ date, set the repository variable `RELEASE_NEWS_SINCE` to `YYYY-MM-DD`.
 Locally, `--since YYYY-MM-DD` overrides the environment variable.
 
 In **Settings → Secrets and variables → Actions**, add the repository
-secret `OPENROUTER_API_KEY`. Drafts and local previews default to
-`deepseek/deepseek-v4.1-flash-1214` and use OpenRouter credits. Each request
-allows up to 6,000 output tokens, including reasoning. The maximum rates are
-$0.034 per million input tokens and $0.55 per million output tokens, with
-no per-request fee.
+secret `ANTHROPIC_API_KEY`. Drafts and local previews use Anthropic's
+Messages API with `claude-haiku-5-5` by default. To use another model,
+set the optional repository variable `RELEASE_NEWS_MODEL` to a Claude API
+model ID that supports [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
 
-For free drafts, set the optional repository variable `RELEASE_NEWS_MODEL`
-to `openrouter/free` or an OpenRouter model ID ending in `:free` that supports
-[structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs).
-These options enforce a zero price limit.
+Each draft or preview makes one request with a limit of 6,000 output
+tokens, including thinking. [Anthropic's API rates](https://platform.claude.com/docs/en/about-claude/pricing)
+apply to input and output tokens. Actions reports request and validation
+failures, and the next daily run checks again.
 
-Each draft gets one request. If no provider meets the price limits, the
-request fails. Actions reports request and validation failures, and the
-next daily run checks again.
-
-To try the writer locally, put `OPENROUTER_API_KEY` in a `.env` file at
+To try the writer locally, put `ANTHROPIC_API_KEY` in a `.env` file at
 the repository root. Preview calls the selected model and prints the
 Markdown without changing the site, even for an existing announcement.
 If you already export the key in your shell, omit `--env-file .env`.
@@ -160,7 +155,7 @@ The offline tests use simulated responses. To write a missing announcement
 locally, use `--draft RELEASE_ID` in place of `--preview RELEASE_ID`.
 
 The writer sends the [editorial prompt](scripts/release_news_prompt.md),
-package name, version and public notes for that release to OpenRouter.
+package name, version and public notes for that release to Anthropic.
 Python adds the package name, version and colon to the lead topic, for
 example “PyBaMM 26.12.0.0: Three-electrode impedance spectroscopy”.
 Quote the whole title in YAML when editing it by hand. Check that it
