@@ -9,6 +9,10 @@ on:
         description: List missing tags without calling the model or opening PRs
         type: boolean
         default: true
+      check_auth:
+        description: Only verify Anthropic access, without drafting or opening PRs
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,7 +22,7 @@ concurrency: release-news
 
 jobs:
   discover:
-    if: github.repository == 'pybamm-team/pybamm.org' && github.ref == 'refs/heads/main'
+    if: github.repository == 'pybamm-team/pybamm.org' && github.ref == 'refs/heads/main' && !inputs.check_auth
     runs-on: ubuntu-latest
     outputs:
       tags: ${{ steps.pending.outputs.tags }}
@@ -45,6 +49,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      id-token: write
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -100,10 +105,12 @@ jobs:
         id: article
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           RELEASE_NEWS_MODEL: ${{ vars.RELEASE_NEWS_MODEL }}
         run: |
-          file=$(uv run scripts/release_news.py --draft "$TAG" --pr-body "$RUNNER_TEMP/review.md")
+          file=$(bash scripts/release_news_oidc.sh --draft "$TAG" --pr-body "$RUNNER_TEMP/review.md")
           echo "file=$file" >> "$GITHUB_OUTPUT"
       - name: Check the generated article, site links and feeds
         id: check
@@ -133,3 +140,22 @@ jobs:
         run: |
           gh pr create --draft --base main --head "$BRANCH" \
             --title "$TITLE" --body-file "$RUNNER_TEMP/review.md"
+
+  check-auth:
+    if: github.repository == 'pybamm-team/pybamm.org' && github.ref == 'refs/heads/main' && inputs.check_auth
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Verify federation and access to the configured model
+        env:
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          RELEASE_NEWS_MODEL: ${{ vars.RELEASE_NEWS_MODEL }}
+        run: bash scripts/release_news_oidc.sh --check-auth

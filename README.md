@@ -125,13 +125,30 @@ Discovery reads GitHub and makes no model requests. To change the start
 date, set the repository variable `RELEASE_NEWS_SINCE` to `YYYY-MM-DD`.
 Locally, `--since YYYY-MM-DD` overrides the environment variable.
 
-In **Settings → Secrets and variables → Actions**, add the repository
-secret `ANTHROPIC_API_KEY`. Drafts and local previews use Anthropic's
-Messages API with `claude-haiku-5-5` by default. To use another model,
+GitHub Actions uses [Anthropic workload identity federation](https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions).
+In **Settings → Secrets and variables → Actions → Variables**, set
+`ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID` and
+`ANTHROPIC_WORKSPACE_ID`. These are identifiers. No API key secret is needed.
+The [OIDC script](scripts/release_news_oidc.sh) requests a GitHub identity
+token for the audience `https://api.anthropic.com`. The Anthropic SDK
+exchanges it for short-lived workspace access. The script removes the
+identity token file on exit.
+
+The federation rule trusts only `repo:pybamm-team/pybamm.org:ref:refs/heads/main`.
+Adding a GitHub environment to the draft or access check job changes that
+subject and requires an update to the rule.
+
+To test the exchange after merging, select **Run workflow** on `main` and
+tick **Only verify Anthropic access**. This option skips discovery and
+drafting, reads the configured model's metadata and prints its ID. It
+works even when every release has an announcement.
+
+Drafts and local previews use Anthropic's Messages API with
+`claude-haiku-5-5` by default. To use another model,
 set the optional repository variable `RELEASE_NEWS_MODEL` to a Claude API
 model ID that supports [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
 
-Each draft or preview makes one request with a limit of 6,000 output
+Each draft or preview makes one generation request with a limit of 6,000 output
 tokens, including thinking. [Anthropic's API rates](https://platform.claude.com/docs/en/about-claude/pricing)
 apply to input and output tokens. Actions reports request and validation
 failures, and the next daily run checks again.
@@ -145,14 +162,18 @@ exceed GitHub's anonymous rate limit. Run `export GITHUB_TOKEN=$(gh auth token)`
 first.
 
 ```sh
+uv run --env-file .env scripts/release_news.py --check-auth
 uv run --env-file .env scripts/release_news.py --preview pybamm-v26.7.1.0
 uv run --env-file .env scripts/release_news.py --preview pybammsolvers-v0.14.0
 uv run --env-file .env scripts/release_news.py --preview pybamm-model-zoo-v0.2.0
 uv run scripts/test_release_news.py
 ```
 
-The offline tests use simulated responses. To write a missing announcement
-locally, use `--draft RELEASE_ID` in place of `--preview RELEASE_ID`.
+Locally, `--check-auth` verifies the credentials available to the SDK on
+your machine. Use the workflow on `main` to verify GitHub's identity.
+The offline tests use simulated responses and require Bash, Git and `jq`.
+To write a missing announcement locally, use `--draft RELEASE_ID` in
+place of `--preview RELEASE_ID`.
 
 The writer sends the [editorial prompt](scripts/release_news_prompt.md),
 package name, version and public notes for that release to Anthropic.

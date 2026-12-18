@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pydantic>=2.11,<3", "PyYAML>=6,<7", "requests>=2.32,<3"]
+# dependencies = [
+#   "anthropic>=2.22,<3", "pydantic>=2.11,<3", "PyYAML>=6,<7", "requests>=2.32,<3",
+# ]
 # ///
 """Find unannounced PyBaMM releases and draft a single, source-linked news post."""
 
@@ -9,11 +11,12 @@ import json
 import os
 import re
 import sys
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
+import anthropic
 import requests
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
@@ -264,60 +267,68 @@ class Article(BaseModel):
     highlights: list[Highlight] = Field(min_length=1, max_length=4)
 
 
-def completion(model, label, notes):
-    """Send only the package, version and public notes with the editorial prompt."""
+def release_model():
+    model = os.getenv("RELEASE_NEWS_MODEL") or DEFAULT_MODEL
     if not re.fullmatch(r"claude-[a-z0-9-]+", model):
         raise ValueError("Set RELEASE_NEWS_MODEL to a Claude API model ID")
-    key = os.getenv("ANTHROPIC_API_KEY")
-    if not key:
-        raise ValueError("Set ANTHROPIC_API_KEY to draft with Anthropic")
+    return model
+
+
+@contextmanager
+def anthropic_client():
+    # Let the SDK exchange the Actions identity or use a local API key.
+    with anthropic.Anthropic(
+        max_retries=0,
+        timeout=120,
+        http_client=anthropic.DefaultHttpxClient(follow_redirects=False),
+    ) as client:
+        if not (client.api_key or client.auth_token or client.credentials):
+            raise ValueError(
+                "Set ANTHROPIC_API_KEY locally or configure federation in Actions"
+            )
+        yield client
+
+
+def completion(model, label, notes):
+    """Send only the package, version and public notes with the editorial prompt."""
     prompt = (
         Path(__file__).with_name("release_news_prompt.md").read_text(encoding="utf-8")
     )
-    # Anthropic supports minItems of 1 but not maxItems. Pydantic enforces both.
-    schema = Article.model_json_schema()
-    del schema["properties"]["highlights"]["maxItems"]
-    del schema["$defs"]["Highlight"]["properties"]["pull_requests"]["maxItems"]
-    payload = {
-        "model": model,
-        "max_tokens": 6000,
-        "system": prompt,
-        "messages": [
-            {
-                "role": "user",
-                "content": json.dumps({"release": label, "notes": notes}),
+    with anthropic_client() as client:
+        message = client.messages.create(
+            model=model,
+            max_tokens=6000,
+            system=prompt,
+            messages=[
+                {
+                    "role": "user",
+                    "content": json.dumps({"release": label, "notes": notes}),
+                }
+            ],
+            output_config={
+                "format": {
+                    "type": "json_schema",
+                    "schema": anthropic.transform_schema(Article),
+                }
             },
-        ],
-        "output_config": {"format": {"type": "json_schema", "schema": schema}},
-    }
-    response = requests.post(
-        "https://api.anthropic.com/v1/messages",
-        headers={"x-api-key": key, "anthropic-version": "2026-10-21"},
-        json=payload,
-        timeout=120,
-        allow_redirects=False,
-    )
-    response.raise_for_status()
-    data = response.json()
-    if not isinstance(data, dict) or "error" in data:
-        raise ValueError("Anthropic returned no draft")
-    reason = data.get("stop_reason")
-    if reason != "end_turn":
+        )
+    if message.stop_reason != "end_turn":
         raise ValueError(
-            f"Anthropic did not complete the draft (stop_reason={reason!r})"
+            f"Anthropic did not complete the draft (stop_reason={message.stop_reason!r})"
         )
     # Adaptive thinking can put other blocks before the structured response.
-    blocks = data.get("content")
-    if not isinstance(blocks, list) or not all(isinstance(b, dict) for b in blocks):
-        raise ValueError("Invalid message content from Anthropic")
-    texts = [block.get("text") for block in blocks if block.get("type") == "text"]
+    texts = [
+        block.text
+        for block in message.content or []
+        if isinstance(block, anthropic.types.TextBlock)
+    ]
     if len(texts) != 1 or not isinstance(texts[0], str) or not texts[0].strip():
         raise ValueError("Expected one draft from Anthropic")
     return texts[0]
 
 
 def write_copy(release, notes):
-    model = os.getenv("RELEASE_NEWS_MODEL") or DEFAULT_MODEL
+    model = release_model()
     entries, breaking = change_sources(notes, release.project)
     if not entries:
         raise ValueError(f"No pull requests in the release notes for {release.key}")
@@ -593,6 +604,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group()
     action.add_argument(
+        "--check-auth",
+        action="store_true",
+        help="Check Anthropic access without generating a draft",
+    )
+    action.add_argument(
         "--draft", metavar="TAG", help="Write a new article and print its path"
     )
     action.add_argument(
@@ -616,7 +632,11 @@ def main():
     args = parser.parse_args()
     if args.pr_body and not args.draft:
         parser.error("--pr-body requires --draft")
-    if args.check_post:
+    if args.check_auth:
+        with anthropic_client() as client:
+            model = client.models.retrieve(release_model())
+        print(f"Verified Anthropic access to {model.id}")
+    elif args.check_post:
         print(check_post(*args.check_post))
     elif args.draft or args.preview:
         draft(
@@ -629,5 +649,11 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, yaml.YAMLError, requests.RequestException) as error:
+    except (
+        OSError,
+        ValueError,
+        yaml.YAMLError,
+        requests.RequestException,
+        anthropic.AnthropicError,
+    ) as error:
         sys.exit(f"Release news failed: {error}")
