@@ -1,6 +1,6 @@
 ---
 releaseTag: pybamm-v26.10.1.0
-title: PyBaMM 26.10.1.0 has been released!
+title: PyBaMM 26.10.1.0 can flag misspelt parameter names
 date: 2026-10-14
 summary: PyBaMM 26.10.1.0 adds Python 3.15 support, an optional check for misspelt parameters and corrections to two diffusivity functions.
 shortcutDepth: 1

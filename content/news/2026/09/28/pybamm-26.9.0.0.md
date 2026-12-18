@@ -1,6 +1,6 @@
 ---
 releaseTag: pybamm-v26.9.0.0
-title: PyBaMM 26.9.0.0 has been released!
+title: PyBaMM 26.9.0.0 brings the DFN model to unstructured meshes
 date: 2026-09-28
 summary: PyBaMM 26.9.0.0 brings the DFN model to unstructured meshes and introduces the model zoo and the Bonkile2024 parameter set.
 shortcutDepth: 1

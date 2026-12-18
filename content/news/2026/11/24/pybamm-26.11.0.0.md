@@ -1,6 +1,6 @@
 ---
 releaseTag: pybamm-v26.11.0.0
-title: PyBaMM 26.11.0.0 has been released!
+title: PyBaMM 26.11.0.0 adds Bode plots for comparing impedance spectra
 date: 2026-11-24
 summary: PyBaMM 26.11.0.0 adds Bode plots, experiment steps that control any model parameter and a parameter set for the Molicel P45B.
 shortcutDepth: 1

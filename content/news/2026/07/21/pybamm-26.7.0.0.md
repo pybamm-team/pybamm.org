@@ -1,6 +1,6 @@
 ---
 releaseTag: pybamm-v26.7.0.0
-title: PyBaMM 26.7.0.0 has been released!
+title: PyBaMM 26.7.0.0 now solves for cell voltage by default
 date: 2026-07-21
 summary: PyBaMM 26.7.0.0 adds support for older BPX files and Linux on Arm, changes the default treatment of voltage and requires NumPy 2.
 shortcutDepth: 1
