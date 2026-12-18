@@ -45,7 +45,8 @@ jobs:
         id: lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          # Same as those in the PyBaMM repository
+          # --remap: new pages are not live until merged.
+          # No comments inside args: the action evals them as one line, so # would drop the rest.
           args: |
             --cache
             --max-cache-age 3d .
@@ -67,9 +68,12 @@ jobs:
             --exclude "https://medium\.com"
             --exclude "https://opencollective\.com"
             --exclude "https://hub\.docker\.com"
-            --exclude "file://.*/(slack|benchmarks)"
-            --exclude "https://pybamm\.org/(slack|benchmarks)"
+            --exclude "file://.*/(slack|benchmarks|discussions|conference)"
+            --exclude "https://pybamm\.org/(slack|benchmarks|discussions)"
+            --remap '^https://pybamm\.org/(.*)$ file://${{ github.workspace }}/public/$1'
             --exclude-path ./themes
+            --exclude-path ./layouts
+            --exclude-path ./assets
             --exclude-path ./static/teams/contributors.html
             --exclude-path ./content/gsoc/
             --exclude-path public/gsoc

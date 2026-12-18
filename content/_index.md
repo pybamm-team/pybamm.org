@@ -1,6 +1,6 @@
 ---
-title: Homepage
-summary: "The PyBaMM Homepage"
+title: Physics-based battery modelling in Python
+summary: "PyBaMM is an open-source Python package for fast, flexible physics-based battery simulation: DFN, SPM and SPMe models, degradation, thermal effects, cycling experiments, parameter sets and solvers."
 ---
 {{< center bottom="20px" >}}
 {{< buttons/github-star >}}{{< buttons/github-fork >}}

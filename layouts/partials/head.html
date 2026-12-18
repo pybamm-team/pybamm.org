@@ -1,3 +1,49 @@
+<!-- Canonical URL: the theme only renders one when a page sets canonicalURL, so fall back to the page's own permalink. -->
+{{- if not .Params.canonicalURL }}
+<link rel="canonical" href="{{ .Permalink }}">
+{{- end }}
+
+<!-- Pages such as the 404 page set `noindex: true` in their front matter. -->
+{{- if .Params.noindex }}
+<meta name="robots" content="noindex">
+{{- end }}
+
+<!-- Open Graph tags for link previews (LinkedIn, Slack, Bluesky, ...). The theme adds Twitter cards itself. -->
+{{ template "_internal/opengraph.html" . }}
+
+<!-- Structured data, so that search engines and agents can identify the project, its source code and how to cite it. -->
+{{- if .IsHome }}
+{{- $sameAs := slice }}
+{{- range .Site.Params.footer.socialmedia }}{{ $sameAs = $sameAs | append .link }}{{ end }}
+{{- $org := dict
+  "@type" "Organization"
+  "@id" (printf "%s#organization" .Site.Home.Permalink)
+  "name" "PyBaMM"
+  "url" .Site.Home.Permalink
+  "logo" ("images/pybamm_logo.png" | absURL)
+  "sameAs" $sameAs
+}}
+{{- $code := dict
+  "@type" "SoftwareSourceCode"
+  "name" "PyBaMM"
+  "alternateName" "Python Battery Mathematical Modelling"
+  "description" .Site.Params.description
+  "url" .Site.Home.Permalink
+  "codeRepository" "https://github.com/pybamm-team/PyBaMM"
+  "programmingLanguage" "Python"
+  "license" "https://opensource.org/licenses/BSD-3-Clause"
+  "keywords" (slice "battery modelling" "battery simulation" "lithium-ion" "Doyle-Fuller-Newman" "single particle model" "electrochemistry" "Python")
+  "publisher" (dict "@id" (printf "%s#organization" .Site.Home.Permalink))
+  "citation" (dict
+    "@type" "ScholarlyArticle"
+    "name" "Python Battery Mathematical Modelling (PyBaMM)"
+    "isPartOf" "Journal of Open Research Software"
+    "datePublished" "2021"
+    "sameAs" "https://doi.org/10.5334/jors.309")
+}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $org $code) | jsonify | safeJS }}</script>
+{{- end }}
+
 <!-- "Ask PyBaMM": a chat button that answers questions from the PyBaMM docs, the model zoo and papers that use
      PyBaMM, citing the section or page each claim comes from. Hosted by Ionworks:
      https://ionworks.com/experts/expert/pybamm -->

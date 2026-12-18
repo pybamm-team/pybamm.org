@@ -10,7 +10,7 @@ For the official PyBaMM documentation, please visit https://docs.pybamm.org/en/l
 ## Installation instructions
 
 PyBaMM is available on the `pip` and `conda` package managers for Windows, macOS, and Linux; and the
-the library (with its required dependencies) can be installed with
+library (with its required dependencies) can be installed with
 
 ```bash
 pip install pybamm
@@ -22,9 +22,11 @@ or
 conda install -c conda-forge pybamm-base
 ```
 
-{{< admonition caution >}}
-At the moment, PyBaMM's conda-forge distribution does not include [`IDAKLUSolver`](https://docs.pybamm.org/en/latest/source/api/solvers/idaklu_solver.html#idaklu-solver).
-{{< /admonition >}}
+If you use `uv` to manage your project, you can add PyBaMM with
+
+```bash
+uv add pybamm
+```
 
 More detailed instructions for installing PyBaMM on different platforms and for installing from source can be found in the [installation instructions](https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html) in the documentation.
 
@@ -46,4 +48,4 @@ For more resources, please refer to the [Examples section](https://docs.pybamm.o
 
 ## Get help
 
-You can get help from the community by posting questions on the [PyBaMM Discourse](https://pybamm.discourse.group/).
+Questions about using PyBaMM go to [GitHub Discussions (Q&A)](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a). If you have found a bug, please report it on the [issue tracker](https://github.com/pybamm-team/PyBaMM/issues). For other ways to get in touch, see the [Community](/community/) page.
