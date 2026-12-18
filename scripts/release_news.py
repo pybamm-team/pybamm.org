@@ -36,7 +36,7 @@ PACKAGES = {
     "pybammsolvers": "pybammsolvers",
     "pybamm-model-zoo": "PyBaMM Model Zoo",
 }
-DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1214"
+DEFAULT_MODEL = "claude-haiku-5-5"
 # Matches "Breaking changes", "Breaking change" or "💥 Breaking Changes", not "Non-breaking".
 BREAKING = re.compile(r"(?<![\w-])breaking\b", re.IGNORECASE)
 
@@ -266,68 +266,54 @@ class Article(BaseModel):
 
 def completion(model, label, notes):
     """Send only the package, version and public notes with the editorial prompt."""
-    # OpenRouter quotes token rates in USD per million tokens.
-    if model == DEFAULT_MODEL:
-        max_price = {"prompt": 0.034, "completion": 0.55, "request": 0}
-    elif model == "openrouter/free" or re.fullmatch(r"[~\w.-]+/[\w.-]+:free", model):
-        max_price = {"prompt": 0, "completion": 0, "request": 0}
-    else:
-        raise ValueError(
-            f"Choose {DEFAULT_MODEL}, an OpenRouter :free model or openrouter/free"
-        )
-
-    key = os.getenv("OPENROUTER_API_KEY")
+    if not re.fullmatch(r"claude-[a-z0-9-]+", model):
+        raise ValueError("Set RELEASE_NEWS_MODEL to a Claude API model ID")
+    key = os.getenv("ANTHROPIC_API_KEY")
     if not key:
-        raise ValueError("Set OPENROUTER_API_KEY to draft with OpenRouter")
+        raise ValueError("Set ANTHROPIC_API_KEY to draft with Anthropic")
     prompt = (
         Path(__file__).with_name("release_news_prompt.md").read_text(encoding="utf-8")
     )
+    # Anthropic supports minItems of 1 but not maxItems. Pydantic enforces both.
+    schema = Article.model_json_schema()
+    del schema["properties"]["highlights"]["maxItems"]
+    del schema["$defs"]["Highlight"]["properties"]["pull_requests"]["maxItems"]
     payload = {
         "model": model,
         "max_tokens": 6000,
+        "system": prompt,
         "messages": [
-            {"role": "system", "content": prompt},
             {
                 "role": "user",
                 "content": json.dumps({"release": label, "notes": notes}),
             },
         ],
-        "provider": {
-            "require_parameters": True,
-            "max_price": max_price,
-        },
-        "response_format": {
-            "type": "json_schema",
-            "json_schema": {
-                "name": "announcement",
-                "strict": True,
-                "schema": Article.model_json_schema(),
-            },
-        },
+        "output_config": {"format": {"type": "json_schema", "schema": schema}},
     }
-    if model == DEFAULT_MODEL:
-        # Reasoning and the article share the output budget.
-        payload["reasoning"] = {"effort": "low"}
     response = requests.post(
-        "https://openrouter.ai/api/v1/chat/completions",
-        headers={"Authorization": f"Bearer {key}"},
+        "https://api.anthropic.com/v1/messages",
+        headers={"x-api-key": key, "anthropic-version": "2026-10-21"},
         json=payload,
         timeout=120,
         allow_redirects=False,
     )
     response.raise_for_status()
     data = response.json()
-    if "error" in data or not data.get("choices"):
-        raise ValueError("OpenRouter returned no draft")
-    choice = data["choices"][0]
-    message = choice.get("message") or {}
-    if (
-        choice.get("finish_reason") != "stop"
-        or message.get("refusal")
-        or not message.get("content")
-    ):
-        raise ValueError("OpenRouter refused or returned an incomplete draft")
-    return message["content"]
+    if not isinstance(data, dict) or "error" in data:
+        raise ValueError("Anthropic returned no draft")
+    reason = data.get("stop_reason")
+    if reason != "end_turn":
+        raise ValueError(
+            f"Anthropic did not complete the draft (stop_reason={reason!r})"
+        )
+    # Adaptive thinking can put other blocks before the structured response.
+    blocks = data.get("content")
+    if not isinstance(blocks, list) or not all(isinstance(b, dict) for b in blocks):
+        raise ValueError("Invalid message content from Anthropic")
+    texts = [block.get("text") for block in blocks if block.get("type") == "text"]
+    if len(texts) != 1 or not isinstance(texts[0], str) or not texts[0].strip():
+        raise ValueError("Expected one draft from Anthropic")
+    return texts[0]
 
 
 def write_copy(release, notes):
