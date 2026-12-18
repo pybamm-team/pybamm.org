@@ -100,10 +100,24 @@ guide in the root feed, give it an explicit `date` and `feed: true`.
 ### Drafting release announcements
 
 [Draft release announcements](.github/workflows/release-news.yml) checks
-GitHub daily for published PyBaMM feature releases since 1 January 2025.
-It skips patches, prereleases, other packages and tags already present in
-News. A second feature release in the same month, such as `26.7.1.0`, gets
-its own article. Publication dates come from GitHub's `published_at` field.
+GitHub daily for stable feature releases published since 1 January 2025.
+Each package gets its own article, even when several ship on the same day.
+The workflow uses the GitHub publication date and skips patch releases,
+prereleases, drafts and releases already covered by News.
+
+| Package | Example release ID | Source for the announcement |
+| --- | --- | --- |
+| PyBaMM | `pybamm-v26.7.1.0` | Version section of the tagged `CHANGELOG.md` |
+| pybammsolvers | `pybammsolvers-v0.14.0` | GitHub release notes for that solver tag |
+| PyBaMM Model Zoo | `pybamm-model-zoo-v0.2.0` | Version section of the tagged `packages/pybamm-model-zoo/CHANGELOG.md` |
+
+PyBaMM accepts both the original `v` tags and the newer `pybamm-v` tags.
+The final component is the patch number, so `26.7.1.0` is a feature release.
+The other two packages use three-part versions and retain the final zero
+in their titles and filenames. Use the full solver release ID even for
+0.1.0 through 0.8.0. Those posts record the original tag (such as `v0.8.0`)
+and `releaseRepository: pybamm-team/pybammsolvers` so links and credits
+point to the standalone repository.
 
 Run discovery locally with `uv run scripts/release_news.py` or select
 **Run workflow** on `main` and leave **List missing tags** checked.
@@ -134,24 +148,28 @@ If you already export the key in your shell, omit `--env-file .env`.
 
 ```sh
 uv run --env-file .env scripts/release_news.py --preview pybamm-v26.7.1.0
+uv run --env-file .env scripts/release_news.py --preview pybammsolvers-v0.14.0
+uv run --env-file .env scripts/release_news.py --preview pybamm-model-zoo-v0.2.0
 uv run scripts/test_release_news.py
 ```
 
 The offline tests use simulated responses. To write a missing announcement
-locally, use `--draft TAG` in place of `--preview TAG`.
+locally, use `--draft RELEASE_ID` in place of `--preview RELEASE_ID`.
 
 The writer sends the [editorial prompt](scripts/release_news_prompt.md),
-version and that release's public changelog section to OpenRouter. Python
-checks the title and summary against the version, sets the publication
-date, checks cited pull requests, looks up their authors and adds links.
-Check that the title captures the first highlight in a short sentence,
-such as “PyBaMM 26.12.0.0 shows how each electrode contributes to impedance”.
-The writer may quote API names and options from the cited entries.
+package name, version and public notes for that release to OpenRouter.
+Python adds the package name, version and colon to the lead topic, for
+example “PyBaMM 26.12.0.0: Three-electrode impedance spectroscopy”.
+Quote the whole title in YAML when editing it by hand. Check that it
+matches the first highlight. The generator verifies the cited pull
+requests and credits in the source repository. It stops before calling
+the model if the notes have no PR references it can use. For solver
+notes, include full PR links in each bullet so the writer can cite them.
 Add and test any runnable examples during review.
 
 Allow GitHub Actions to create pull requests in the repository's Actions
 settings. The scheduled run and manual runs with discovery-only mode off
-check each article with Hugo and open a draft PR on `release-news/<tag>`.
+check each article with Hugo and open a draft PR on `release-news/<release-id>`.
 Choose highlights by their impact on readers. Each section should explain
 what someone can do or how to interpret a result, even if they skip the
 API names. Review the linked sources, credits and upgrade guidance before
