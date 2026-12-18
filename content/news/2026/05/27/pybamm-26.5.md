@@ -1,6 +1,6 @@
 ---
 releaseTag: v26.5.0
-title: PyBaMM 26.5 has been released!
+title: PyBaMM 26.5 tracks how each material in a composite electrode ages
 date: 2026-05-27
 summary: PyBaMM 26.5 adds per-phase ageing summaries for composite electrodes and an option to store only the start and end of each experiment step.
 shortcutDepth: 1

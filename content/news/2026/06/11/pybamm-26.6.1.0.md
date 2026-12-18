@@ -1,6 +1,6 @@
 ---
 releaseTag: v26.6.1.0
-title: PyBaMM 26.6.1.0 has been released!
+title: PyBaMM 26.6.1.0 can solve for voltage in every operating mode
 date: 2026-06-11
 summary: PyBaMM 26.6.1.0 extends the voltage state option to all operating modes and fixes sensitivity calculations in unified experiments.
 shortcutDepth: 1

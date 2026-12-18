@@ -1,6 +1,6 @@
 ---
 releaseTag: v26.6.0.0
-title: PyBaMM 26.6.0.0 has been released!
+title: PyBaMM 26.6.0.0 lets electrode conductivity vary with stoichiometry
 date: 2026-06-04
 summary: PyBaMM 26.6.0.0 introduces four-part version numbers, stoichiometry-dependent electrode conductivity and faster processing of long experiments.
 shortcutDepth: 1
