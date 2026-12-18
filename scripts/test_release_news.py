@@ -10,6 +10,7 @@
 import io
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -163,6 +164,37 @@ class ReleaseTests(unittest.TestCase):
         notes = news.solver_notes(solver, f"A change ([#42]({news.PROJECT}/pull/42)).")
         self.assertEqual(set(news.change_sources(notes, solver.project)[0]), {42})
 
+    def test_solver_headings_count_with_any_list_style_or_none(self):
+        solver = news.feature(SOLVER)
+        pr = f"{news.PROJECT}/pull"
+        for body in (
+            f"## Breaking changes\nDrops 3.10 ({pr}/42).\n\n## Features\nFaster ({pr}/43).",
+            f"Intro.\n#### Breaking changes\n- Drops 3.10 in {pr}/42\n#### Features\n- Faster in {pr}/43",
+            f"### Breaking\n1. Drops 3.10 ({pr}/42)\n### Features\n+ Faster ({pr}/43)",
+        ):
+            with self.subTest(body=body):
+                notes = news.solver_notes(solver, body)
+                entries, breaking = news.change_sources(notes, solver.project)
+                self.assertEqual((set(entries), breaking), ({42, 43}, {42}))
+                self.assertNotIn("Intro", notes)
+        self.github.assert_not_called()
+
+    def test_deleted_or_mistyped_solver_reference_is_left_uncited(self):
+        solver = news.feature(SOLVER)
+        for status in (404, 410):
+            with self.subTest(status=status):
+                self.github.side_effect = [
+                    requests.HTTPError(response=Mock(status_code=status)),
+                    {"pull_request": {"url": "verified"}},
+                ]
+                notes = news.solver_notes(solver, "- Fix (#9) and change (#42)")
+                self.assertEqual(
+                    notes, f"- Fix (#9) and change ([#42]({news.PROJECT}/pull/42))"
+                )
+        self.github.side_effect = [requests.HTTPError(response=Mock(status_code=500))]
+        with self.assertRaises(requests.HTTPError):
+            news.solver_notes(solver, "- Fix (#9)")
+
     def test_zoo_changelog_is_scoped_to_one_tag(self):
         zoo = news.feature(ZOO)
         log = f"""## [Unreleased]
@@ -291,6 +323,60 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(list(news.pending(date(2025, 1, 1))), [])
         self.github.assert_called_with(f"{news.SITE}/git/blobs/abc", raw=True)
         self.copy.assert_not_called()
+
+    def test_unreadable_post_in_an_open_pr_is_ignored_with_a_warning(self):
+        other = "pybamm-v26.8.0.0"
+        posts = {
+            # The PR meant to announce TAG, with the unquoted colon README warns about.
+            "colon": f"---\ntitle: PyBaMM 26.7.1.0: Voltage\nreleaseTag: {TAG}\n---\n",
+            "list": "---\n- releaseTag\n---\n",
+            "tags": "---\nreleaseTag: [a, b]\n---\n",
+            "deep": "---\nreleaseTag: " + "[" * 5000 + "\n---\n",
+            "flag": f"---\nyes: 1\nreleaseTag: {other}\n---\n",
+        }
+        bad = "content/news/x\n::error::y.md"
+
+        def api(path, raw=False):
+            if path.startswith(f"{news.UPSTREAM}/releases"):
+                return [release(), release(other)]
+            if path == f"{news.SITE}/pulls?per_page=100&page=1":
+                return [{"number": 12}]
+            if path.startswith(f"{news.SITE}/pulls/12/files"):
+                files = [(f"content/news/{key}.md", key) for key in posts]
+                return [
+                    {"filename": name, "status": "added", "sha": sha}
+                    for name, sha in [*files, (bad, "binary")]
+                ]
+            if path.endswith("/binary"):
+                raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+            if "/git/blobs/" in path:
+                return posts[path.rpartition("/")[2]]
+            return []
+
+        self.github.side_effect = api
+        with patch("sys.stderr", io.StringIO()) as errors:
+            self.assertEqual(list(news.pending(date(2025, 1, 1))), [TAG])
+        warnings = errors.getvalue().splitlines()
+        # A list is not a release tag, so only four posts are unreadable.
+        self.assertEqual(len(warnings), 4)
+        for warning in warnings:
+            self.assertTrue(warning.startswith("::warning::Ignoring "), warning)
+        self.assertIn("#12", warnings[0])
+
+    def test_skipped_releases_are_never_listed(self):
+        other = "pybamm-v26.8.0.0"
+        archived = sorted(news.ARCHIVED)
+        os.environ["RELEASE_NEWS_SKIP"] = f" {TAG},{archived[0]}\n"
+        self.github.side_effect = [[release(), release(other)], [], []]
+        with (
+            patch.object(news, "announced", return_value=set(archived[1:])),
+            patch("sys.argv", ["release_news.py"]),
+            redirect_stdout(io.StringIO()) as output,
+        ):
+            news.main()
+        self.assertEqual(json.loads(output.getvalue()), [other])
+        # Skipped solver releases also complete the archive backfill.
+        self.assertNotIn(news.ARCHIVE, str(self.github.call_args_list))
 
     def test_repository_cutoff_can_be_overridden_on_the_command_line(self):
         os.environ["RELEASE_NEWS_SINCE"] = "2026-07-23"
@@ -681,6 +767,170 @@ class RecoveryTests(unittest.TestCase):
                 )
 
 
+class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        workflow = news.ROOT / ".github/workflows/release-news.yml"
+        self.jobs = yaml.safe_load(workflow.read_text())["jobs"]
+
+    def test_identity_and_write_access_are_never_in_one_job(self):
+        writers = []
+        for name, job in self.jobs.items():
+            permissions = dict(job.get("permissions", {}))
+            identity = permissions.pop("id-token", None) == "write"
+            if "write" in permissions.values():
+                writers.append(name)
+                self.assertFalse(identity, name)
+                code = "\n".join(
+                    s.get("uses", "") + s.get("run", "") for s in job["steps"]
+                )
+                self.assertNotRegex(code, r"\b(?:uv|hugo|python)\b|scripts/", name)
+        self.assertEqual(writers, ["publish"])
+
+    def test_release_script_always_runs_from_its_lock(self):
+        runs = [
+            s["run"] for job in self.jobs.values() for s in job["steps"] if "run" in s
+        ]
+        runs.append((news.ROOT / "scripts/release_news_oidc.sh").read_text())
+        calls = re.findall(r"\buv run\b.*", "\n".join(runs))
+        self.assertEqual(len(calls), 3)
+        for call in calls:
+            self.assertIn("uv run --locked scripts/release_news.py", call)
+
+    def test_publish_pushes_only_a_checked_article_that_the_next_run_recovers(self):
+        publish = next(s for s in self.jobs["publish"]["steps"] if "run" in s)
+        recover = next(
+            s for s in self.jobs["draft"]["steps"] if s.get("id") == "branch"
+        )
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        branch = f"release-news/{TAG}"
+        env = {
+            "PATH": os.environ["PATH"],
+            "HOME": str(root),
+            "GITHUB_REPOSITORY": news.SITE,
+            "GITHUB_REPOSITORY_OWNER": "pybamm-team",
+            "TAG": TAG,
+            "BRANCH": branch,
+        }
+
+        def run(cwd, *args, **extra):
+            return subprocess.run(
+                args,
+                cwd=cwd,
+                env=env | extra,
+                check=False,
+                text=True,
+                capture_output=True,
+            )
+
+        origin = root / "origin.git"
+        run(root, "git", "init", "-q", "-b", "main", "base")
+        identity = ["-c", "user.name=Test", "-c", "user.email=test@example.org"]
+        run(
+            root / "base",
+            "git",
+            *identity,
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "base",
+        )
+        run(root, "git", "clone", "-q", "--bare", "base", str(origin))
+
+        def publish_with(name, prs=0, **files):
+            # Stub gh, which reports `prs` existing PRs, but push to the local origin.
+            temp = root / name
+            (temp / "checked").mkdir(parents=True)
+            for key, text in files.items():
+                (temp / "checked" / key).write_text(text)
+            run(root, "git", "clone", "-q", str(origin), f"{name}-work")
+            stub = (
+                'gh() { echo "$*" >> "$RUNNER_TEMP/gh"; '
+                'if [[ $1 == api ]]; then echo "$PRS"; fi; }\n'
+            )
+            result = run(
+                root / f"{name}-work",
+                "bash",
+                "-e",
+                "-c",
+                stub + publish["run"],
+                RUNNER_TEMP=str(temp),
+                PRS=str(prs),
+            )
+            log = temp / "gh"
+            return result, log.read_text().splitlines() if log.exists() else []
+
+        def tip():
+            ref = f"refs/heads/{branch}"
+            return run(origin, "git", "rev-parse", "-q", "--verify", ref).stdout
+
+        day = date(2026, 7, 22)
+        article = str(CORE.path(day).relative_to(news.ROOT))
+        original = news.render(
+            CORE, day, news.Article.model_validate(COPY), {5670: "author"}
+        )
+        checked = {
+            "article.md": original,
+            "review.md": "Sources\n",
+            "path": f"{article}\n",
+            "title": f"Announce {CORE.label}\n",
+            "resume": "false\n",
+        }
+        lookup = f"api repos/{news.SITE}/pulls?state=all&head=pybamm-team:{branch} --jq length"
+
+        def created(name):
+            return (
+                f"pr create --draft --base main --head {branch} "
+                f"--title Announce {CORE.label} "
+                f"--body-file {root}/{name}/checked/review.md"
+            )
+
+        result, gh = publish_with("failed")
+        self.assertEqual((result.returncode, gh), (0, []))
+        result, gh = publish_with("foreign", **checked | {"path": "netlify.toml\n"})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(gh, [])
+        self.assertFalse(tip())
+
+        result, gh = publish_with("new", **checked)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(gh, ["auth setup-git", lookup, created("new")])
+        pushed = tip()
+        self.assertTrue(pushed)
+
+        # Re-running a publish job reuses its pushed branch and any PR from it.
+        result, gh = publish_with("again", **checked)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(gh, ["auth setup-git", lookup, created("again")])
+        result, gh = publish_with("opened", prs=1, **checked)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(gh, ["auth setup-git", lookup])
+        edited = checked | {"article.md": original + "Edits\n"}
+        result, gh = publish_with("edited", **edited)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("other edits", result.stdout)
+        self.assertEqual(gh, ["auth setup-git"])
+        self.assertEqual(tip(), pushed)
+
+        # If opening the PR fails, the next run restores the pushed article.
+        run(root, "git", "clone", "-q", str(origin), "next")
+        result = run(
+            root / "next",
+            "bash",
+            "-e",
+            "-c",
+            recover["run"],
+            RUNNER_TEMP=str(root),
+            GITHUB_OUTPUT=str(root / "out"),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((root / "next" / article).read_text(), original)
+        result, gh = publish_with("resume", **checked | {"resume": "true\n"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(gh, [lookup, created("resume")])
+        self.assertEqual(tip(), pushed)
+
+
 class ActionsIdentityTests(unittest.TestCase):
     def test_identity_is_temporary_and_never_falls_back_to_a_key(self):
         # Stub both network clients but run the actual token handling and cleanup.
@@ -690,7 +940,7 @@ class ActionsIdentityTests(unittest.TestCase):
             printf '%s' "$RESPONSE"
         }
         uv() {
-            test "$*" = "run scripts/release_news.py --check-auth"
+            test "$*" = "run --locked scripts/release_news.py --check-auth"
             test -z "${ANTHROPIC_API_KEY:-}${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}"
             test "$(cat "$ANTHROPIC_IDENTITY_TOKEN_FILE")" = "github.fixture.jwt"
             echo checked

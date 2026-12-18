@@ -153,6 +153,13 @@ tokens, including thinking. [Anthropic's API rates](https://platform.claude.com/
 apply to input and output tokens. Actions reports request and validation
 failures, and the next daily run checks again.
 
+Some releases can never be drafted. For example, a tagged changelog may have
+a malformed heading, or a solver release may link no creditable pull
+requests. Such a release fails every day until you write its post by hand
+or add its release ID to the repository variable `RELEASE_NEWS_SKIP`.
+Separate several IDs with spaces or commas. Discovery never lists a
+skipped release.
+
 To try the writer locally, put `ANTHROPIC_API_KEY` in a `.env` file at
 the repository root. Preview calls the selected model and prints the
 Markdown without changing the site, even for an existing announcement.
@@ -172,6 +179,10 @@ uv run scripts/test_release_news.py
 Locally, `--check-auth` verifies the credentials available to the SDK on
 your machine. Use the workflow on `main` to verify GitHub's identity.
 The offline tests use simulated responses and require Bash, Git and `jq`.
+The workflow installs the versions pinned in
+[scripts/release_news.py.lock](scripts/release_news.py.lock) and stops if
+the lock is out of date. After changing the dependencies in the script
+header, run `uv lock --script scripts/release_news.py`.
 To write a missing announcement locally, use `--draft RELEASE_ID` in
 place of `--preview RELEASE_ID`.
 
@@ -190,12 +201,17 @@ Add and test any runnable examples during review.
 Allow GitHub Actions to create pull requests in the repository's Actions
 settings. The scheduled run and manual runs with discovery-only mode off
 check each article with Hugo and open a draft PR on `release-news/<release-id>`.
+The draft job can request the Anthropic identity but cannot write to the
+repository. A separate publish job, which runs no Python packages or Hugo,
+pushes the checked article and opens the PR.
 Choose highlights by their impact on readers. Each section should explain
 what someone can do or how to interpret a result, even if they skip the
 API names. Review the linked sources, credits and upgrade guidance before
 merging. GitHub may ask a maintainer to approve the PR checks. Discovery
 skips release tags in open News PRs, including manually written posts.
-Closing a generated PR opts out of that announcement. Reopen it to resume
+It warns about and ignores a post in an open PR whose front matter it cannot
+read, so fix that YAML to avoid a duplicate draft. Closing a generated PR
+opts out of that announcement. Reopen it to resume
 review. If a run stops after pushing, the next run rechecks the saved
 article before opening the PR. Edited branches need manual review.
 

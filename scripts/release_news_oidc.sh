@@ -17,4 +17,4 @@ curl --fail --silent --show-error --max-time 30 \
 # Static credentials and profiles take precedence over federation in the SDK.
 unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_PROFILE ANTHROPIC_IDENTITY_TOKEN
 unset ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-uv run scripts/release_news.py "$@"
+uv run --locked scripts/release_news.py "$@"
