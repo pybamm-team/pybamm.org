@@ -353,22 +353,29 @@ class OpenRouterTests(unittest.TestCase):
             }
         )
 
-    def test_default_uses_free_structured_outputs(self):
+    def test_default_uses_deepseek_with_capped_rates_and_structured_outputs(self):
         _, model = news.write_copy("26.7.1.0", NOTES)
-        self.assertEqual(model, news.DEFAULT_MODEL)
-        self.assertTrue(model.endswith(":free"))
+        self.assertEqual(model, "deepseek/deepseek-v4.1-flash-1214")
         self.post.assert_called_once()
         call = self.post.call_args
         self.assertEqual(call.args[0], "https://openrouter.ai/api/v1/chat/completions")
         self.assertEqual(call.kwargs["headers"]["Authorization"], "Bearer fixture")
         payload = call.kwargs["json"]
         self.assertEqual(payload["model"], model)
+        self.assertEqual(payload["max_tokens"], 6000)
         self.assertEqual(
             payload["provider"]["max_price"],
-            {"prompt": 0, "completion": 0, "request": 0},
+            {"prompt": 0.034, "completion": 0.55, "request": 0},
         )
         self.assertTrue(payload["provider"]["require_parameters"])
         self.assertTrue(payload["response_format"]["json_schema"]["strict"])
+
+    def test_empty_actions_variable_uses_the_default_model(self):
+        os.environ["RELEASE_NEWS_MODEL"] = ""
+        news.write_copy("26.7.1.0", NOTES)
+        self.assertEqual(
+            self.post.call_args.kwargs["json"]["model"], news.DEFAULT_MODEL
+        )
 
     def test_configured_free_model_or_router(self):
         for model in ("example/writer:free", "openrouter/free"):
@@ -376,10 +383,15 @@ class OpenRouterTests(unittest.TestCase):
                 os.environ["RELEASE_NEWS_MODEL"] = model
                 _, chosen = news.write_copy("26.7.1.0", NOTES)
                 self.assertEqual(chosen, model)
-                self.assertEqual(self.post.call_args.kwargs["json"]["model"], model)
+                payload = self.post.call_args.kwargs["json"]
+                self.assertEqual(payload["model"], model)
+                self.assertEqual(
+                    payload["provider"]["max_price"],
+                    {"prompt": 0, "completion": 0, "request": 0},
+                )
 
-    def test_missing_key_and_paid_model_fail_before_request(self):
-        os.environ["RELEASE_NEWS_MODEL"] = "some/paid-model"
+    def test_missing_key_and_other_paid_models_fail_before_request(self):
+        os.environ["RELEASE_NEWS_MODEL"] = "deepseek/deepseek-v4.1-flash"
         with self.assertRaisesRegex(ValueError, "OpenRouter"):
             news.write_copy("26.7.1.0", NOTES)
         del os.environ["RELEASE_NEWS_MODEL"]

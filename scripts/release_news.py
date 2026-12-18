@@ -23,7 +23,7 @@ SITE = "pybamm-team/pybamm.org"
 PROJECT = f"https://github.com/{UPSTREAM}"
 # YY.MM.patch, then YY.MM.feature.patch. Both schemes use patch zero.
 FEATURE = re.compile(r"(?:pybamm-)?v(\d{2}\.(?:[1-9]|1[0-2])(?:\.\d+)?\.0)")
-DEFAULT_MODEL = "z-ai/glm-5.3:free"
+DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1214"
 PULL = re.compile(re.escape(PROJECT) + r"/pull/(\d+)\b")
 
 
@@ -156,6 +156,16 @@ class Article(BaseModel):
 
 def completion(model, version, notes):
     """Send only the public version and tagged notes with the editorial prompt."""
+    # OpenRouter quotes token rates in USD per million tokens.
+    if model == DEFAULT_MODEL:
+        max_price = {"prompt": 0.034, "completion": 0.55, "request": 0}
+    elif model == "openrouter/free" or re.fullmatch(r"[~\w.-]+/[\w.-]+:free", model):
+        max_price = {"prompt": 0, "completion": 0, "request": 0}
+    else:
+        raise ValueError(
+            f"Choose {DEFAULT_MODEL}, an OpenRouter :free model or openrouter/free"
+        )
+
     key = os.getenv("OPENROUTER_API_KEY")
     if not key:
         raise ValueError("Set OPENROUTER_API_KEY to draft with OpenRouter")
@@ -174,7 +184,7 @@ def completion(model, version, notes):
         ],
         "provider": {
             "require_parameters": True,
-            "max_price": {"prompt": 0, "completion": 0, "request": 0},
+            "max_price": max_price,
         },
         "response_format": {
             "type": "json_schema",
@@ -209,9 +219,6 @@ def completion(model, version, notes):
 
 def write_copy(version, notes):
     model = os.getenv("RELEASE_NEWS_MODEL") or DEFAULT_MODEL
-    if model != "openrouter/free" and not re.fullmatch(r"[~\w.-]+/[\w.-]+:free", model):
-        raise ValueError("Choose an OpenRouter :free model or openrouter/free")
-
     article = Article.model_validate_json(completion(model, version, notes))
     if not article.summary.startswith(f"PyBaMM {version} "):
         raise ValueError("Summary must start with PyBaMM and the release version")

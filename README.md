@@ -112,15 +112,20 @@ date, set the repository variable `RELEASE_NEWS_SINCE` to `YYYY-MM-DD`.
 Locally, `--since YYYY-MM-DD` overrides the environment variable.
 
 In **Settings → Secrets and variables → Actions**, add the repository
-secret `OPENROUTER_API_KEY`. The writer defaults to `z-ai/glm-5.3:free`.
-To change models, set the optional repository variable `RELEASE_NEWS_MODEL`
-to `openrouter/free` for automatic selection or to another OpenRouter model
-ID ending in `:free` that supports
-[structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs).
+secret `OPENROUTER_API_KEY`. Drafts and local previews default to
+`deepseek/deepseek-v4.1-flash-1214` and use OpenRouter credits. Each request
+allows up to 6,000 output tokens, including reasoning. The maximum rates are
+$0.034 per million input tokens and $0.55 per million output tokens, with
+no per-request fee.
 
-Each draft gets one OpenRouter request with a zero price limit. If the
-request fails or the draft fails validation, Actions reports the failure
-and the next daily run checks again.
+For free drafts, set the optional repository variable `RELEASE_NEWS_MODEL`
+to `openrouter/free` or an OpenRouter model ID ending in `:free` that supports
+[structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs).
+These options enforce a zero price limit.
+
+Each draft gets one request. If no provider meets the price limits, the
+request fails. Actions reports request and validation failures, and the
+next daily run checks again.
 
 To try the writer locally, put `OPENROUTER_API_KEY` in a `.env` file at
 the repository root. Preview calls the selected model and prints the
