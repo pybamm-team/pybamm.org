@@ -122,12 +122,13 @@ Each draft gets one OpenRouter request with a zero price limit. If the
 request fails or the draft fails validation, Actions reports the failure
 and the next daily run checks again.
 
-To try the writer locally, set the same environment variables. Preview
-works even for a release with an existing article. It calls the selected
-model and prints the Markdown without changing the site.
+To try the writer locally, put `OPENROUTER_API_KEY` in a `.env` file at
+the repository root. Preview calls the selected model and prints the
+Markdown without changing the site, even for an existing announcement.
+If you already export the key in your shell, omit `--env-file .env`.
 
 ```sh
-uv run scripts/release_news.py --preview pybamm-v26.7.1.0
+uv run --env-file .env scripts/release_news.py --preview pybamm-v26.7.1.0
 uv run scripts/test_release_news.py
 ```
 

@@ -219,7 +219,7 @@ def write_copy(version, notes):
     return article, model
 
 
-def check_text(text, limit, *, sources=""):
+def check_text(text, limit, *, field="paragraph", sources=""):
     # Hugo permits raw HTML and interprets shortcodes even inside code spans.
     if (
         not text.strip()
@@ -228,19 +228,27 @@ def check_text(text, limit, *, sources=""):
         or not text.isprintable()
         or re.search(r"[<>@\\]|\{\{|\}\}|://|www\.|``|~~~", text, re.IGNORECASE)
     ):
-        raise ValueError("Expected a single line of plain text within the length limit")
+        raise ValueError(
+            f"Expected one plain line of at most {limit} characters in {field}"
+        )
+    if field != "paragraph" and "`" in text:
+        raise ValueError(f"Backticks are not allowed in {field}")
     parts = text.split("`")
     names = set(re.findall(r"`([^`\n]+)`", sources))
+    # Changelogs often spell a method as `Simulation.build()`. The prose
+    # may name the method, but calls and expressions still fail below.
+    names.update(re.findall(r"`([a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*)\(\)`", sources))
     names.update(re.findall(r'"([^"\n]+)"', sources))
     if len(parts) % 2 == 0 or any(
-        span not in names or not re.fullmatch(r"\w[\w .\[\]/-]*", span)
+        span not in names or not re.fullmatch(r'("?)\w[\w .\[\]/-]*\1', span)
         for span in parts[1::2]
     ):
         raise ValueError(
-            "Inline code must be an API name or option from the cited changes"
+            f"Inline code in {field} must be an API name or option from the cited changes"
         )
-    if any(re.search(r"[\[\]*#|]", part) for part in parts[::2]):
-        raise ValueError("Unexpected Markdown in article text")
+    for part in parts[::2]:
+        if marker := re.search(r"[\[\]*#|]", part):
+            raise ValueError(f"Unexpected Markdown character {marker[0]!r} in {field}")
 
 
 def change_sources(notes):
@@ -261,8 +269,8 @@ def change_sources(notes):
 
 
 def validate(article, notes):
-    check_text(article.summary, 200)
-    check_text(article.introduction, 600)
+    check_text(article.summary, 200, field="summary")
+    check_text(article.introduction, 600, field="introduction")
     if not 1 <= len(article.highlights) <= 4:
         raise ValueError("Expected one to four highlights")
 
@@ -277,7 +285,7 @@ def validate(article, notes):
         ):
             raise ValueError("Each highlight must cite pull requests from this release")
         used.update(numbers)
-        check_text(highlight.heading, 100)
+        check_text(highlight.heading, 100, field="heading")
         sources = "\n".join(item for n in numbers for item in entries[n])
         check_text(highlight.paragraph, 1200, sources=sources)
     if breaking and used.isdisjoint(breaking):
@@ -337,8 +345,9 @@ def review_notes(tag, article, authors, model):
         ),
         "",
         (
-            "The generator checked the cited pull requests, their authors and inline API names. "
-            "Please check the technical claims, migration advice and contributor credits before merging."
+            "The generator checked PR numbers, authors and inline API names. "
+            "Compare each paragraph with its sources before merging. Check numerical "
+            "values, exceptions, upgrade advice and who contributed each change."
         ),
         "",
     ]
