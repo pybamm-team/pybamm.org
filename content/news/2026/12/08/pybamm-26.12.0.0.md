@@ -1,6 +1,6 @@
 ---
 releaseTag: pybamm-v26.12.0.0
-title: PyBaMM 26.12.0.0 shows how each electrode contributes to impedance
+title: "PyBaMM 26.12.0.0: Three-electrode impedance spectroscopy"
 date: 2026-12-08
 summary: PyBaMM 26.12.0.0 adds three-electrode impedance simulations, a Rust solver backend and a new default method for diffusion in particles.
 shortcutDepth: 1

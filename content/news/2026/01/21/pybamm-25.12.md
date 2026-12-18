@@ -1,6 +1,6 @@
 ---
 releaseTag: v25.12.0
-title: PyBaMM 25.12 calculates new outputs without rerunning a simulation
+title: "PyBaMM 25.12: New outputs from completed simulations"
 date: 2026-01-21
 summary: PyBaMM 25.12 adds custom outputs after a solve, spatially varying electrode properties and support for Python 3.13.
 shortcutDepth: 1
