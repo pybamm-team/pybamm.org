@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
@@ -19,12 +20,73 @@ from pydantic import BaseModel, ConfigDict, Field
 ROOT = Path(__file__).resolve().parents[1]
 NEWS = ROOT / "content/news"
 UPSTREAM = "pybamm-team/PyBaMM"
+ARCHIVE = "pybamm-team/pybammsolvers"
 SITE = "pybamm-team/pybamm.org"
 PROJECT = f"https://github.com/{UPSTREAM}"
 # YY.MM.patch, then YY.MM.feature.patch. Both schemes use patch zero.
-FEATURE = re.compile(r"(?:pybamm-)?v(\d{2}\.(?:[1-9]|1[0-2])(?:\.\d+)?\.0)")
+CORE = re.compile(r"(?:pybamm-)?v(\d{2}\.(?:[1-9]|1[0-2])(?:\.\d+)?\.0)")
+SEMVER = re.compile(
+    r"(pybammsolvers|pybamm-model-zoo)-v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.0)"
+)
+# The first eight solver feature releases predate the move to the monorepo.
+ARCHIVED = {f"pybammsolvers-v0.{minor}.0" for minor in range(1, 9)}
+PACKAGES = {
+    "pybamm": "PyBaMM",
+    "pybammsolvers": "pybammsolvers",
+    "pybamm-model-zoo": "PyBaMM Model Zoo",
+}
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1214"
-PULL = re.compile(re.escape(PROJECT) + r"/pull/(\d+)\b")
+
+
+@dataclass(frozen=True)
+class Release:
+    key: str
+    package: str
+    version: str
+
+    @property
+    def label(self):
+        return f"{PACKAGES[self.package]} {self.version}"
+
+    @property
+    def repo(self):
+        return ARCHIVE if self.key in ARCHIVED else UPSTREAM
+
+    @property
+    def tag(self):
+        return f"v{self.version}" if self.repo == ARCHIVE else self.key
+
+    @property
+    def project(self):
+        return f"https://github.com/{self.repo}"
+
+    @property
+    def changelog(self):
+        if self.package == "pybamm-model-zoo":
+            return "packages/pybamm-model-zoo/CHANGELOG.md"
+        if self.package == "pybamm":
+            return "CHANGELOG.md"
+        # Solver releases have their own GitHub notes, not a tagged changelog.
+        return None
+
+    def path(self, day):
+        return NEWS / day.strftime("%Y/%m/%d") / f"{self.package}-{self.version}.md"
+
+    def source_url(self, tag):
+        if self.changelog:
+            return f"{self.project}/blob/{tag}/{self.changelog}"
+        return f"{self.project}/releases/tag/{tag}"
+
+
+def feature(key):
+    if match := CORE.fullmatch(key):
+        version = match[1]
+        if version.count(".") == 2:
+            version = version.removesuffix(".0")
+        return Release(key, "pybamm", version)
+    if match := SEMVER.fullmatch(key):
+        return Release(key, match[1], match[2])
+    return None
 
 
 def github(path, *, raw=False):
@@ -52,11 +114,21 @@ def pages(path):
         page += 1
 
 
-def release_tags(text):
+def fields_of(text):
     if not text.startswith("---\n"):
-        return set()
+        return {}
     front = yaml.safe_load(text.split("\n---", 1)[0]) or {}
-    return {v for k, v in front.items() if k.lower() == "releasetag"}
+    return {k.lower(): v for k, v in front.items()}
+
+
+def release_tags(text):
+    fields = fields_of(text)
+    tag = fields.get("releasetag")
+    if not tag:
+        return set()
+    if fields.get("releaserepository") == ARCHIVE:
+        return {f"pybammsolvers-{tag}"}
+    return {tag}
 
 
 def announced():
@@ -102,17 +174,24 @@ def stable(release):
     )
 
 
+def releases(known):
+    for entry in pages(f"{UPSTREAM}/releases"):
+        tag = entry["tag_name"]
+        if feature(tag) and tag not in ARCHIVED:
+            yield tag, entry
+    # Once the backfill is published, daily discovery only needs the monorepo.
+    if not ARCHIVED.issubset(known):
+        for entry in pages(f"{ARCHIVE}/releases"):
+            key = "pybammsolvers-" + entry["tag_name"]
+            if key in ARCHIVED:
+                yield key, entry
+
+
 def pending(since):
     known = announced()
     candidates = []
-    for release in pages(f"{UPSTREAM}/releases"):
-        tag = release["tag_name"]
-        if (
-            not stable(release)
-            or not FEATURE.fullmatch(tag)
-            or published(release) < since
-            or tag in known
-        ):
+    for tag, release in releases(known):
+        if not stable(release) or published(release) < since or tag in known:
             continue
         known.add(tag)
         # Closing a draft without merging is a deliberate opt-out for this tag.
@@ -123,21 +202,46 @@ def pending(since):
         yield from (tag for tag in candidates if tag not in in_review)
 
 
-def changelog(tag):
-    text = github(f"{UPSTREAM}/contents/CHANGELOG.md?ref={tag}", raw=True)
-    heading = f"# [{tag.removeprefix('pybamm-')}]({PROJECT}/tree/{tag})"
-    sections = re.split(r"(?m)(?=^# \[v\d)", text)
-    matches = [s.partition("\n")[2] for s in sections if s.startswith(heading)]
+def changelog(release):
+    path, tag = release.changelog, release.tag
+    text = github(f"{release.repo}/contents/{path}?ref={tag}", raw=True)
+    if release.package == "pybamm-model-zoo":
+        start = rf"^## \[{re.escape(release.version)}\] - [0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}[ \t]*$"
+        boundary = r"^## \[(?:[0-9]+\.[0-9]+\.[0-9]+|Unreleased)\]"
+    else:
+        heading = f"# [{tag.removeprefix('pybamm-')}]({PROJECT}/tree/{tag})"
+        start = "^" + re.escape(heading)
+        boundary = r"^# \[v\d"
+    sections = re.split(f"(?m)(?={boundary})", text)
+    matches = [
+        s.partition("\n")[2] for s in sections if re.match(start, s, re.MULTILINE)
+    ]
     # An unexpected version heading must not mix older PRs into this release.
-    if (
-        len(matches) != 1
-        or not PULL.search(matches[0])
-        or re.search(r"(?im)^[ \t#]*\[?v?\d+\.\d+", matches[0])
-    ):
-        raise ValueError(
-            f"No unique section with pull requests for {tag} in CHANGELOG.md"
-        )
+    if len(matches) != 1 or re.search(r"(?im)^[ \t#]*\[?v?\d+\.\d+", matches[0]):
+        raise ValueError(f"No unique section for {tag} in {path}")
     return matches[0].strip()
+
+
+def solver_notes(release, body):
+    """Normalise GitHub bullets, short PR references and single-paragraph releases."""
+
+    def expand(match):
+        number = match[1]
+        # A bare #number can also be an issue. Never give it a PR citation.
+        issue = github(f"{release.repo}/issues/{number}")
+        if issue.get("pull_request"):
+            return f"([#{number}]({release.project}/pull/{number}))"
+        return match[0]
+
+    body = (body or "").replace("\r\n", "\n").strip()
+    body = re.split(r"(?im)^(?:## New Contributors|\*\*Full changelog\*\*)", body)[0]
+    body = re.sub(r"(?m)^\* ", "- ", body)
+    if re.search(r"(?m)^- ", body):
+        # Skip uncited introductions about other packages. Preserve section headings.
+        notes = re.sub(r"(?ms)\A.*?(?=^(?:- |#{1,3} ))", "", body, count=1)
+    else:
+        notes = "- " + body
+    return re.sub(r"\(#([0-9]+)\)", expand, notes).strip()
 
 
 class Highlight(BaseModel):
@@ -149,14 +253,14 @@ class Highlight(BaseModel):
 
 class Article(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    title: str
+    topic: str
     summary: str
     introduction: str
     highlights: list[Highlight] = Field(min_length=1, max_length=4)
 
 
-def completion(model, version, notes):
-    """Send only the public version and tagged notes with the editorial prompt."""
+def completion(model, label, notes):
+    """Send only the package, version and public notes with the editorial prompt."""
     # OpenRouter quotes token rates in USD per million tokens.
     if model == DEFAULT_MODEL:
         max_price = {"prompt": 0.034, "completion": 0.55, "request": 0}
@@ -180,7 +284,7 @@ def completion(model, version, notes):
             {"role": "system", "content": prompt},
             {
                 "role": "user",
-                "content": json.dumps({"version": version, "changelog": notes}),
+                "content": json.dumps({"release": label, "notes": notes}),
             },
         ],
         "provider": {
@@ -197,7 +301,7 @@ def completion(model, version, notes):
         },
     }
     if model == DEFAULT_MODEL:
-        # Leave room for the article within the shared 6,000-token budget.
+        # Reasoning and the article share the output budget.
         payload["reasoning"] = {"effort": "low"}
     response = requests.post(
         "https://openrouter.ai/api/v1/chat/completions",
@@ -221,15 +325,13 @@ def completion(model, version, notes):
     return message["content"]
 
 
-def write_copy(version, notes):
+def write_copy(release, notes):
     model = os.getenv("RELEASE_NEWS_MODEL") or DEFAULT_MODEL
-    article = Article.model_validate_json(completion(model, version, notes))
-    prefix = f"PyBaMM {version} "
-    if not article.title.startswith(prefix) or not article.summary.startswith(prefix):
-        raise ValueError(
-            "Title and summary must start with PyBaMM and the release version"
-        )
-    validate(article, notes)
+    entries, breaking = change_sources(notes, release.project)
+    if not entries:
+        raise ValueError(f"No pull requests in the release notes for {release.key}")
+    article = Article.model_validate_json(completion(model, release.label, notes))
+    validate(article, release, entries, breaking)
     return article, model
 
 
@@ -240,7 +342,7 @@ def check_text(text, limit, *, field="paragraph", sources=""):
         or text != text.strip()
         or len(text) > limit
         or not text.isprintable()
-        or re.search(r"[<>@\\]|\{\{|\}\}|://|www\.|``|~~~", text, re.IGNORECASE)
+        or re.search(r"[@\\]|\{\{|\}\}|://|www\.|``|~~~", text, re.IGNORECASE)
     ):
         raise ValueError(
             f"Expected one plain line of at most {limit} characters in {field}"
@@ -251,46 +353,62 @@ def check_text(text, limit, *, field="paragraph", sources=""):
     names = set(re.findall(r"`([^`\n]+)`", sources))
     # Keep only the qualified name at the start of a cited call.
     names.update(re.findall(r"`([a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*)\(", sources))
+    # A cited keyword assignment such as `on_failure="warn"` supplies the option name.
+    names.update(re.findall(r'`([a-zA-Z_]\w*)[ \t]*=[ \t]*"[^"\n]+"`', sources))
     # A setting can supply two separate spans, e.g. `"heat of mixing"` and `"false"`.
     for quoted in re.findall(r'"[^"\n]+"', sources):
         names.update((quoted, quoted[1:-1]))
     if len(parts) % 2 == 0 or any(
         span not in names
-        or not re.fullmatch(r'("?)\w[\w .\[\]/-]*\1|[a-zA-Z_]\w*=(?:True|False)', span)
+        or not re.fullmatch(
+            r'("?)\w[\w .\[\]/-]*\1|[a-zA-Z_]\w*=(?:True|False)'
+            # Cited units and dependency versions can also appear in code.
+            r"|\[\w[\w.-]*\]"
+            r"|[a-zA-Z0-9][\w.-]*(?:>=|<=|==|~=|>|<)[0-9]+(?:\.[0-9]+)+",
+            span,
+        )
         for span in parts[1::2]
     ):
         raise ValueError(
-            f"Inline code in {field} must be an API name or option from the cited changes"
+            f"Inline code in {field} must match a name, option, unit or version from the cited changes"
         )
     for part in parts[::2]:
-        if marker := re.search(r"[\[\]*#|]", part):
+        if marker := re.search(r"[<>\[\]*#|]", part):
             raise ValueError(f"Unexpected Markdown character {marker[0]!r} in {field}")
 
 
-def change_sources(notes):
+def change_sources(notes, project):
+    pull = re.compile(re.escape(project) + r"/pull/([0-9]+)\b")
     entries = {}
     breaking = set()
     section = ""
-    for item in re.split(r"(?m)^(?=- |#{1,2} )", notes):
+    for item in re.split(r"(?m)^(?=- |#{1,3} )", notes):
         if item.startswith("#"):
             section = item.strip("# \n").lower()
             continue
         if not item.startswith("- "):
             continue
-        for number in PULL.findall(item):
+        for number in pull.findall(item):
             entries.setdefault(int(number), []).append(item)
             if section == "breaking changes":
                 breaking.add(int(number))
     return entries, breaking
 
 
-def validate(article, notes):
-    check_text(article.title, 75, field="title")
-    if article.title.endswith((".", "!", "?")):
-        raise ValueError("Omit end punctuation in the title")
+def validate(article, release, entries, breaking):
+    check_text(article.topic, 75 - len(release.label) - 2, field="title")
+    if (
+        ":" in article.topic
+        or release.label in article.topic
+        or article.topic.endswith((".", "!", "?"))
+    ):
+        raise ValueError(
+            "Give one title topic without the release prefix or end punctuation"
+        )
+    if not article.summary.startswith(release.label + " "):
+        raise ValueError("Summary must start with the package and release version")
     check_text(article.summary, 200, field="summary")
     check_text(article.introduction, 600, field="introduction")
-    entries, breaking = change_sources(notes)
     used = set()
     for highlight in article.highlights:
         numbers = set(highlight.pull_requests)
@@ -304,19 +422,22 @@ def validate(article, notes):
         raise ValueError("Draft is missing the breaking changes")
 
 
-def author(number):
-    pr = github(f"{UPSTREAM}/pulls/{number}")
+def author(number, repo):
+    pr = github(f"{repo}/pulls/{number}")
     login = (pr["user"] or {}).get("login", "")
     if not pr["merged_at"] or not re.fullmatch(r"[a-zA-Z0-9-]+", login):
         raise ValueError(f"Cannot verify the contributor for #{number}")
     return login
 
 
-def render(tag, day, article, authors):
+def render(release, day, article, authors):
+    title = f"{release.label}: {article.topic}"
+    source = release.source_url('{{% param "releaseTag" %}}')
+    link = "CHANGELOG" if release.changelog else "release notes"
     lines = [
         "---",
-        f"releaseTag: {tag}",
-        f"title: {json.dumps(article.title, ensure_ascii=False)}",
+        f"releaseTag: {release.tag}",
+        f"title: {json.dumps(title, ensure_ascii=False)}",
         f"date: {day}",
         f"summary: {json.dumps(article.summary, ensure_ascii=False)}",
         "shortcutDepth: 1",
@@ -324,6 +445,8 @@ def render(tag, day, article, authors):
         "",
         article.introduction,
     ]
+    if release.repo == ARCHIVE:
+        lines.insert(2, f"releaseRepository: {release.repo}")
     for highlight in article.highlights:
         logins = dict.fromkeys(authors[n] for n in highlight.pull_requests)
         credits = ", ".join(f"[{name}](https://github.com/{name})" for name in logins)
@@ -341,7 +464,7 @@ def render(tag, day, article, authors):
             "",
             (
                 "Thank you to all the [contributors](/teams/) who made this release possible. "
-                'See the [CHANGELOG](https://github.com/pybamm-team/PyBaMM/blob/{{% param "releaseTag" %}}/CHANGELOG.md) for the full list of changes.'
+                f"See the [{link}]({source}) for the full list of changes."
             ),
             "",
         ]
@@ -349,12 +472,12 @@ def render(tag, day, article, authors):
     return "\n".join(lines)
 
 
-def review_notes(tag, article, authors, model):
+def review_notes(release, article, authors, model):
+    source = f"[{release.label}]({release.project}/releases/tag/{release.tag})"
+    if release.changelog:
+        source += f" and its [versioned changelog]({release.source_url(release.tag)})"
     lines = [
-        (
-            f"Drafted with {model} from the [release]({PROJECT}/releases/tag/{tag}) and its "
-            f"[versioned changelog]({PROJECT}/blob/{tag}/CHANGELOG.md)."
-        ),
+        f"Drafted with {model} from {source}.",
         "",
         (
             "Check the headline against the first highlight and its sources. "
@@ -368,7 +491,7 @@ def review_notes(tag, article, authors, model):
     ]
     for highlight in article.highlights:
         links = ", ".join(
-            f"[#{n} by {authors[n]}]({PROJECT}/pull/{n})"
+            f"[#{n} by {authors[n]}]({release.project}/pull/{n})"
             for n in highlight.pull_requests
         )
         lines.append(f"- **{highlight.heading}** — {links}")
@@ -376,36 +499,54 @@ def review_notes(tag, article, authors, model):
 
 
 def draft(tag, *, preview=False, pr_body=None):
-    match = FEATURE.fullmatch(tag)
-    if not match:
-        raise ValueError(f"Expected a PyBaMM feature release tag, got {tag!r}")
-    release = github(f"{UPSTREAM}/releases/tags/{tag}")
-    if release["tag_name"] != tag or not stable(release):
+    release = feature(tag)
+    if not release:
+        raise ValueError(f"Expected a supported feature release tag, got {tag!r}")
+    entry = github(f"{release.repo}/releases/tags/{release.tag}")
+    if entry["tag_name"] != release.tag or not stable(entry):
         raise ValueError("Expected a published, stable release")
-    day = published(release)
-    version = match[1]
-    if version.count(".") == 2:
-        version = version.removesuffix(".0")
-    path = NEWS / day.strftime("%Y/%m/%d") / f"pybamm-{version}.md"
+    day = published(entry)
+    path = release.path(day)
     if not preview and (path.exists() or tag in announced()):
         raise ValueError(f"An article already exists for {tag}")
 
-    notes = changelog(tag)
-    article, model = write_copy(version, notes)
+    notes = (
+        changelog(release)
+        if release.changelog
+        else solver_notes(release, entry.get("body"))
+    )
+    article, model = write_copy(release, notes)
     numbers = {n for h in article.highlights for n in h.pull_requests}
-    authors = {n: author(n) for n in sorted(numbers)}
-    post = render(tag, day, article, authors)
+    authors = {n: author(n, release.repo) for n in sorted(numbers)}
+    post = render(release, day, article, authors)
     if preview:
         print(post, end="")
         return
 
     if pr_body:
         with pr_body.open("x", encoding="utf-8") as review:
-            review.write(review_notes(tag, article, authors, model))
+            review.write(review_notes(release, article, authors, model))
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8") as f:
         f.write(post)
     print(path.relative_to(ROOT))
+
+
+def check_post(tag, filename):
+    """Verify both new and recovered posts before opening a PR."""
+    release = feature(tag)
+    path = ROOT / filename
+    fields = fields_of(path.read_text(encoding="utf-8"))
+    if (
+        not release
+        or fields.get("releasetag") != release.tag
+        or fields.get("releaserepository", UPSTREAM) != release.repo
+        or not isinstance(fields.get("date"), date)
+        or path != release.path(fields["date"])
+        or not fields.get("title", "").startswith(release.label + ": ")
+    ):
+        raise ValueError(f"Article does not match {tag}")
+    return f"Announce {release.label}"
 
 
 def main():
@@ -416,6 +557,12 @@ def main():
     )
     action.add_argument(
         "--preview", metavar="TAG", help="Print a draft without changing the site"
+    )
+    action.add_argument(
+        "--check-post",
+        nargs=2,
+        metavar=("TAG", "FILE"),
+        help="Check a draft and print its PR title",
     )
     parser.add_argument(
         "--pr-body", type=Path, help="Write review notes alongside --draft"
@@ -429,7 +576,9 @@ def main():
     args = parser.parse_args()
     if args.pr_body and not args.draft:
         parser.error("--pr-body requires --draft")
-    if args.draft or args.preview:
+    if args.check_post:
+        print(check_post(*args.check_post))
+    elif args.draft or args.preview:
         draft(
             args.draft or args.preview, preview=bool(args.preview), pr_body=args.pr_body
         )

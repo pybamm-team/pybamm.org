@@ -84,7 +84,7 @@ jobs:
           tree=$(git rev-parse "$ref^{tree}")
           if [[ $(git rev-list --count HEAD.."$ref") != 1 ||
                 $(git log -1 --format=%s "$ref") != "Draft release announcement for $TAG ($tree)" ||
-                ! $change =~ ^A[[:space:]](content/news/[0-9]{4}/[0-9]{2}/[0-9]{2}/pybamm-[0-9.]+\.md)$ ]]; then
+                ! $change =~ ^A[[:space:]](content/news/[0-9]{4}/[0-9]{2}/[0-9]{2}/(pybamm|pybammsolvers|pybamm-model-zoo)-[0-9.]+\.md)$ ]]; then
             echo "::error::Branch $BRANCH has other edits. Please review it manually."
             exit 1
           fi
@@ -92,10 +92,10 @@ jobs:
           test ! -e "$file"
           git ls-tree "$ref" -- "$file" | grep -q '^100644 blob '
           git restore --source="$ref" --worktree -- "$file"
-          grep -Fxq "releaseTag: $TAG" "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
           git log -1 --format=%b "$ref" > "$RUNNER_TEMP/review.md"
           echo "resume=true" >> "$GITHUB_OUTPUT"
-      - name: Draft from the tagged changelog
+      - name: Draft from the package release notes
         if: steps.branch.outputs.resume != 'true'
         id: article
         env:
@@ -106,7 +106,12 @@ jobs:
           file=$(uv run scripts/release_news.py --draft "$TAG" --pr-body "$RUNNER_TEMP/review.md")
           echo "file=$file" >> "$GITHUB_OUTPUT"
       - name: Check the generated article, site links and feeds
+        id: check
+        env:
+          FILE: ${{ steps.branch.outputs.file || steps.article.outputs.file }}
         run: |
+          title=$(uv run scripts/release_news.py --check-post "$TAG" "$FILE")
+          echo "title=$title" >> "$GITHUB_OUTPUT"
           hugo --minify
           python scripts/check_site.py
       - name: Push only the checked article
@@ -124,6 +129,7 @@ jobs:
       - name: Open a draft pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.check.outputs.title }}
         run: |
           gh pr create --draft --base main --head "$BRANCH" \
-            --title "Announce PyBaMM $TAG" --body-file "$RUNNER_TEMP/review.md"
+            --title "$TITLE" --body-file "$RUNNER_TEMP/review.md"
