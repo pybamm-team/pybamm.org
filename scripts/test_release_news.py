@@ -1,6 +1,9 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pydantic>=2.11,<3", "PyYAML>=6,<7", "requests>=2.32,<3"]
+# dependencies = [
+#   "anthropic>=2.22,<3", "httpx2>=2,<3",
+#   "pydantic>=2.11,<3", "PyYAML>=6,<7", "requests>=2.32,<3",
+# ]
 # ///
 """Offline tests for discovery, model boundaries and release announcement files."""
 
@@ -15,6 +18,8 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import anthropic
+import httpx2
 import release_news as news
 import requests
 import yaml
@@ -62,12 +67,6 @@ def release(tag=TAG, **kwargs):
 
 def merged(login="example"):
     return {"user": {"login": login}, "merged_at": "2026-07-20"}
-
-
-def response(data):
-    result = Mock()
-    result.json.return_value = data
-    return result
 
 
 class ReleaseTests(unittest.TestCase):
@@ -682,29 +681,163 @@ class RecoveryTests(unittest.TestCase):
                 )
 
 
+class ActionsIdentityTests(unittest.TestCase):
+    def test_identity_is_temporary_and_never_falls_back_to_a_key(self):
+        # Stub both network clients but run the actual token handling and cleanup.
+        script = """
+        curl() {
+            [[ "$*" == *'&audience=https://api.anthropic.com'* ]] || return 1
+            printf '%s' "$RESPONSE"
+        }
+        uv() {
+            test "$*" = "run scripts/release_news.py --check-auth"
+            test -z "${ANTHROPIC_API_KEY:-}${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}"
+            test "$(cat "$ANTHROPIC_IDENTITY_TOKEN_FILE")" = "github.fixture.jwt"
+            echo checked
+            return "$RESULT"
+        }
+        source scripts/release_news_oidc.sh --check-auth
+        """
+        with tempfile.TemporaryDirectory() as root:
+            env = {
+                "PATH": os.environ["PATH"],
+                "RUNNER_TEMP": root,
+                "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "request-token",
+                "ACTIONS_ID_TOKEN_REQUEST_URL": "https://example.org/?version=1",
+                "ANTHROPIC_FEDERATION_RULE_ID": "rule",
+                "ANTHROPIC_ORGANIZATION_ID": "org",
+                "ANTHROPIC_WORKSPACE_ID": "workspace",
+                "ANTHROPIC_API_KEY": "unused",
+            }
+            for token, result in (
+                ("github.fixture.jwt", 0),
+                ("github.fixture.jwt", 1),
+                (None, 0),
+            ):
+                with self.subTest(token=token, result=result):
+                    run = subprocess.run(
+                        ["bash", "-c", script],
+                        cwd=news.ROOT,
+                        check=False,
+                        env=env
+                        | {
+                            "RESPONSE": json.dumps({"value": token}),
+                            "RESULT": str(result),
+                        },
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(
+                        run.returncode == 0, bool(token) and result == 0, run.stderr
+                    )
+                    self.assertEqual(run.stdout.strip(), "checked" if token else "")
+                    self.assertNotIn("github.fixture.jwt", run.stderr)
+                    self.assertEqual(list(Path(root).iterdir()), [])
+
+
 class AnthropicTests(unittest.TestCase):
     def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(
-            patch.dict(os.environ, {"ANTHROPIC_API_KEY": "fixture"}, clear=True)
+            patch.dict(
+                os.environ,
+                {"ANTHROPIC_API_KEY": "fixture", "HOME": str(self.root)},
+                clear=True,
+            )
         )
-        self.post = self.enterContext(patch.object(requests, "post"))
+        # Exercise the real SDK, including its separate token exchange client.
+        self.send = self.enterContext(
+            patch.object(httpx2.HTTPTransport, "handle_request")
+        )
         self.message = {
+            "id": "msg_fixture",
+            "type": "message",
+            "role": "assistant",
+            "model": news.DEFAULT_MODEL,
             "stop_reason": "end_turn",
             "content": [{"type": "text", "text": json.dumps(COPY)}],
+            "usage": {"input_tokens": 200, "output_tokens": 100},
         }
-        self.post.return_value = response(self.message)
+        self.send.side_effect = lambda request: httpx2.Response(200, json=self.message)
+
+    def use_federation(self):
+        del os.environ["ANTHROPIC_API_KEY"]
+        token = self.root / "identity"
+        token.write_text("github.fixture.jwt\n")
+        os.environ.update(
+            ANTHROPIC_FEDERATION_RULE_ID="fdrl_fixture",
+            ANTHROPIC_ORGANIZATION_ID="00000000-0000-0000-0000-000000000001",
+            ANTHROPIC_WORKSPACE_ID="wrkspc_fixture",
+            ANTHROPIC_IDENTITY_TOKEN_FILE=str(token),
+        )
+        return httpx2.Response(
+            200,
+            json={
+                "access_token": "short-lived",
+                "expires_in": 600,
+                "token_type": "Bearer",
+            },
+        )
+
+    def test_federation_exchanges_github_identity_before_drafting(self):
+        self.send.side_effect = [
+            self.use_federation(),
+            httpx2.Response(200, json=self.message),
+        ]
+        article, _ = news.write_copy(CORE, NOTES)
+        self.assertEqual(article.model_dump(), COPY)
+        exchange, draft = [call.args[0] for call in self.send.call_args_list]
+        self.assertEqual(str(exchange.url), "https://api.anthropic.com/v1/oauth/token")
+        body = json.loads(exchange.content)
+        self.assertEqual(body["assertion"], "github.fixture.jwt")
+        self.assertEqual(body["federation_rule_id"], "fdrl_fixture")
+        self.assertEqual(
+            body["organization_id"], os.environ["ANTHROPIC_ORGANIZATION_ID"]
+        )
+        self.assertEqual(body["workspace_id"], "wrkspc_fixture")
+        self.assertEqual(draft.url.path, "/v1/messages")
+        self.assertEqual(draft.headers["authorization"], "Bearer short-lived")
+        self.assertNotIn("x-api-key", draft.headers)
+        self.assertNotIn(b"github.fixture.jwt", draft.content)
+
+    def test_check_auth_only_exchanges_and_reads_model_metadata(self):
+        self.send.side_effect = [
+            self.use_federation(),
+            httpx2.Response(200, json={"id": news.DEFAULT_MODEL, "type": "model"}),
+        ]
+        with (
+            patch("sys.argv", ["release_news.py", "--check-auth"]),
+            redirect_stdout(io.StringIO()) as output,
+        ):
+            news.main()
+        self.assertIn(news.DEFAULT_MODEL, output.getvalue())
+        exchange, lookup = [call.args[0] for call in self.send.call_args_list]
+        self.assertEqual(exchange.url.path, "/v1/oauth/token")
+        self.assertEqual(lookup.method, "GET")
+        self.assertEqual(lookup.url.path, f"/v1/models/{news.DEFAULT_MODEL}")
+        self.assertEqual(lookup.headers["authorization"], "Bearer short-lived")
+
+    def test_failed_exchange_stops_before_drafting(self):
+        self.use_federation()
+        self.send.side_effect = lambda request: httpx2.Response(
+            401, json={"error": "invalid_grant"}
+        )
+        with self.assertRaises(anthropic.WorkloadIdentityError):
+            news.write_copy(CORE, NOTES)
+        self.assertEqual(
+            {call.args[0].url.path for call in self.send.call_args_list},
+            {"/v1/oauth/token"},
+        )
 
     def test_default_sends_one_structured_message_to_anthropic(self):
         article, model = news.write_copy(CORE, NOTES)
         self.assertEqual(article.model_dump(), COPY)
         self.assertEqual(model, "claude-haiku-5-5")
-        self.post.assert_called_once()
-        call = self.post.call_args
-        self.assertEqual(call.args[0], "https://api.anthropic.com/v1/messages")
-        self.assertEqual(call.kwargs["headers"]["x-api-key"], "fixture")
-        self.assertEqual(call.kwargs["headers"]["anthropic-version"], "2026-10-21")
-        self.assertFalse(call.kwargs["allow_redirects"])
-        payload = call.kwargs["json"]
+        self.send.assert_called_once()
+        request = self.send.call_args.args[0]
+        self.assertEqual(str(request.url), "https://api.anthropic.com/v1/messages")
+        self.assertEqual(request.headers["authorization"], "Bearer fixture")
+        payload = json.loads(request.content)
         self.assertEqual(payload["model"], model)
         self.assertEqual(payload["max_tokens"], 6000)
         prompt = Path(__file__).with_name("release_news_prompt.md").read_text()
@@ -719,7 +852,10 @@ class AnthropicTests(unittest.TestCase):
         schema = output["schema"]
         self.assertFalse(schema["additionalProperties"])
         self.assertEqual(schema["properties"]["highlights"]["minItems"], 1)
-        self.assertNotIn("maxItems", json.dumps(schema))
+        self.assertNotIn("maxItems", schema["properties"]["highlights"])
+        self.assertNotIn(
+            "maxItems", schema["$defs"]["Highlight"]["properties"]["pull_requests"]
+        )
 
     def test_array_limits_still_apply_locally(self):
         highlight = COPY["highlights"][0]
@@ -735,39 +871,48 @@ class AnthropicTests(unittest.TestCase):
         os.environ["RELEASE_NEWS_MODEL"] = ""
         news.write_copy(CORE, NOTES)
         self.assertEqual(
-            self.post.call_args.kwargs["json"]["model"], news.DEFAULT_MODEL
+            json.loads(self.send.call_args.args[0].content)["model"], news.DEFAULT_MODEL
         )
 
     def test_configured_claude_model(self):
         os.environ["RELEASE_NEWS_MODEL"] = "claude-sonnet-4-6"
         _, model = news.write_copy(CORE, NOTES)
         self.assertEqual(model, "claude-sonnet-4-6")
-        self.assertEqual(self.post.call_args.kwargs["json"]["model"], model)
+        self.assertEqual(
+            json.loads(self.send.call_args.args[0].content)["model"], model
+        )
 
     def test_invalid_model_fails_before_request(self):
         os.environ["RELEASE_NEWS_MODEL"] = "vendor/model"
         with self.assertRaisesRegex(ValueError, "RELEASE_NEWS_MODEL"):
             news.write_copy(CORE, NOTES)
-        self.post.assert_not_called()
+        self.send.assert_not_called()
 
     def test_missing_key_fails_before_request(self):
         del os.environ["ANTHROPIC_API_KEY"]
         with self.assertRaisesRegex(ValueError, "ANTHROPIC_API_KEY"):
             news.write_copy(CORE, NOTES)
-        self.post.assert_not_called()
+        self.send.assert_not_called()
 
     def test_timeout_stops_after_one_request(self):
-        self.post.side_effect = requests.Timeout()
-        with self.assertRaises(requests.Timeout):
+        self.send.side_effect = httpx2.ReadTimeout("timeout")
+        with self.assertRaises(anthropic.APITimeoutError):
             news.write_copy(CORE, NOTES)
-        self.post.assert_called_once()
+        self.send.assert_called_once()
 
     def test_http_error_stops_before_parsing_a_draft(self):
-        self.post.return_value.raise_for_status.side_effect = requests.HTTPError()
-        with self.assertRaises(requests.HTTPError):
+        self.send.side_effect = [httpx2.Response(503, json={"error": "unavailable"})]
+        with self.assertRaises(anthropic.APIStatusError):
             news.write_copy(CORE, NOTES)
-        self.post.assert_called_once()
-        self.post.return_value.json.assert_not_called()
+        self.send.assert_called_once()
+
+    def test_redirect_is_not_followed(self):
+        self.send.side_effect = [
+            httpx2.Response(307, headers={"location": "https://example.org/"})
+        ]
+        with self.assertRaises(anthropic.APIStatusError):
+            news.write_copy(CORE, NOTES)
+        self.send.assert_called_once()
 
     def test_invalid_draft_stops_after_one_request(self):
         wrong = json.dumps(
