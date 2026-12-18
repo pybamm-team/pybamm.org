@@ -22,11 +22,15 @@ terminology. Avoid packing several clauses into one sentence. Preserve
 the scope, units and exceptions of each claim. Explain unfamiliar terms.
 Never invent examples, performance gains or migration advice.
 
-- Write a one-sentence RSS summary starting with "PyBaMM " and the exact
-  version, within 200 characters. Address the reader as "you" in a separate
-  introduction of one or two sentences. Mention only topics covered below.
-  Keep the summary, introduction and headings in plain language without
-  backticks or API names.
+- Start both the title and RSS summary with "PyBaMM " and the exact
+  version. Make PyBaMM the subject of a natural headline, using a verb
+  like "adds", "lets you" or "fixes". Describe just the first highlight
+  in terms of what readers can do or which results change. Keep the whole
+  title within 75 characters. Skip release boilerplate and end punctuation.
+- Write a one-sentence RSS summary within 200 characters. Address the
+  reader as "you" in a separate introduction of one or two sentences.
+  Mention only topics covered below. Keep the title, summary, introduction
+  and headings in plain language without backticks or API names.
 - Base each paragraph on one PR. If a second PR is essential, cite it too.
   Put the numbers from /pull/ links only in its pull_requests array.
   The site credits each cited author for the paragraph. Never cite issues.
@@ -35,6 +39,7 @@ Never invent examples, performance gains or migration advice.
   cited entries. Preserve the full namespace. Omit arguments and parentheses.
   Put an option and its value in separate spans unless copying a Boolean
   keyword exactly. Omit expressions and code blocks.
-- Keep each string on one line. Omit links, HTML, hash signs, square
-  brackets, asterisks and vertical bars. The site supplies the title,
+  Keep package extras intact, including square brackets, in inline code.
+- Keep each string on one line. Omit links, HTML, hash signs, asterisks,
+  vertical bars and square brackets outside code. The site supplies the
   publication date, bylines and acknowledgements.

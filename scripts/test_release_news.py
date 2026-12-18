@@ -35,6 +35,7 @@ LOG = f"""<!-- towncrier release notes start -->
 - Earlier version. ([#123]({news.PROJECT}/pull/123))
 """
 COPY = {
+    "title": "PyBaMM 26.7.1.0 restores the previous voltage default",
     "summary": "PyBaMM 26.7.1.0 restores a voltage default.",
     "introduction": "We have changed the default treatment of voltage.",
     "highlights": [
@@ -163,6 +164,9 @@ class ReleaseTests(unittest.TestCase):
         fields = yaml.safe_load(text.split("---")[1])
         self.assertEqual(fields["date"], date(2026, 7, 22))
         self.assertEqual(fields["releaseTag"], TAG)
+        self.assertEqual(
+            fields["title"], "PyBaMM 26.7.1.0 restores the previous voltage default"
+        )
         self.assertIn("[example](https://github.com/example)", text)
         self.assertIn('/blob/{{% param "releaseTag" %}}/CHANGELOG.md', text)
         self.assertIn("/pull/5670", body.read_text())
@@ -188,8 +192,37 @@ class ReleaseTests(unittest.TestCase):
         ]
         with redirect_stdout(io.StringIO()) as output:
             news.draft(tag, preview=True)
-        self.assertIn("title: PyBaMM 25.12 has been released!", output.getvalue())
+        fields = yaml.safe_load(output.getvalue().split("---")[1])
+        self.assertEqual(
+            fields["title"], "PyBaMM 25.12 restores the previous voltage default"
+        )
         self.assertFalse(list(self.news.rglob("*.md")))
+
+    def test_title_is_plain_and_starts_with_the_right_version(self):
+        for title in (
+            "",
+            "PyBaMM 26.7.1.0",
+            "PyBaMM 26.7.1.1 changes voltage handling",
+            "PyBaMM 26.7.1.0 adds " + "x" * 55,
+            "PyBaMM 26.7.1.0 has been released!",
+            "PyBaMM 26.7.1.0 updates `voltage as a state`",
+            "PyBaMM 26.7.1.0 adds a feature\ndraft: true",
+            "PyBaMM 26.7.1.0 adds {{% param version %}}",
+        ):
+            with (
+                self.subTest(title=title),
+                self.assertRaisesRegex(ValueError, "[Tt]itle"),
+            ):
+                self.copy.return_value = json.dumps(COPY | {"title": title})
+                news.write_copy("26.7.1.0", NOTES)
+
+    def test_title_preserves_quoted_text_in_front_matter(self):
+        title = 'PyBaMM 26.7.1.0 changes the "voltage as a state" option'
+        self.copy.return_value = json.dumps(COPY | {"title": title})
+        article, _ = news.write_copy("26.7.1.0", NOTES)
+        text = news.render(TAG, date(2026, 7, 22), article, {5670: "example"})
+        fields = yaml.safe_load(text.split("---")[1])
+        self.assertEqual(fields["title"], title)
 
     def test_bad_source_or_credit_cannot_create_an_article(self):
         self.github.side_effect = [release(), LOG.replace(TAG, "other")]
@@ -268,6 +301,13 @@ class ReleaseTests(unittest.TestCase):
         ):
             with self.subTest(span=span), self.assertRaises(ValueError):
                 news.check_text(f"Use `{span}`.", 100, sources=source)
+
+    def test_package_extras_must_be_copied_in_full(self):
+        source = "Included in `pybamm[all]`."
+        news.check_text("Install `pybamm[all]`.", 100, sources=source)
+        for span in ("all", "pybamm[fem]"):
+            with self.subTest(span=span), self.assertRaises(ValueError):
+                news.check_text(f"Install `{span}`.", 100, sources=source)
 
     def test_boolean_options_must_match_the_cited_entry(self):
         source = "Use `strict=True`. Do not use `strict=check()` or `strict=1`."
@@ -438,7 +478,9 @@ class OpenRouterTests(unittest.TestCase):
         self.post.assert_called_once()
 
     def test_invalid_draft_stops_after_one_request(self):
-        wrong = json.dumps(COPY).replace("26.7.1.0", "26.7.0.0")
+        wrong = json.dumps(
+            COPY | {"summary": "PyBaMM 26.7.0.0 changes voltage handling."}
+        )
         with patch.object(news, "completion", return_value=wrong) as call:
             with self.assertRaisesRegex(ValueError, "release version"):
                 news.write_copy("26.7.1.0", NOTES)

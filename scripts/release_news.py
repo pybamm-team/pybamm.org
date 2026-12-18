@@ -149,6 +149,7 @@ class Highlight(BaseModel):
 
 class Article(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
+    title: str
     summary: str
     introduction: str
     highlights: list[Highlight] = Field(min_length=1, max_length=4)
@@ -223,8 +224,11 @@ def completion(model, version, notes):
 def write_copy(version, notes):
     model = os.getenv("RELEASE_NEWS_MODEL") or DEFAULT_MODEL
     article = Article.model_validate_json(completion(model, version, notes))
-    if not article.summary.startswith(f"PyBaMM {version} "):
-        raise ValueError("Summary must start with PyBaMM and the release version")
+    prefix = f"PyBaMM {version} "
+    if not article.title.startswith(prefix) or not article.summary.startswith(prefix):
+        raise ValueError(
+            "Title and summary must start with PyBaMM and the release version"
+        )
     validate(article, notes)
     return article, model
 
@@ -281,6 +285,9 @@ def change_sources(notes):
 
 
 def validate(article, notes):
+    check_text(article.title, 75, field="title")
+    if article.title.endswith((".", "!", "?")):
+        raise ValueError("Omit end punctuation in the title")
     check_text(article.summary, 200, field="summary")
     check_text(article.introduction, 600, field="introduction")
     entries, breaking = change_sources(notes)
@@ -305,11 +312,11 @@ def author(number):
     return login
 
 
-def render(tag, version, day, article, authors):
+def render(tag, day, article, authors):
     lines = [
         "---",
         f"releaseTag: {tag}",
-        f"title: PyBaMM {version} has been released!",
+        f"title: {json.dumps(article.title, ensure_ascii=False)}",
         f"date: {day}",
         f"summary: {json.dumps(article.summary, ensure_ascii=False)}",
         "shortcutDepth: 1",
@@ -350,6 +357,7 @@ def review_notes(tag, article, authors, model):
         ),
         "",
         (
+            "Check the headline against the first highlight and its sources. "
             "Read each highlight without the API names. Is it clear what a modeller "
             "can do or which results might change? Combine overlapping topics and "
             "cut details that belong in the changelog."
@@ -386,7 +394,7 @@ def draft(tag, *, preview=False, pr_body=None):
     article, model = write_copy(version, notes)
     numbers = {n for h in article.highlights for n in h.pull_requests}
     authors = {n: author(n) for n in sorted(numbers)}
-    post = render(tag, version, day, article, authors)
+    post = render(tag, day, article, authors)
     if preview:
         print(post, end="")
         return
