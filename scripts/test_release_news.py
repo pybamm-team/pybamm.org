@@ -247,10 +247,32 @@ class ReleaseTests(unittest.TestCase):
             with self.subTest(span=span), self.assertRaises(ValueError):
                 news.check_text(f"Use `{span}`.", 100, sources=source)
 
-    def test_method_name_can_omit_empty_parentheses_without_losing_its_namespace(self):
-        source = "Use `Simulation.build()` to build the simulation."
+    def test_can_quote_option_and_value_separately_from_a_setting(self):
+        source = 'To restore the old default pass `"heat of mixing": "false"`.'
+        news.check_text('Set `"heat of mixing"` to `"false"`.', 100, sources=source)
+        for span in ('"heat of mixing": "false"', '"true"', '"mixing"'):
+            with self.subTest(span=span), self.assertRaises(ValueError):
+                news.check_text(f"Use `{span}`.", 100, sources=source)
+
+    def test_method_names_keep_their_namespace_and_omit_arguments(self):
+        source = "Use `Simulation.build()` or `pybamm.BaseModel.from_json(old_file).to_json(new_file)`."
         news.check_text("Use `Simulation.build`.", 100, sources=source)
-        for span in ("build", "Simulation.build()", "Other.build"):
+        news.check_text("Use `pybamm.BaseModel.from_json`.", 100, sources=source)
+        for span in (
+            "build",
+            "Simulation.build()",
+            "Other.build",
+            "old_file",
+            "from_json",
+            "pybamm.BaseModel.from_json(old_file)",
+        ):
+            with self.subTest(span=span), self.assertRaises(ValueError):
+                news.check_text(f"Use `{span}`.", 100, sources=source)
+
+    def test_boolean_options_must_match_the_cited_entry(self):
+        source = "Use `strict=True`. Do not use `strict=check()` or `strict=1`."
+        news.check_text("Use `strict=True`.", 100, sources=source)
+        for span in ("strict=False", "strict=check()", "strict=1", "other=True"):
             with self.subTest(span=span), self.assertRaises(ValueError):
                 news.check_text(f"Use `{span}`.", 100, sources=source)
 
@@ -363,12 +385,20 @@ class OpenRouterTests(unittest.TestCase):
         payload = call.kwargs["json"]
         self.assertEqual(payload["model"], model)
         self.assertEqual(payload["max_tokens"], 6000)
+        self.assertEqual(payload["reasoning"], {"effort": "low"})
         self.assertEqual(
             payload["provider"]["max_price"],
             {"prompt": 0.034, "completion": 0.55, "request": 0},
         )
         self.assertTrue(payload["provider"]["require_parameters"])
         self.assertTrue(payload["response_format"]["json_schema"]["strict"])
+
+    def test_schema_limits_highlights_and_sourced_prs(self):
+        schema = news.Article.model_json_schema()
+        highlights = schema["properties"]["highlights"]
+        citations = schema["$defs"]["Highlight"]["properties"]["pull_requests"]
+        self.assertEqual((highlights["minItems"], highlights["maxItems"]), (1, 4))
+        self.assertEqual((citations["minItems"], citations["maxItems"]), (1, 3))
 
     def test_empty_actions_variable_uses_the_default_model(self):
         os.environ["RELEASE_NEWS_MODEL"] = ""
@@ -385,6 +415,7 @@ class OpenRouterTests(unittest.TestCase):
                 self.assertEqual(chosen, model)
                 payload = self.post.call_args.kwargs["json"]
                 self.assertEqual(payload["model"], model)
+                self.assertNotIn("reasoning", payload)
                 self.assertEqual(
                     payload["provider"]["max_price"],
                     {"prompt": 0, "completion": 0, "request": 0},
