@@ -77,7 +77,7 @@ This list contains issues and pull requests that are both specific to and not sp
 - ([pybamm-team/PyBaMM #3146](https://github.com/pybamm-team/PyBaMM/issues/3146))                         Make jax, jaxlib, and scikits.odes "extra requires" in setup.py
 - ([pybamm-team/PyBaMM #3124](https://github.com/pybamm-team/PyBaMM/issues/3124))                         [Bug]: benchmarks are failing
 - ([pybamm-team/PyBaMM #3048](https://github.com/pybamm-team/PyBaMM/issues/3048))                         Improve the nox CI
-- ([pybamm-team/BPX    #38](https://github.com/pybamm-team/BPX/issues/38))                                  Migrate to Pydantic>2
+- ([pybamm-team/BPX    #38](https://github.com/FaradayInstitution/BPX/issues/38))                                  Migrate to Pydantic>2
 - ([pybamm-team/PyBaMM #3049](https://github.com/pybamm-team/PyBaMM/issues/3049))                         Migrate or conjugate pyproject.toml with setup.py
 
 
@@ -101,8 +101,8 @@ This list contains issues and pull requests that are both specific to and not sp
 - ([pybamm-team/PyBaMM #3235](https://github.com/pybamm-team/PyBaMM/pull/3235))                         Clean up installation guides
 - ([pybamm-team/PyBaMM #3106](https://github.com/pybamm-team/PyBaMM/pull/3106))                         Add max_step arg in basesolver (draft)
 - ([pybamm-team/PyBaMM #3053](https://github.com/pybamm-team/PyBaMM/pull/3053))                         Add pyproject.toml to the project  (draft)
-- ([pybamm-team/BPX      #39](https://github.com/pybamm-team/BPX/pull/39))                                Migrate to Pydantic>2 (draft)
-- ([pybamm-team/BPX      #35](https://github.com/pybamm-team/BPX/pull/35))                                Temporarily pin pydantic<2 to fix PyBaMM build
+- ([pybamm-team/BPX      #39](https://github.com/FaradayInstitution/BPX/pull/39))                                Migrate to Pydantic>2 (draft)
+- ([pybamm-team/BPX      #35](https://github.com/FaradayInstitution/BPX/pull/35))                                Temporarily pin pydantic<2 to fix PyBaMM build
 
 ## 🔮 Future work
 

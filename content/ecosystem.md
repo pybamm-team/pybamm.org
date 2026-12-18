@@ -1,6 +1,6 @@
 ---
 title: PyBaMM ecosystem
-summary: Explore battery modelling tools for PyBaMM, including liionpack, pybamm-eis, PyBOP and ionworks.pybamm.
+summary: Explore battery modelling tools for PyBaMM, including pybamm-model-zoo, liionpack, PyBOP and ionworks.pybamm.
 shortcutDepth: 1
 ---
 
@@ -46,6 +46,11 @@ footer = '''
 >}}
 {{< button
     style="light"
+    label="Source"
+    link="https://github.com/pybamm-team/PyBaMM/tree/main/packages/pybamm-model-zoo"
+>}}
+{{< button
+    style="light"
     label="Policy"
     link="/model-zoo-policy/"
 >}}
@@ -69,27 +74,6 @@ footer = '''
     style="light"
     label="Source"
     link="https://github.com/pybamm-team/liionpack"
->}}
-</div>
-'''
-
-[[item]]
-type = 'card'
-title = 'pybamm-eis'
-body = '''
-Electrochemical impedance spectroscopy (EIS) simulations with PyBaMM models.
-'''
-footer = '''
-<div class="custom-flex-btns">
-{{< button
-    style="dark"
-    label="Docs"
-    link="https://pybamm-eis.readthedocs.io/"
->}}
-{{< button
-    style="light"
-    label="Source"
-    link="https://github.com/pybamm-team/pybamm-eis"
 >}}
 </div>
 '''

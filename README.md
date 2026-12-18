@@ -1,73 +1,65 @@
 # pybamm.org
 
 [![Netlify](https://api.netlify.com/api/v1/badges/c4c60d47-1de1-4d0a-8a25-726d3cf100c8/deploy-status)](https://app.netlify.com/sites/pybamm-developer-preview/deploys)
-[![Links](https://github.com/pybamm-team/pybamm.org/actions/workflows/links.yml/badge.svg)](https://github.com/pybamm-team/pybamm.org/actions/workflows/links.yml)
+[![Build and checks](https://github.com/pybamm-team/pybamm.org/actions/workflows/links.yml/badge.svg)](https://github.com/pybamm-team/pybamm.org/actions/workflows/links.yml)
 [![pre-commit.ci](https://results.pre-commit.ci/badge/github/pybamm-team/pybamm.org/main.svg)](https://results.pre-commit.ci/latest/github/pybamm-team/pybamm.org/main)
 
 Source code for [pybamm.org](https://pybamm.org), released under the
 BSD-3-Clause License.
 
+## Build and preview
 
-## Steps to contribute
+Install [Hugo](https://gohugo.io/installation/), Python 3.11 or later,
+[Nox](https://nox.thea.codes/), and Node.js with npm. Use the versions in
+[netlify.toml](netlify.toml) to reproduce deployment. The build uses plain CSS
+and needs no Sass compiler.
 
-1. Fork this repository
-2. Install the extended version of Hugo from [https://gohugo.io/installation/](https://gohugo.io/installation/)
-   and [`dart-sass`](https://sass-lang.com/dart-sass/) and add them to your `PATH`
-3. Clone your forked repository and add the theme repository as a submodule,
-   from [https://github.com/scientific-python/scientific-python-hugo-theme](https://github.com/scientific-python/scientific-python-hugo-theme). You
-   may update the submodule and pull the latest changes with
-
-```bash
-git submodule update --init --recursive
-```
-
-or clone directly with
-
-```bash
+```sh
 git clone --recurse-submodules https://github.com/pybamm-team/pybamm.org.git
-```
-
-4. Create pages and run the server locally with
-
-```bash
+cd pybamm.org
 nox
 ```
 
-or alternatively
+The default Nox session runs the production build and starts the development
+server. To run the same checks as Netlify without starting a server, use
+`nox -s build`. This clears the generated `public/` directory, initialises the
+theme if needed, runs Hugo, indexes the pages with Pagefind and checks the
+output. Network access is needed to fetch uncached upstream documents and
+dependencies.
 
-```bash
-nox -s html
-nox -s serve
+While editing, use `nox -s serve` for fast rendering or `nox -s serve-dev` for
+a complete render on each edit. Hugo does not update the search index on
+edits. Stop the server and rerun `nox` to refresh it. Without a previously
+built index the local preview hides the search button.
+
+### Checks
+
+- `python scripts/check_site.py` checks the built pages, links and fragments,
+  redirect destinations, permanent report URLs, policies, releases, videos and feeds.
+- `python scripts/test_upstream.py` uses local Markdown fixtures to check that
+  Hugo rejects malformed release headings and empty policy sections.
+- `nox -s build` runs `node scripts/check_search.mjs --index-only` to check that
+  Pagefind returns readable results and excludes the 404 page. CI also runs
+  `node scripts/check_search.mjs` to check the top three results for representative
+  queries. A change in ranking alone cannot block a Netlify deploy.
+- CI uses Lychee to check local links in `README.md` and `llms.txt`, then
+  external links across the site, including archived projects. It also tests
+  both colour schemes and viewport sizes in Chromium with third-party requests blocked.
+  To repeat the browser checks after a build, run
+
+```sh
+npm install --no-save --package-lock=false playwright@1.66.0
+npx playwright install --only-shell chromium
+node scripts/check_browser.cjs
 ```
 
-In development mode, run the server with
+Install [prek](https://github.com/j178/prek) and run `prek install` to check
+changes before each commit. Use `prek --all-files` or `nox -s lint` for the
+whole repository.
 
-```bash
-nox -s html
-nox -s serve-dev
-```
+## Teams
 
-You may use `nox -s clean` to clean up build artefacts.
-
-5. Before committing your changes, install [`prek`](https://github.com/j178/prek),
-   update the hooks, and run with
-
-```bash
-pip install prek
-prek install
-```
-
-to ensure that there are no style errors before committing your changes. The
-current hooks provide support for checking spelling errors and typos, Markdown
-style, and common file-based issues.
-
-Rather than just the files changed due to a commit, you may run the hooks on
-all files using the `prek -a`/`prek --all-files` command.
-
-You may use a shorthand `nox -s lint` to do the same, though you'll need to
-install `prek` manually separately.
-
-6. To generate the teams page, run
+To regenerate the Teams page, run
 
 ```bash
 nox -s teams
@@ -87,8 +79,9 @@ and commit them with the roster changes.
 
 Alternatively, the teams page can be generated via a pull request by manually triggering the `teams.yml` workflow.
 
-7. To add a news item, create a new `.md` file in `content/news/YYYY/MM/DD/` with the
-   following YAML frontmatter
+## News and feeds
+
+To add an item in `content/news/YYYY/MM/DD/`, give the Markdown file this front matter.
 
 ```markdown
 ---
@@ -98,7 +91,52 @@ summary: "Summary of the news item"
 ---
 ```
 
-News items appear on the News page. The homepage links to the latest PyBaMM release on PyPI. If the lookup fails, it still links to the release notes. The daily rebuild workflow uses the Netlify build hook in the `NETLIFY_BUILD_HOOK` repository secret.
+Dated news items appear on News and in both RSS feeds. For a release story,
+set `releaseTag` to the exact Git tag and follow the [25.10 example](content/news/2025/10/29/pybamm-25.10.md)
+to link its versioned changelog. Preserve old URLs and add an update linking
+to current information when registration or applications close. To include a
+guide in the root feed, give it an explicit `date` and `feed: true`.
+
+## Job listings
+
+Add approved listings to [data/jobs.yaml](data/jobs.yaml), replacing the empty
+list with entries like this example.
+
+```yaml
+- title: Research software engineer
+  employer: Example University
+  location: Oxford, UK
+  url: https://example.org/jobs/123
+  posted: "2026-11-01"
+  closes: "2026-12-15"
+```
+
+Use calendar dates in UTC. The build shows a role from the posting date
+through the optional closing date, for at most 90 days including the posting
+day. After the final listing expires the board shows an empty state. Set fees
+and the shared payment link in `params.jobs` in `config.yaml`. The daily Netlify
+build refreshes these time-dependent pages when the hook is configured.
+
+## Upstream content
+
+The [upstream Markdown partial](layouts/partials/upstream-markdown.html)
+fetches directly from the main branch of PyBaMM. Hugo caches responses for
+one hour. `external-content-simple` renders the Code of Conduct, release policy
+and model zoo policy. Its arguments are the upstream path and a required
+heading. The local page supplies the title. `external-pybamm-changelog-content`
+renders the requested number of recent releases from CHANGELOG.md.
+
+The build fails if a document or required section is missing or empty, or if
+a release heading changes format. Check the source file and its headings before changing
+the template or the corresponding checks. Netlify keeps the previous deploy
+when a new build fails. The optional PyPI lookup on the homepage falls back
+to a release notes link. Hugo also fetches the PyBaMM star count from GitHub
+at build time. If the API is unavailable the navigation keeps the plain
+GitHub link. To refresh the site between merges, the daily
+workflow uses the Netlify build hook in the `NETLIFY_BUILD_HOOK` repository secret.
+
+Edit [data/publications.yaml](data/publications.yaml) to update the selected
+papers on the citation page.
 
 ## Homepage and browser model
 
@@ -161,21 +199,32 @@ reopen it from the footer. The draft should still be there. The dialog also
 provides a direct link for browsers that block third-party frames. If the chat's
 host cannot be reached, the dialog says so and points to that link.
 
-## Theme
+## Layout and assets
 
-The site uses the
-[Scientific Python Hugo theme](https://github.com/scientific-python/scientific-python-hugo-theme),
-pinned as a submodule. It replaces most of the theme's templates in `layouts/`,
-and `assets/js/shortcuts.js` and `assets/js/copy-code-blocks.js` replace the
-theme scripts of the same name. It still relies on these theme internals, so
-check them before updating the submodule:
+[The base template](layouts/_default/baseof.html) sets the colour scheme
+before rendering and lists the files in the shared stylesheet. Add shared
+styles in `assets/css/` and import browser code from [site.js](assets/js/site.js).
+Hugo fingerprints both bundles. The [navigation template](layouts/partials/navbar.html)
+inlines [navigation.js](assets/js/navigation.js) so the mobile menu starts
+collapsed before the shared script loads. With JavaScript disabled, the links
+remain visible. The homepage and battery modelling guide
+load their own additional styles and scripts from `assets/workbench/`.
+Pagefind loads on the first search, using the index built by Nox.
 
-- `baseof.html`: the page skeleton and the `title` and `main` blocks.
-- `partials/css.html`: compiles the theme styles and every file in `assets/css/`.
-- `assets/js/00_dark.js`: sets `data-theme`, which selects the light or dark colours.
-- `assets/js/search.js`: opens the Pagefind dialog from `#search-button` and ⌘K or Ctrl+K.
-- `partials/svg-icon.html`: the footer's social icons.
-- Shortcodes used in content, such as `admonition`, `grid`, `button` and `include-html`.
+Edit the partner descriptions and logo widths in [About](content/about/index.md).
+Keep original logos in `static/images/logos/`. The [About template](layouts/_default/about.html)
+serves SVGs directly and scales PNGs for high-density displays. The widths
+are in CSS pixels and the [page styles](assets/css/about.css) constrain them
+on narrow screens.
+
+The [Scientific Python Hugo theme](https://github.com/scientific-python/scientific-python-hugo-theme)
+is pinned as a submodule. Check these dependencies before changing its revision.
+
+- The shared CSS uses the theme's Chroma syntax highlighting palette.
+- The footer uses the SVG icons and the site uses the analytics partial.
+- The `admonition`, `grid`, `button`, `figure` and `include-html` shortcodes
+  supply markup styled in `assets/css/articles.css`. Pages that need the
+  theme's MathJax detection can opt in with `math: true`.
 
 ## Fonts
 
@@ -186,21 +235,6 @@ The site uses the Latin variable weight file from `@fontsource-variable/inter`
 
 The website is built using the [Hugo](https://gohugo.io) static site generator
 and is hosted on [Netlify](https://pybamm-developer-preview.netlify.app/).
-
-## Style guidelines (shortcodes, content, etc.)
-
-Some shortcodes for adding general-purpose buttons and links are available in `layouts/shortcodes/` and can be used as follows:
-
-```markdown
-{{< name-of-shortcode shortcode-parameters >}}
-```
-
-2. There are also special shortcodes: `external-pybamm-changelog-content` and `external-content-simple` to avoid truncated data from the GitHub API v.s. what is served by the raw GitHub CDN URLs. They are used only for the Code of Conduct and the CHANGELOG pages, respectively. We use [the GitHack CDN](https://raw.githack.com/) to serve the contents for these pages. The content is stored in the main PyBaMM repository on GitHub and is automatically updated when the file in the repository is changed. The title MUST be present in the frontmatter, since Hugo has to use it at build time, not runtime.
-
-3. Use `assets/css/` for shared styles. Hugo loads these styles after the theme's CSS.
-   For layout specific to the homepage, edit `assets/workbench/home.css`.
-
-For more information, please refer to the [Hugo documentation](https://gohugo.io/documentation/) and the [Scientific Python Hugo theme guides](https://theme.scientific-python.org/shortcodes/).
 
 ## Analytics
 

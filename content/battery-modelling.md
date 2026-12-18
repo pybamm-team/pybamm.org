@@ -2,6 +2,8 @@
 title: What is battery modelling?
 seoTitle: "Battery modelling and simulation in Python | PyBaMM"
 summary: Learn how battery models predict voltage and usable capacity. Compare equivalent circuit and electrochemical models for a lithium-ion cell with PyBaMM.
+feed: true
+date: 2026-12-13
 lastmod: 2026-12-13
 shortcutDepth: 1
 subtitle: Battery modelling uses equations to describe how a battery charges, discharges and ages. A simulation solves those equations to predict how the voltage or temperature will change under a particular load.

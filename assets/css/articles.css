@@ -181,13 +181,23 @@
   color: var(--ink);
   font-weight: 600;
 }
+/* Keep the Since column readable beside long method names. */
+#common-updates-to-older-code + table :is(th, td):last-child {
+  min-width: 5em;
+  white-space: nowrap;
+}
 .article :not(pre) > code {
+  padding: 0.1rem 0.25rem;
+  background: var(--wash);
+  color: var(--blue);
+  font-size: 0.875em;
   border: 0;
   border-radius: 2px;
   overflow-wrap: anywhere;
   white-space: normal;
 }
 .article div.highlight {
+  display: flex;
   flex-direction: row;
   align-items: start;
   margin: 1rem 0 1.5rem;
@@ -208,6 +218,7 @@
   color: inherit;
 }
 .article div.highlight .copy-code {
+  border: 0;
   flex: none;
   padding: 1rem 0.9rem;
   font:
@@ -219,14 +230,10 @@
   text-underline-offset: 0.22em;
   cursor: pointer;
 }
-.article div.highlight .copy-code::after,
-.article div.highlight .copy-code:hover::before {
-  content: none;
-}
 .article div.admonition {
   background: var(--wash);
-  box-shadow: none;
-  border-radius: 0;
+  margin-block: 1.5rem;
+  border-left: 4px solid var(--blue);
   padding: 1.1rem 1.25rem;
 }
 .article div.admonition > .admonition-title {
@@ -235,9 +242,34 @@
   padding: 0;
   font-weight: 620;
 }
-.article div.admonition > .admonition-title::after,
 .article div.admonition p:empty {
   display: none;
+}
+.article .admonition p:last-of-type {
+  margin-bottom: 0;
+}
+.article .admonition.important {
+  border-color: var(--mark);
+}
+.article blockquote {
+  margin: 1.5rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--blue);
+}
+.article hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin-block: 2rem;
+}
+.content-container figure:not(.chart) {
+  margin-inline: auto;
+  background: white;
+  padding: 15px;
+  text-align: center;
+}
+.content-container figure:not(.chart) figcaption p {
+  color: #182d3e;
+  margin: 0;
 }
 .article :is(img, iframe, video) {
   max-width: 100%;
@@ -245,15 +277,38 @@
 .article img {
   height: auto;
 }
-#main .sd-card {
-  box-shadow: none !important;
-  border-radius: 0;
-  border-color: var(--line);
-  background: var(--paper);
+/* The grid and button shortcodes render these classes on Ecosystem. */
+.article .sd-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+.article .sd-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--line);
+}
+.article .sd-card-title {
+  color: var(--ink);
+  font-weight: 650;
+  margin-bottom: 0.4rem;
+}
+.article .sd-card-body {
+  flex: 1;
+  padding: 1rem;
+  color: var(--sub);
 }
 .article .sd-card-footer {
-  background: none;
-  border-color: var(--line);
+  border-top: 1px solid var(--line);
+  padding: 0.65rem 1rem;
+}
+.article .content-container > .publications {
+  padding: 0;
+  list-style: none;
+}
+.article .publications li + li {
+  margin-top: 1.2rem;
 }
 .custom-flex-btns {
   display: flex;
@@ -264,13 +319,10 @@
 .custom-flex-btns p {
   margin: 0;
 }
-.custom-flex-btns a .sd-btn {
+.custom-flex-btns a {
   font-size: 0.9rem;
   font-weight: 550;
   padding: 0.25rem 0;
-  border: 0 !important;
-  color: inherit !important;
-  background: none !important;
   text-decoration: underline;
   text-underline-offset: 0.22em;
 }
@@ -363,6 +415,7 @@
     display: block;
   }
   .article div.highlight .copy-code {
+  border: 0;
     align-self: end;
     padding: 0.65rem 0.75rem;
   }

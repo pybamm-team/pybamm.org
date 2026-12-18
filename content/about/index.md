@@ -1,160 +1,71 @@
 ---
-title: "About PyBaMM"
-shortcutDepth: 3
-summary: "PyBaMM (Python Battery Mathematical Modelling) is an open-source battery simulation package written in Python."
+title: About PyBaMM
+layout: about
+summary: PyBaMM (Python Battery Mathematical Modelling) is an open-source Python package for simulating how batteries behave.
+intro: >-
+  Researchers and engineers use PyBaMM to share models, parameter sets and experiments.
+  With the built-in solvers, you can test how changing a charging protocol affects a cell’s voltage,
+  temperature and lifetime.
+partners:
+  - title: PyBaMM and Ionworks
+    logo: ionworks-logo.png
+    width: 188
+    description: >-
+      Members of the PyBaMM core team founded [Ionworks](https://ionworks.com/), where several
+      [maintainers](/teams/#maintainers) work. Ionworks offers commercial support and custom development,
+      publishes [open-source tools](/ecosystem/#ionworks-open-source-tools) and hosts
+      [Ask PyBaMM]({{% param "ask.url" %}}).
+  - title: Oxford Research Software Engineering Group
+    id: the-oxford-research-software-engineering-group
+    logo: 2024_oxrse_rectangle.svg
+    width: 192
+    description: >-
+      The University of Oxford’s [research software engineers](https://www.rse.ox.ac.uk/) have worked on
+      PyBaMM since the project began. The Faraday Institution funds their development work.
+      [Contact OxRSE](https://www.rse.ox.ac.uk/contact) about support for your research.
+  - title: The Faraday Institution
+    logo: faraday-logo.png
+    width: 194
+    description: >-
+      [The Faraday Institution](https://www.faraday.ac.uk/tools/) funds researchers at universities
+      across the UK to develop PyBaMM through its [Multi-Scale Modelling project](https://batterymodel.co.uk/).
+  - title: NumFOCUS
+    logo: NumFOCUS_sponsored_project_logo.svg
+    width: 182
+    description: >-
+      [NumFOCUS](https://numfocus.org/project/pybamm) has been PyBaMM’s fiscal sponsor since 2022.
+      The US 501(c)(3) nonprofit supports open scientific computing and accepts [donations for PyBaMM](/donate/).
+supporters:
+  - { name: University of Oxford, logo: university_of_oxford.svg, width: 156 }
+  - { name: University of Michigan, logo: university_of_michigan.svg, width: 164 }
+  - { name: Carnegie Mellon University, logo: carnegie_mellon_university.svg, width: 186 }
+  - { name: Imperial College London, logo: imperial_college_london.png, width: 140 }
+  - { name: University of Warwick, logo: university_of_warwick.png, width: 104 }
+  - { name: University College London, logo: university_college_london.svg, width: 130 }
+  - { name: Lilium GmbH, logo: lilium.png, width: 166 }
+  - { name: Sila Nanotechnologies, logo: sila.png, width: 94 }
 ---
 
-{{< buttons/github-star >}}{{< buttons/github-fork >}}
-
-PyBaMM (Python Battery Mathematical Modelling) is an open-source battery simulation package written in Python. Our mission is to accelerate battery modelling research by providing open-source tools for multi-institutional, interdisciplinary collaboration.
-
-Broadly, PyBaMM consists of
-
-1. A framework for writing and solving systems of differential equations
-2. A library of battery models and parameters, and
-3. Specialized tools for simulating battery-specific experiments and visualizing the results.
-
-Together, these enable flexible model definitions and fast battery simulations, allowing users to explore the effect of different battery designs and modeling assumptions under a variety of operating scenarios.
-
-If you like PyBaMM, please consider starring us on GitHub and spreading the word! You can also fork the repository to add your own models. For information about
-donations and how you can support, please see the [Donate](/donate/) page.
-
-## Institutional Partners
-
-### PyBaMM and Ionworks
-
-Members of the PyBaMM core team founded [Ionworks](https://ionworks.com/), which offers commercial support and custom development. Several [PyBaMM maintainers](/teams/#maintainers) work at Ionworks. Ionworks publishes [open-source tools for PyBaMM](/ecosystem/#ionworks-open-source-tools) and hosts the [Ask PyBaMM](https://ionworks.com/experts/expert/pybamm) assistant on this site.
-
-PyBaMM is an independent open-source project released under the BSD 3-Clause licence. NumFOCUS is its fiscal sponsor. The [governance document](/governance/) explains how contributors and the Steering Council make decisions. [Anyone can contribute](/contribute/).
-
-{{< figure
-  src="/images/logos/ionworks-logo.png"
-  alt="Logo for Ionworks"
-  width=500
-  attributionlink=""
->}}
-
-### The Oxford Research Software Engineering Group
-
-[OxRSE](https://www.rse.ox.ac.uk/) is the central RSE team at the University of Oxford. They have been part of the PyBaMM core development team since its inception and provide on-going software development support,
-funded by the [Faraday Institution](https://faraday.ac.uk/). If you want to know more about how OxRSE can support your research, please [get in touch](https://www.rse.ox.ac.uk/contact).
-
-{{< figure
-  src="/images/logos/2024_oxrse_rectangle.svg"
-  alt="Logo for OxRSE"
-  width=500
-  attributionlink=""
->}}
-
-### The Faraday Institution
-
-The Faraday Institution supports many PyBaMM contributors, who contribute to the project as part of their official duties at universities across the UK.
-
-{{< figure
-  src="/images/logos/faraday-logo.png"
-  alt="Logo for The Faraday Institution"
-  width=500
-  attributionlink=""
-  caption="Logo for The Faraday Institution"
->}}
-
-### NumFOCUS
-
-[NumFOCUS](https://numfocus.org/project/pybamm) has been PyBaMM’s fiscal sponsor since 2022 and accepts [donations to PyBaMM](/donate/). A US 501(c)(3) nonprofit, NumFOCUS promotes open research, data and scientific computing through fiscal sponsorship and community-led education.
-
-{{< figure
-  src="/images/logos/NumFOCUS_sponsored_project_logo.svg"
-  alt="NumFOCUS Logo"
-  width=500
-  attributionlink=""
-  caption="NumFOCUS Logo"
->}}
-
-### Google Summer of Code
-
-Since 2021, the [Google Summer of Code](/gsoc/) programme has provided funding for 11 students to spend a summer working on a PyBaMM project; we are pleased to say that several of these have gone on to become long-time PyBaMM contributors!
-
-### Other partners
-
-We are grateful to the following organizations for supporting PyBaMM's development, either directly through employee/student time or indirectly through financial support:
-
-<div style="display:flex; justify-content:space-around; align-items:center; flex-wrap:wrap">
-
-{{< figure
-  src="/images/logos/university_of_oxford.svg"
-  alt="Logo for the University of Oxford"
-  width=500
-  attributionlink=""
->}}
-
-{{< figure
-  src="/images/logos/university_of_michigan.svg"
-  alt="Logo for the University of Michigan"
-  width=500
-  attributionlink=""
->}}
-
-{{< figure
-  src="/images/logos/carnegie_mellon_university.svg"
-  alt="Logo for Carnegie Mellon University"
-  width=500
-  attributionlink=""
->}}
-
-{{< figure
-  src="/images/logos/imperial_college_london.png"
-  alt="Logo for Imperial College London"
-  width=500
-  attributionlink=""
->}}
-
-{{< figure
-  src="/images/logos/university_of_warwick.png"
-  alt="Logo for the University of Warwick"
-  width=500
-  attributionlink=""
->}}
-
-{{< figure
-  src="/images/logos/university_college_london.svg"
-  alt="Logo for University College London"
-  width=500
-  attributionlink=""
->}}
-
-{{< figure
-  src="/images/logos/lilium.png"
-  alt="Logo for Lilium GmbH"
-  width=500
-  attributionlink=""
->}}
-
-{{< figure
-  src="/images/logos/sila.png"
-  alt="Logo for Sila Nanotechnologies"
-  width=500
-  attributionlink=""
->}}
-
-</div>
-
-To submit a request to add a new organization to this list, please [open an issue](https://github.com/pybamm-team/pybamm.org/issues/new).
-
-## PyBaMM on LinkedIn
-
-Follow us on our [LinkedIn page](https://www.linkedin.com/company/pybamm/) for the latest news and updates. Connect with our community of battery modeling researchers, developers, and industry professionals. Stay informed about new releases, research collaborations, and exciting developments in the world of battery simulation.
-
-<iframe
-  src="https://www.linkedin.com/embed/feed/update/urn:li:activity:7401969814061236224"
-  height="500"
-  width="100%"
-  loading="lazy"
-  style="border: none;"
-  frameborder="0"
-  allowfullscreen=""
-  title="PyBaMM Examples #1: Thermal models">
-</iframe>
+<section>
 
 ## Governance and team
 
-The PyBaMM Steering Council is responsible for the overall direction of the project; for more details, see the [Governance](/governance/) page. The maintainers and maintainer trainees are listed on the [Teams](/teams/) page.
+PyBaMM is an independent project released under the BSD 3-Clause licence. The [Steering Council](/governance/) sets its direction. [Maintainers and trainees](/teams/) review contributions and prepare releases.
+
+[Star PyBaMM](https://github.com/pybamm-team/PyBaMM) or [fork the repository](https://github.com/pybamm-team/PyBaMM/fork) on GitHub.
+
+</section>
+<section>
+
+## Google Summer of Code
+
+Since 2021, [Google Summer of Code](/gsoc/) has funded 11 students to work on PyBaMM. Several have continued contributing after the programme. [Explore their projects](/gsoc/#project-reports).
+
+</section>
+<section>
+
+## PyBaMM on LinkedIn
+
+Follow [PyBaMM on LinkedIn](https://www.linkedin.com/company/pybamm/) for project news and worked examples, including [how to simulate cell temperature with thermal models](https://www.linkedin.com/feed/update/urn:li:activity:7401969814061236224/).
+
+</section>

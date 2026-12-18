@@ -1,8 +1,5 @@
-{{- /* The theme's version, without Font Awesome: the only icons using it are hidden. */ -}}
-{{- $js := collections.Sort (resources.Match "js/*.js") "Name" | resources.Concat "js/bundle.js" -}}
-{{- if not hugo.IsServer }}{{ $js = $js | resources.Minify }}{{ end }}
-<script src="{{ $js.RelPermalink }}"></script>
-<script>setupShortcuts({{ default 2 .Page.Params.shortcutDepth }});</script>
+{{- $js := resources.Get "js/site.js" | js.Build (dict "minify" (not hugo.IsServer)) | fingerprint -}}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
 
 {{- if .Page.Store.Get "hasMermaid" }}
 <script type="module">

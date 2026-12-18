@@ -1,0 +1,68 @@
+{{ define "main" }}
+<main class="site-width about" id="main" tabindex="-1" data-pagefind-body>
+  <header class="about-intro">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p class="lead">{{ .Summary | plainify }}</p>
+      <p>{{ .Params.intro }}</p>
+      <div class="about-links">
+        <a href="{{ "learn/" | relURL }}">Run your first simulation <span aria-hidden="true">→</span></a>
+        <a href="{{ "teams/" | relURL }}">Meet the team <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    {{ partial "cell-layers.html" . }}
+  </header>
+
+  <section class="about-partners" aria-labelledby="institutional-partners">
+    <header>
+      <h2 id="institutional-partners">Institutional partners</h2>
+      <p>PyBaMM is <a href="#governance-and-team">independently governed</a>. Our partners fund research, contribute software and help people use PyBaMM.</p>
+      <a href="{{ "contribute/" | relURL }}">Contribute to PyBaMM <span aria-hidden="true">→</span></a>
+    </header>
+    <div>
+      {{ range .Params.partners }}
+        <section class="partner" id="{{ .id | default (anchorize .title) }}">
+          <div class="partner-logo">
+            {{ template "partner-logo" . }}
+          </div>
+          <div>
+            <h3>{{ .title }}</h3>
+            <p>{{ $.RenderString .description }}</p>
+          </div>
+        </section>
+      {{ end }}
+    </div>
+  </section>
+
+  <section class="about-partners" aria-labelledby="other-partners">
+    <header>
+      <h2 id="other-partners">Other partners</h2>
+      <p>These organisations have supported PyBaMM with funding or time for staff and students to contribute.</p>
+      <a href="https://github.com/pybamm-team/pybamm.org/issues/new">Suggest a partner <span aria-hidden="true">→</span></a>
+    </header>
+    <ul class="partner-grid" role="list">
+      {{ range .Params.supporters }}
+        <li class="partner-logo">
+          {{ template "partner-logo" . }}
+        </li>
+      {{ end }}
+    </ul>
+  </section>
+
+  <div class="about-community">
+    {{ .Content }}
+  </div>
+</main>
+{{ end }}
+
+{{ define "partner-logo" }}
+  {{- $path := printf "images/logos/%s" .logo -}}
+  {{- $url := $path | relURL -}}
+  {{- if strings.HasSuffix .logo ".png" -}}
+    {{- $logo := resources.Get $path -}}
+    {{- $small := $logo.Resize (printf "%dx lanczos" (mul 3 .width)) -}}
+    {{- $url = $small.RelPermalink -}}
+  {{- end -}}
+  {{/* Featured partners have a visible heading in place of alt text. */}}
+  <img src="{{ $url }}" width="{{ .width }}" alt="{{ .name | default "" }}" loading="lazy">
+{{ end }}

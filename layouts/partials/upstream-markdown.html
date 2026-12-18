@@ -1,0 +1,11 @@
+{{- /* A missing document must stop publication. GetRemote returns nil on HTTP 404. */ -}}
+{{- $url := printf "https://raw.githubusercontent.com/pybamm-team/PyBaMM/main/%s" . -}}
+{{- $result := try (resources.GetRemote $url) -}}
+{{- $body := "" -}}
+{{- with $result.Err -}}
+  {{- errorf "Fetching %s: %s" $url . -}}
+{{- else with $result.Value -}}
+  {{- $body = strings.TrimSpace (.Content | string) -}}
+{{- end -}}
+{{- if not $body }}{{ errorf "Missing or empty PyBaMM document: %s" $url }}{{ end -}}
+{{- return $body -}}

@@ -56,7 +56,7 @@ PyBaMM uses calendar versioning (`YY.MM.N.P`) and makes breaking changes, which 
 
 - [Source code](https://github.com/pybamm-team/PyBaMM): monorepo containing `pybamm`, `pybammsolvers` and `pybamm-model-zoo`
 - [Training material](https://pybamm.org/training/): notebooks and recordings from workshops and conferences
-- [Ecosystem](https://pybamm.org/ecosystem/): packages built on or alongside PyBaMM, including liionpack, pybamm-eis, PyBOP and ionworks.pybamm
+- [Ecosystem](https://pybamm.org/ecosystem/): packages built on or alongside PyBaMM, including pybamm-model-zoo, liionpack, PyBOP and ionworks.pybamm
 - [Model zoo policy](https://pybamm.org/model-zoo-policy/): how community models are added to `pybamm-model-zoo`
 - [Governance](https://pybamm.org/governance/): how the project is run
 - [Telemetry](https://pybamm.org/telemetry/): PyBaMM's opt-in usage telemetry and how to disable it

@@ -11,7 +11,7 @@ New PyBaMM versions are announced on [GitHub releases](https://github.com/pybamm
 - Upgrading from an older version? See [Coming back to PyBaMM?](/upgrade/) for what has changed and how to update your code.
 - The [release policy](/release-policy/) explains how versions are numbered and how breaking changes and deprecations are handled.
 
-{{< external-pybamm-changelog-content "https://raw.githubusercontent.com/pybamm-team/PyBaMM/main/CHANGELOG.md" 3 >}}
+{{< external-pybamm-changelog-content 3 >}}
 
 ---
 

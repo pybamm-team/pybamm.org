@@ -41,4 +41,7 @@
     </div>
   </div>
 </nav>
+{{- /* Initialise the mobile menu before the browser paints the expanded links. */}}
+{{- $navigation := resources.Get "js/navigation.js" | minify }}
+<script>{{ $navigation.Content | safeJS }}</script>
 {{ partial "ask.html" . }}

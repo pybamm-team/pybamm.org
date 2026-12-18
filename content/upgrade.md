@@ -113,4 +113,4 @@ Documentation for older versions is available from the version menu on [docs.pyb
 
 ## Getting help
 
-If you get stuck upgrading, ask on [GitHub Discussions (Q&A)](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a), mentioning the version you are upgrading from. [Ask PyBaMM](https://ionworks.com/experts/expert/pybamm) can also answer questions using the current documentation.
+If you get stuck upgrading, ask on [GitHub Discussions (Q&A)](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a), mentioning the version you are upgrading from. [Ask PyBaMM]({{% param "ask.url" %}}) can also answer questions using the current documentation.

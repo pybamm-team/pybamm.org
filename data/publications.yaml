@@ -1,0 +1,28 @@
+- title: An asymptotic derivation of a single particle model with electrolyte
+  authors: Marquis, S. G., Sulzer, V., Timms, R., Please, C. P. and Chapman, S. J.
+  journal: Journal of The Electrochemical Society, 166, A3693–A3706 (2019)
+  doi: 10.1149/2.0341915jes
+  preprint: https://arxiv.org/abs/1905.12553
+
+- title: Development of experimental techniques for parameterization of multi-scale lithium-ion battery models
+  authors: Chen, C. H., Planella, F. B., O’Regan, K., Gastol, D. E., Widanage, W. D. and Kendrick, E.
+  journal: Journal of The Electrochemical Society, 167, 080534 (2020)
+  doi: 10.1149/1945-7111/ab9050
+
+- title: Probing heterogeneity in Li-ion batteries with coupled multiscale models of electrochemistry and thermal transport using tomographic domains
+  authors: Tranter, T. G., Timms, R., Heenan, T., Marquis, S., Sulzer, V., Jnawali, A., Kok, M. D., Please, C. P., Chapman, S. J., Shearing, P. R. and Brett, D.
+  journal: Journal of The Electrochemical Society, 167, 110538 (2020)
+  doi: 10.1149/1945-7111/aba44b
+
+- title: A suite of reduced-order models of a single-layer lithium-ion pouch cell
+  authors: Marquis, S. G., Timms, R., Sulzer, V., Please, C. P. and Chapman, S. J.
+  journal: Journal of The Electrochemical Society, 167, 140513 (2020)
+  doi: 10.1149/1945-7111/abbce4
+  preprint: https://arxiv.org/abs/2008.03691
+
+- title: Asymptotic reduction of a lithium-ion pouch cell model
+  authors: Timms, R., Marquis, S. G., Sulzer, V., Please, C. P. and Chapman, S. J.
+  journal: SIAM Journal on Applied Mathematics, 81, 765–788 (2021)
+  doi: 10.1137/20M1336898
+  preprint: https://arxiv.org/abs/2005.05127
+  code: https://github.com/rtimms/asymptotic-pouch-cell

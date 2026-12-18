@@ -1,81 +1,61 @@
-import os
 import shutil
+import sys
+from pathlib import Path
 
 import nox
 
 nox.options.reuse_existing_virtualenvs = True
 nox.options.default_venv_backend = "none"
-nox.options.sessions = ["themes", "html", "search", "serve-dev"]
+nox.options.sessions = ["build", "serve-dev"]
 nox.needs_version = ">=2025.02.09"
 
-ERR_MSG = """there was an error running this command. Please ensure that npm/npx and the extended version of Hugo are installed and that the site configuration is valid."""
 
 @nox.session(name="themes")
 def run_themes(session):
-    """Clone or check if the 'themes' directory exists in the project's root."""
-    themes_dir = "themes"
-    if not os.path.exists(themes_dir) or not os.listdir(themes_dir):
-        session.log(f"Cloning https://github.com/scientific-python/scientific-python-hugo-theme into {themes_dir}")
-        session.run(
-            "git",
-            "submodule",
-            "update",
-            "--init",
-            "--recursive",
-            external=True,
-        )
-    else:
-        session.log("'themes/' already exists in the project's root.")
+    """Initialise the pinned theme, including empty submodule checkouts."""
+    theme = Path("themes/scientific-python-hugo-theme")
+    if not (theme / "layouts/shortcodes/grid.html").is_file():
+        session.run("git", "submodule", "update", "--init", "--recursive", str(theme))
 
 
-@nox.session(name="html")
+@nox.session(name="html", requires=["themes"])
 def build_html(session):
-    """Build the Hugo site using the 'hugo' command."""
-    try:
-        session.run("hugo", "--gc", "--minify")
-    except Exception:  # noqa: BLE001
-        session.error(ERR_MSG)
+    """Build the Hugo site."""
+    session.run("hugo", "--gc", "--minify")
 
 
 @nox.session(name="search")
 def add_search(session):
-    """Enable pagefind search. Requires pagefind to be installed via npm or npx."""
-    session.log("Installing pagefind")
-    try:
-        session.run("npx", "--yes", "pagefind", "--site", "public")
-    except Exception:  # noqa: BLE001
-        session.error(ERR_MSG)
+    """Index the rendered pages, skipping standalone HTML fragments."""
+    session.run(
+        "npx", "--yes", "pagefind@1.6.0", "--site", "public", "--glob", "**/index.html"
+    )
+
+
+@nox.session(requires=["clean", "html", "search"])
+def build(session):
+    """Build and verify the production site from a clean output directory."""
+    session.run(sys.executable, "scripts/check_site.py")
+    session.run("node", "scripts/check_search.mjs", "--index-only")
 
 
 @nox.session(name="serve")
 def serve(session):
-    """Serve the Hugo site using the 'hugo server' command."""
-    try:
-        session.run("hugo", "--printI18nWarnings", "server")
-    except Exception:  # noqa: BLE001
-        session.error(ERR_MSG)
+    """Start Hugo with fast render enabled."""
+    session.run("hugo", "server", "--printI18nWarnings")
 
 
 @nox.session(name="serve-dev")
 def serve_dev(session):
-    """Serve the Hugo site with fast render disabled."""
-    try:
-        session.run("hugo", "--printI18nWarnings", "server", "--disableFastRender")
-    except Exception:  # noqa: BLE001
-        session.error(ERR_MSG)
+    """Re-render all pages on edits during development."""
+    session.run("hugo", "server", "--printI18nWarnings", "--disableFastRender")
 
 
 @nox.session(name="clean")
 def clean_build(session):
-    """Remove the 'public' folder if it exists."""
-    base_directory = os.getcwd()
-    build_dir = os.path.join(base_directory, "public")
-    # Check if the "public" folder exists
-    if os.path.exists(build_dir):
-        shutil.rmtree(build_dir)
-        session.log('The "public" folder has been successfully removed.')
-    else:
-        session.log('The "public" folder does not exist.')
+    """Remove only Hugo's generated public directory."""
+    if Path("public").exists():
+        shutil.rmtree("public")
 
 
 @nox.session(name="teams", venv_backend="uv")

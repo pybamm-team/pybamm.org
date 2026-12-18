@@ -14,6 +14,7 @@ PyBaMM has a friendly community of users and developers, and there are several w
 | Report a bug or request a feature | [GitHub issue tracker](https://github.com/pybamm-team/PyBaMM/issues) |
 | Chat with the community and developers, discuss development, or join an open-source programme | [Slack](https://pybamm.org/slack/) |
 | Get commercial support, training or custom development | [Ionworks](https://ionworks.com/) |
+| Report a Code of Conduct concern | [How to report to NumFOCUS](/code-of-conduct/#how-to-report) |
 | Contact the team privately (anything else) | [pybamm@pybamm.org](mailto:pybamm@pybamm.org) |
 
 ## Asking a good question
@@ -22,7 +23,7 @@ If you are asking a question on [GitHub Discussions](https://github.com/pybamm-t
 
 ## Slack
 
-[Slack](https://pybamm.org/slack/) is for chatting with the community and developers: development discussion, contributors, open-source programme students (GSoC/Outreachy/GSoD channels), and quick or casual questions. For usage questions that others may also have, [GitHub Discussions](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a) is preferred because answers there are searchable.
+[Slack](https://pybamm.org/slack/) is for chatting with the community and developers: development discussion, contributors, open-source programme students (GSoC and Outreachy channels), and quick or casual questions. For usage questions that others may also have, [GitHub Discussions](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a) is preferred because answers there are searchable.
 
 If the link doesn't work, you can email us at [pybamm@pybamm.org](mailto:pybamm@pybamm.org) for an invitation.
 

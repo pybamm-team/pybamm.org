@@ -70,7 +70,7 @@ If you work for a company that uses PyBaMM and would like to sponsor the project
 
 #### Open donations
 
-Recurring donations without a specific deliverable. Donations are acknowledged on public project pages, and opportunities for interaction with the core development team. See our GitHub sponsor page for details.
+One-time and recurring donations help cover ongoing development, documentation and community activities.
 
 {{< admonition hint >}}
 Check out our [Donate](/donate/) page for more details about sponsorship and payment options.
@@ -94,4 +94,4 @@ The PyBaMM team offers mentorship and funding opportunities under several open-s
 
 ## Jobs
 
-We are always looking for talented individuals in the PyBaMM ecosystem. To check out the available listings, please check out our [Jobs Board](/jobs/).
+Visit the [Jobs Board](/jobs/) to find or advertise battery modelling roles.

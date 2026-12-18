@@ -18,7 +18,7 @@ In particular, the proposed `ExperimentalData` class should import real data and
 
 ### Expected outcomes
 * [Easy] New `ExperimentalData` class fully integrated with the PyBaMM structure
-* [Medium] Ability to import data from common sources (e.g. [BatteryArchive](https://www.batteryarchive.org/))
+* [Medium] Ability to import data from common sources (e.g. [BatteryArchive](https://batteryarchive.org/))
 * [Hard/stretch goal] Tools for automatically fitting the parameters of a model to experimental data
 
 ### Potential mentors

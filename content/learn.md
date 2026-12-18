@@ -17,6 +17,8 @@ If you use `uv`, run `uv add "pybamm[plot,cite]"`. For the base package with Con
 
 ## Your first simulation
 
+On first import, PyBaMM may ask about [optional telemetry](/telemetry/). You can decline and continue.
+
 Run this Python example for a one-hour discharge using the Doyle–Fuller–Newman (DFN) model. The [battery modelling guide](/battery-modelling/) explains when to choose this model.
 
 ```python
@@ -29,6 +31,8 @@ sim.plot()
 ```
 
 {{< figure src="/images/home/quickstart.png" alt="A DFN simulation showing particle concentrations, electrolyte concentrations, potentials, current and voltage halfway through a discharge" width=900 >}}
+
+Using these results in a paper? See [how to cite PyBaMM and the models you used](/publications/).
 
 ## Cell discharge
 
@@ -47,6 +51,20 @@ fraction of occupied lithium sites.
 For the same experiment in Python, select **Model & Python**. The SPM omits
 electrolyte gradients. To explore their influence on voltage, compare the
 SPM with the single particle model with electrolyte (SPMe) in Tutorial 2.
+
+## PyBaMM documentation
+
+The [stable documentation]({{% param "docs.home" %}}) includes the user guide and API reference. These examples show how to adapt your first simulation.
+
+<div data-pagefind-weight="6">
+
+- [Parameter sets](https://docs.pybamm.org/en/stable/source/api/parameters/parameter_sets.html) — choose the properties of your cell.
+- [Cycling experiments](https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-5-run-experiments.html) — combine charge, discharge and rest steps into repeatable experiments.
+- [Thermal models](https://docs.pybamm.org/en/stable/source/examples/notebooks/models/thermal-models.html) — calculate how cell temperature changes.
+- [Solver options](https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-8-solver-options.html) — select a solver and set tolerances.
+- [Data fitting](https://docs.pybamm.org/en/stable/source/examples/notebooks/parameterization/sensitivities_and_data_fitting.html) — estimate parameters from measurements.
+
+</div>
 
 ## Example notebooks
 

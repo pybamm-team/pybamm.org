@@ -1,12 +1,34 @@
 ---
-title: Telemetry
-shortcutDepth: 2
-summary: Information about the telemetry collection system in PyBaMM
+title: PyBaMM telemetry
+summary: How to opt in or out of usage reporting in the PyBaMM Python package and what it sends.
 ---
 
-From release 24.11 onwards, PyBaMM includes an **opt-in** telemetry collection system to help us better understand how PyBaMM is being used. This system collects anonymous usage data, such as the version of PyBaMM being used, the operating system, and the Python version. This data will help us make informed decisions about the future of PyBaMM. We would like to assure you that no personal data is collected, and the data is only used by the PyBaMM team. Here are some details:
+PyBaMM has offered optional usage reporting since version 24.11. When you first import the Python package, it may ask whether you want to enable telemetry. You can run simulations either way.
 
-- **What is collected**: Basic usage information like PyBaMM version, Python version, and which functions are run.
-- **Why**: To understand how PyBaMM is used and prioritize development efforts.
-- **Permanent opt-out**: To disable telemetry permanently, set the environment variable `PYBAMM_DISABLE_TELEMETRY=true` (or any value other than `false`) or use `pybamm.telemetry.disable()` in your code. You can also select "no" when PyBaMM asks if you would like to enable telemetry.
-- **Privacy**: No personal information (name, email, etc) or sensitive information (parameter values, simulation results, etc) is ever collected. The data is used only by the PyBaMM team and is not shared with any third parties. The data is stored securely and is only accessible to the PyBaMM team. Please read PostHog's policy on [GDPR compliance](https://posthog.com/docs/privacy/gdpr-compliance) for more.
+## How to disable telemetry
+
+- **At the first prompt**, type `n` and press Enter. PyBaMM saves your choice in its local configuration file.
+- **For a shell, notebook server or automated workflow**, set the environment variable `PYBAMM_DISABLE_TELEMETRY=true` before starting Python. This overrides a saved opt-in while the variable is set. To keep it across sessions, set it in your shell profile or the environment that launches Python.
+- **For the rest of a running Python session**, call `pybamm.telemetry.disable()`. This leaves your saved preference unchanged.
+
+For example, in a macOS or Linux terminal, run
+
+```bash
+export PYBAMM_DISABLE_TELEMETRY=true
+```
+
+In PowerShell, run
+
+```powershell
+$env:PYBAMM_DISABLE_TELEMETRY = "true"
+```
+
+## What PyBaMM sends
+
+The team uses event counts to understand which parts of the software people use. In PyBaMM 26.12.0.0, opting in creates a random identifier stored in your local configuration. PyBaMM sends this identifier with the event name and the Python and PyBaMM versions to PostHog at `us.i.posthog.com`. The identifier connects events from the same configuration across sessions.
+
+The PostHog client also includes information about your operating system and its version, your Python runtime and the PostHog library version. On Linux, this may include the distribution name.
+
+PyBaMM records `user-opted-in` when you opt in and `simulation-solved` at the start of each solve attempt, even if the solve later fails. The event properties omit your model, parameter values and simulation results.
+
+See the [telemetry implementation](https://github.com/pybamm-team/PyBaMM/blob/pybamm-v26.12.0.0/packages/pybamm/src/pybamm/telemetry.py), [saved preferences](https://github.com/pybamm-team/PyBaMM/blob/pybamm-v26.12.0.0/packages/pybamm/src/pybamm/config.py) and [PostHog privacy information](https://posthog.com/docs/privacy/gdpr-compliance).

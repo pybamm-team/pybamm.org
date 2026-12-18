@@ -1,14 +1,16 @@
-<!-- Canonical URL: the theme only renders one when a page sets canonicalURL, so fall back to the page's own permalink. -->
-{{- if not .Params.canonicalURL }}
-<link rel="canonical" href="{{ .Permalink }}">
+{{- if or .IsHome (and .IsSection (eq .Section "news")) -}}
+  {{- with .OutputFormats.Get "RSS" }}
+<link rel="alternate" type="application/rss+xml" title="PyBaMM {{ if $.IsHome }}updates{{ else }}news{{ end }}" href="{{ .Permalink }}">
+  {{- end }}
 {{- end }}
+<link rel="canonical" href="{{ .Params.canonicalURL | default .Permalink }}">
 
 <!-- Pages such as the 404 page set `noindex: true` in their front matter. -->
 {{- if .Params.noindex }}
 <meta name="robots" content="noindex">
 {{- end }}
 
-<!-- Open Graph tags for link previews (LinkedIn, Slack, Bluesky, ...). The theme adds Twitter cards itself. -->
+<!-- Open Graph tags for link previews (LinkedIn, Slack, Bluesky, ...). Twitter cards are included in baseof.html. -->
 {{ template "_internal/opengraph.html" . }}
 
 <!-- Structured data, so that search engines and agents can identify the project, its source code and how to cite it. -->
@@ -51,8 +53,9 @@
 <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $org $website $code) | jsonify | safeJS }}</script>
 {{- end }}
 
-{{ if or (.HasShortcode "buttons/github-star") (.HasShortcode "buttons/github-fork") (.HasShortcode "github-sponsor") }}
-<script defer src="https://buttons.github.io/buttons.js"></script>
+{{ if eq .Layout "about" }}
+  {{ $css := resources.Get "css/about.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{ end }}
 
 <link rel="preload" as="font" type="font/woff2" href="{{ "fonts/inter-latin.woff2" | relURL }}" crossorigin>

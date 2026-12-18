@@ -1,5 +1,5 @@
 baseURL: "https://pybamm.org/"
-languageCode: "en-US"
+locale: "en-US"
 title: "PyBaMM" # site title
 theme: scientific-python-hugo-theme
 relativeURLs: true
@@ -8,6 +8,14 @@ disableKinds: ["term", "taxonomy"]
 enableEmoji: true
 enableInlineShortcodes: true
 enableRobotsTXT: true
+
+# Let Hugo resize partner logos while preserving the original public URLs.
+module:
+  mounts:
+    - source: assets
+      target: assets
+    - source: static/images/logos
+      target: assets/images/logos
 
 # Remote resources (the latest release on PyPI, the CHANGELOG) are re-fetched at most hourly.
 # Netlify keeps Hugo's cache between builds, so without this they would never refresh.
@@ -25,7 +33,6 @@ markup:
       unsafe: true
 
 params:
-  title: PyBaMM website
   description: "PyBaMM (Python Battery Mathematical Modelling) is an open-source Python package for fast, flexible physics-based battery simulation: lithium-ion DFN, SPM and SPMe models, degradation, thermal effects and more."
   author:
     name: PyBaMM Team
@@ -38,20 +45,14 @@ params:
   images:
     - /images/pybamm_social_card.png
 
-  style:
-    vars:
-      highlightColor: "#004811"
-      menuHighlightColor: "#5CA038"
-
-  # https://gohugo.io/shortcodes/youtube/#privacy
-  privacy:
-    youTube:
-      disable: false
-      privacyEnhanced: true
+  jobs:
+    checkout: https://app.hubspot.com/payments/k9XZMrqHpb6wdW
+    standard: "$250"
+    academic: "$125"
+    phd: "$62.50"
 
   navbarlogo:
     image: pybamm_icon.svg
-    altText: The PyBaMM logo, with a battery of cells with the electrodes stacked in the standard Python blue and yellow colours
     text: PyBaMM
     link: /
 
@@ -79,11 +80,9 @@ params:
   navbar:
     - title: Install
       url: *installURL
-      is_external: true
 
     - title: Documentation
       url: *docsURL
-      is_external: true
     - title: Learn
       sublinks:
         - title: Get started
@@ -126,7 +125,6 @@ params:
           url: /teams/
         - title: Ionworks
           url: https://ionworks.com/
-          is_external: true
         - title: Governance
           url: /governance/
         - title: Telemetry
@@ -141,7 +139,6 @@ params:
     - title: GitHub
       url: https://github.com/pybamm-team/PyBaMM
       showStars: true
-      is_external: true
 
   footer:
     socialmedia:
@@ -210,3 +207,7 @@ params:
             link: /news/
           - text: Ionworks
             link: https://ionworks.com/
+
+privacy:
+  youTube:
+    privacyEnhanced: true
