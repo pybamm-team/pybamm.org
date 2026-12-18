@@ -1,7 +1,47 @@
-<!-- "Ask PyBaMM": a chat button that answers questions from the PyBaMM docs, the model zoo and papers that use
-     PyBaMM, citing the section or page each claim comes from. Hosted by Ionworks:
-     https://ionworks.com/experts/expert/pybamm -->
-<script src="https://ionworks.com/experts/widget.js" data-expert="pybamm"
-  data-question-1="Can I model lithium plating with the DFN?"
-  data-question-2="Which parameter sets come with PyBaMM?"
-  data-question-3="How do I run a drive cycle experiment?" defer></script>
+{{- if or .IsHome (and .IsSection (eq .Section "news")) -}}
+  {{- with .OutputFormats.Get "RSS" }}
+<link rel="alternate" type="application/rss+xml" title="PyBaMM {{ if $.IsHome }}updates{{ else }}news{{ end }}" href="{{ .Permalink }}">
+  {{- end }}
+{{- end }}
+<link rel="canonical" href="{{ .Params.canonicalURL | default .Permalink }}">
+
+<!-- Pages such as the 404 page set `noindex: true` in their front matter. -->
+{{- if .Params.noindex }}
+<meta name="robots" content="noindex">
+{{- end }}
+
+<!-- Open Graph tags for link previews (LinkedIn, Slack, Bluesky, ...). Twitter cards are included in baseof.html. -->
+{{ if and .IsSection (partial "article-type.html" .) }}
+  {{/* Hugo treats every section as a website, even a guide with child pages. */}}
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:site_name" content="{{ site.Title }}">
+  <meta property="og:title" content="{{ .Title }}">
+  <meta property="og:description" content="{{ .Summary | plainify | htmlUnescape }}">
+  <meta property="og:locale" content="{{ replace site.Language.Locale "-" "_" }}">
+  {{ range .Param "images" }}<meta property="og:image" content="{{ . | absURL }}">{{ end }}
+  <meta property="article:section" content="{{ .Section }}">
+  <meta property="article:published_time" content="{{ .PublishDate.Format "2006-01-02T15:04:05Z07:00" }}">
+  <meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">
+{{ else }}
+  {{ template "_internal/opengraph.html" . }}
+{{ end }}
+
+{{ partial "structured-data.html" . }}
+
+{{ if in (slice "about" "learn" "training") .Layout }}
+  {{ $css := resources.Get (printf "css/%s.css" .Layout) | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{ end }}
+{{ if eq .Section "battery-modelling" }}
+  {{ $css := resources.Get "css/charts.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{ end }}
+
+<link rel="preload" as="font" type="font/woff2" href="{{ "fonts/inter-latin.woff2" | relURL }}" crossorigin>
+{{ if or .IsHome .Params.dischargeExample }}
+  {{ $page := cond .IsHome "home" "explorer" }}
+  {{ $styles := slice (resources.Get (printf "workbench/%s.css" $page)) (resources.Get "workbench/bench.css") }}
+  {{ $css := $styles | resources.Concat (printf "%s.css" $page) | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{ end }}

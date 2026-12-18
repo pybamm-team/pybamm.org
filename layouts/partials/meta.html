@@ -1,0 +1,16 @@
+<meta charset="utf-8">
+<meta name="description" content="{{ .Summary | plainify | htmlUnescape | default site.Params.description }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{- if eq .RelPermalink "/404/" }}
+{{- /* Netlify serves this page at every missing path (see netlify.toml). relativeURLs writes its links
+  relative to /404/, so without a base URL its styles, scripts and links break below the top level. */}}
+<base href="{{ .Permalink }}">
+<script>
+  // With a base URL, "#…" links would open /404/. Keep them on the page the visitor requested.
+  addEventListener("DOMContentLoaded", () => {
+    for (const a of document.querySelectorAll('a[href^="#"]')) {
+      a.href = location.href.split("#")[0] + a.getAttribute("href");
+    }
+  });
+</script>
+{{- end }}

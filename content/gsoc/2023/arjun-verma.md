@@ -4,7 +4,8 @@ subtitle: "Dockerizing & Simplifying PyBaMM's Installation"
 summary: "This is the final report for Arjun Verma's Google Summer of Code 2023 project with PyBaMM, NumFOCUS. I worked on Dockerizing & Simplifying PyBaMM's Installation."
 date: 2023-08-22
 shortcutDepth: 2
-# WARNING: THE LINK TO THIS PAGE SHOULD NEVER BE CHANGED WITHOUT THE EXISTENCE OF A HUGO PERMALINK, AN ALIAS IN THE FRONTMATTER, OR WITHOUT THE EXISTENCE OF A PERMANENT (STATUS CODE 301) REDIRECTION RULE IN THE _redirects FILE AND A CORRESPONDING ENTRY IN THE netlify.toml FILE. THIS IS TO ENSURE THAT THE LINK TO THIS PAGE IS NEVER BROKEN SINCE IT ACCOUNTS FOR ARJUN VERMA'S GSoC 2023 FINAL REPORT AND IS LINKED TO FROM THE GOOGLE SUMMER OF CODE WEBSITE AS THE WORK PRODUCT SUBMISSION.
+# The GSoC website links to this report. If the URL changes, add a 301
+# redirect from the old URL in netlify.toml.
 ---
 
 [![Google Summer of Code](https://img.shields.io/badge/Google_Summer_of_Code-2023-fbbd05?colorA=565656&logo=data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDE5LjIuMSwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzExIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4PSIwcHgiIHk9IjBweCIKCSB2aWV3Qm94PSIwIDAgMTkyIDE5MiIgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgMTkyIDE5MjsiIHhtbDpzcGFjZT0icHJlc2VydmUiPgo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgoJLnN0MHtmaWxsOiNGQkJDMDU7fQo8L3N0eWxlPgo8Zz4KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xNTguMSwzMy43aC0zNi40TDk2LDhMNzAuMywzMy43SDMzLjl2MzYuNEw4LjIsOTUuOWwyNS43LDI1LjdWMTU4aDM2LjRMOTYsMTgzLjdsMjUuNy0yNS43aDM2LjR2LTM2LjQKCQlsMjUuNy0yNS43bC0yNS43LTI1LjdWMzMuN3ogTTE1OC43LDk1LjljMCwzNC42LTI4LjEsNjIuNy02Mi43LDYyLjdzLTYyLjctMjguMS02Mi43LTYyLjdTNjEuNCwzMy4yLDk2LDMzLjIKCQlTMTU4LjcsNjEuMywxNTguNyw5NS45eiIvPgoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTk2LDQxLjJjLTMwLjIsMC01NC43LDI0LjUtNTQuNyw1NC43YzAsMzAuMiwyNC41LDU0LjcsNTQuNyw1NC43YzMwLjIsMCw1NC43LTI0LjUsNTQuNy01NC43CgkJQzE1MC43LDY1LjcsMTI2LjIsNDEuMiw5Niw0MS4yeiBNNzkuOSw3NS42djlMNjUuNCw5NS45bDE0LjUsMTEuM3Y5bC0xLTAuN0w1Ny40LDk4LjdMNTYsOTcuNnYtMy40bDEuNC0xLjFsMjEuNS0xNi43TDc5LjksNzUuNgoJCUw3OS45LDc1LjZ6IE0xMDUuNyw3MC40TDkzLjgsMTIzbC0wLjEsMC40aC03LjRsMC40LTJsMTEuOS01Mi41bDAuMS0wLjRoNy40TDEwNS43LDcwLjR6IE0xMzYsOTcuNmwtMS40LDEuMUwxMTMsMTE1LjRsLTEsMC43di05CgkJbDE0LjUtMTEuM2wtMTQuNS0xMS4zdi05djBsMSwwLjdMMTM0LjUsOTNsMS40LDEuMVY5Ny42eiIvPgo8L2c+Cjwvc3ZnPgo=)](https://g.co/gsoc)
@@ -76,7 +77,7 @@ This list contains issues and pull requests that are both specific to and not sp
 - ([pybamm-team/PyBaMM #3146](https://github.com/pybamm-team/PyBaMM/issues/3146))                         Make jax, jaxlib, and scikits.odes "extra requires" in setup.py
 - ([pybamm-team/PyBaMM #3124](https://github.com/pybamm-team/PyBaMM/issues/3124))                         [Bug]: benchmarks are failing
 - ([pybamm-team/PyBaMM #3048](https://github.com/pybamm-team/PyBaMM/issues/3048))                         Improve the nox CI
-- ([pybamm-team/BPX    #38](https://github.com/pybamm-team/BPX/issues/38))                                  Migrate to Pydantic>2
+- ([pybamm-team/BPX    #38](https://github.com/FaradayInstitution/BPX/issues/38))                                  Migrate to Pydantic>2
 - ([pybamm-team/PyBaMM #3049](https://github.com/pybamm-team/PyBaMM/issues/3049))                         Migrate or conjugate pyproject.toml with setup.py
 
 
@@ -100,8 +101,8 @@ This list contains issues and pull requests that are both specific to and not sp
 - ([pybamm-team/PyBaMM #3235](https://github.com/pybamm-team/PyBaMM/pull/3235))                         Clean up installation guides
 - ([pybamm-team/PyBaMM #3106](https://github.com/pybamm-team/PyBaMM/pull/3106))                         Add max_step arg in basesolver (draft)
 - ([pybamm-team/PyBaMM #3053](https://github.com/pybamm-team/PyBaMM/pull/3053))                         Add pyproject.toml to the project  (draft)
-- ([pybamm-team/BPX      #39](https://github.com/pybamm-team/BPX/pull/39))                                Migrate to Pydantic>2 (draft)
-- ([pybamm-team/BPX      #35](https://github.com/pybamm-team/BPX/pull/35))                                Temporarily pin pydantic<2 to fix PyBaMM build
+- ([pybamm-team/BPX      #39](https://github.com/FaradayInstitution/BPX/pull/39))                                Migrate to Pydantic>2 (draft)
+- ([pybamm-team/BPX      #35](https://github.com/FaradayInstitution/BPX/pull/35))                                Temporarily pin pydantic<2 to fix PyBaMM build
 
 ## 🔮 Future work
 

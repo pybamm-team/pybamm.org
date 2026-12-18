@@ -1,23 +1,20 @@
 ---
 title: PyBaMM Governance
-summary: The following contains the formal governance structure of the PyBaMM project.
+summary: How the Steering Council makes decisions and manages conflicts of interest.
 ---
 
-The following contains the formal governance structure of the PyBaMM
-project. This document clarifies how decisions are made with respect
-to community interactions, including the relationship between
-open source development and work that may be funded by for-profit
-and non-profit entities.
+The Steering Council sets the direction of PyBaMM and makes technical,
+administrative and funding decisions. [Maintainers](/teams/#maintainers)
+review contributions and prepare releases.
 
 ## Code of Conduct
 
 The PyBaMM community strongly values inclusivity and diversity. Everyone
 should treat others with the utmost respect. Everyone in the community
 must adhere to the
-[Code of Conduct](https://github.com/pybamm-team/PyBaMM/blob/develop/CODE-OF-CONDUCT.md) which
-reflects the values of our community. Violations of the code should be
-reported to members of the steering council, where the offenses will be
-handled on a case-by-case basis.
+[Code of Conduct](/code-of-conduct/). To report a concern, follow the
+[reporting instructions](/code-of-conduct/#how-to-report). The NumFOCUS
+Code of Conduct Working Group receives reports submitted through the form.
 
 ## Current Steering Council
 
@@ -30,13 +27,9 @@ handled on a case-by-case basis.
 
 ## Former Members
 
-- [Saransh Chopra](https://saransh-cpp.github.io) - École Polytechnique Fédérale de Lausanne
+- [Saransh Chopra](https://saransh-cpp.github.io) (2022–2025) - École Polytechnique Fédérale de Lausanne
 - [Gregory Offer](https://www.imperial.ac.uk/people/gregory.offer) - Imperial College London
 - [Valentin Sulzer](https://sites.google.com/view/valentinsulzer) - Ionworks
-
-<!-- ## Scientific Advisory Board
-
-TBA -->
 
 ## Governing Rules and Duties
 
@@ -74,9 +67,8 @@ situations. In particular, the Council may:
 - Make decisions when regular community discussion does not produce
   consensus on an issue in a reasonable time frame.
 
-Steering Council decisions are taken by simple majority, with the
-exception of changes to the Governance Documents which follow the
-procedure in the section 'Changing the Governance Documents'.
+The Steering Council makes decisions by simple majority, except for changes
+to the governance documents.
 
 ### Steering Council membership
 

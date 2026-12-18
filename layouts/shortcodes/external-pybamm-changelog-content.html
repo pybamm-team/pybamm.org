@@ -1,25 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body>
-    {{ if isset .Params 0 }}
-        {{ $url := index .Params 0 }}
-        {{ with try (resources.GetRemote $url) }}
-            {{ with .Err }}
-                {{ errorf "%s" . }}
-            {{ else with .Value }}
-                {{ $content := .Content | string }}
-                <!-- We sort out the headings by moving them one level down -->
-                {{ $content = $content | replaceRE "(?m)^# (.+)$" "## $1" }}
-                {{ $content = $content | replaceRE "(?m)^## (Features|Bug fixes|Bug Fixes|Optimizations|Breaking changes)$" "### $1" }}
-                {{ $content | markdownify }}
-            {{ end }}
-        {{ end }}
-    {{ else }}
-        {{ errorf "You must provide a URL in the shortcode." }}
-    {{ end }}
-</body>
-</html>
+{{- $content := partial "upstream-markdown.html" "CHANGELOG.md" -}}
+{{- $limit := int (.Get 0) -}}
+{{- /* Only comments and whitespace may precede the newest release. */ -}}
+{{- $content = replaceRE `(?s)<!--.*?-->` "" $content | strings.TrimSpace -}}
+{{- if not (strings.HasPrefix $content "# ") -}}
+  {{- errorf "Expected a level-one release heading at the start of CHANGELOG.md" -}}
+{{- end -}}
+{{- $releases := split (strings.TrimPrefix "# " $content) "\n# " -}}
+{{- if lt (len $releases) $limit -}}
+  {{- errorf "Expected at least %d release headings in CHANGELOG.md, found %d" $limit (len $releases) -}}
+{{- end -}}
+{{- $recent := first $limit $releases -}}
+{{- range $recent -}}
+  {{- if or (not (findRE `^\[v\d+(\.\d+)+\]\(https://[^)\s]+\)` .)) (findRE `(?m)^##+ \[?v\d` .) -}}
+    {{- errorf "Unrecognised release heading in CHANGELOG.md near %q" (index (split . "\n") 0) -}}
+  {{- end -}}
+{{- end -}}
+{{- $notes := printf "# %s" (delimit $recent "\n# ") -}}
+{{- replaceRE "(?m)^(#{1,5}) " "#$1 " $notes | markdownify -}}

@@ -1,0 +1,5 @@
+{{ $brand := .Site.Params.navbarlogo }}
+<a class="brand" href="{{ $brand.link | relURL }}">
+  <img width="29" height="34" src="{{ printf "images/%s" $brand.image | relURL }}" alt="">
+  {{ $brand.text }}
+</a>

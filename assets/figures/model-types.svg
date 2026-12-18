@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none">
+  <!-- The diagrams share one scale, with the negative electrode on the left. -->
+  <g id="ecm" fill="none" fill-opacity="1" stroke="currentColor" stroke-width="2">
+    <path d="M6 75H27M63 75H85M125 75H150M230 75H274"/>
+    <circle cx="6" cy="75" r="3" fill="currentColor"/>
+    <circle cx="274" cy="75" r="3" fill="currentColor"/>
+    <circle cx="45" cy="75" r="18"/>
+    <path d="M35 75H43M39 71V79M48 75H56"/>
+    <rect x="85" y="68" width="40" height="14"/>
+    <path d="M150 75V45H170M210 45H230V105H193M187 105H150V75"/>
+    <rect x="170" y="38" width="40" height="14"/>
+    <path stroke-width="3" d="M187 93V117M193 93V117"/>
+    <g text-anchor="middle" fill="currentColor" stroke="none" font-size="20">
+      <text x="45" y="117">OCV</text>
+      <text x="105" y="56">R₀</text>
+      <text x="190" y="26">R₁</text>
+      <text x="190" y="140">C₁</text>
+    </g>
+  </g>
+  <g id="cell">
+    <rect x="115" y="30" width="50" height="112" fill="var(--wash)" fill-opacity="1"/>
+    <rect x="10" y="30" width="260" height="112" fill="none" stroke="var(--line)" stroke-width="2"/>
+    <path d="M10 17H26" stroke="var(--negative)" stroke-width="2.5"/>
+    <path d="M254 17H270M262 9V25" stroke="var(--positive)" stroke-width="2.5"/>
+  </g>
+  <g id="electrolyte">
+    <use href="#cell"/>
+    <path d="M10 43C70 43 90 48 140 60S220 74 270 74" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/>
+  </g>
+  <g id="spm">
+    <use href="#cell"/>
+    <circle cx="62.5" cy="86" r="35" fill="var(--negative)" stroke="var(--negative)"/>
+    <circle cx="217.5" cy="86" r="35" fill="var(--positive)" stroke="var(--positive)"/>
+  </g>
+  <g id="spme">
+    <use href="#electrolyte"/>
+    <circle cx="62.5" cy="103" r="27" fill="var(--negative)" stroke="var(--negative)"/>
+    <circle cx="217.5" cy="103" r="27" fill="var(--positive)" stroke="var(--positive)"/>
+  </g>
+  <g id="particles">
+    <circle cx="32" cy="104" r="13"/>
+    <circle cx="63" cy="104" r="13"/>
+    <circle cx="94" cy="104" r="13"/>
+  </g>
+  <g id="dfn">
+    <use href="#electrolyte"/>
+    <use href="#particles" fill="var(--negative)" stroke="var(--negative)"/>
+    <use href="#particles" x="155" fill="var(--positive)" stroke="var(--positive)"/>
+  </g>
+</svg>

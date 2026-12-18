@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+  <head>
+    {{ partial "meta.html" . }}
+    {{- /* seoTitle can override the browser title without changing the page heading. */ -}}
+    {{- $title := .Title -}}
+    {{- if not (strings.Contains $title site.Title) -}}
+      {{- $title = printf "%s - %s" site.Title $title -}}
+    {{- end }}
+    <title>{{ .Params.seoTitle | default $title }}</title>
+    <link rel="icon" href="{{ "images/favicon.ico" | relURL }}">
+    <script>
+      const preference = matchMedia("(prefers-color-scheme: dark)");
+      function applyTheme() {
+        document.documentElement.dataset.theme = preference.matches ? "dark" : "light";
+      }
+      applyTheme();
+      preference.addEventListener("change", applyTheme);
+    </script>
+    {{ $styles := slice (resources.Get "theme-css/code-highlight.css")
+                        (resources.Get "css/site.css")
+                        (resources.Get "css/articles.css")
+                        (resources.Get "css/ask.css") }}
+    {{ $css := $styles | resources.Concat "css/shared.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+    {{ if .Params.math }}{{ partial "mathjax.html" . }}{{ end }}
+    {{ partial "head.html" . }}
+    {{ template "_internal/twitter_cards.html" . }}
+  </head>
+  <body>
+    {{ partial "navbar.html" . }}
+    {{ if site.Params.search }}{{ partial "search.html" . }}{{ end }}
+    {{ block "main" . }}{{ end }}
+    {{ partial "footer.html" . }}
+    {{ partial "javascript.html" . }}
+    {{ partial "analytics.html" . }}
+  </body>
+</html>

@@ -4,42 +4,37 @@ shortcutDepth: 1
 summary: "How to get in touch with PyBaMM users and developers"
 ---
 
-## Contact PyBaMM
+PyBaMM has a friendly community of users and developers, and there are several ways to get in touch.
 
-There are a few ways to get in touch, whether it is through reporting bugs,
-requesting features, asking for help, or just saying hello!
+## Where to go
 
-### Bug reports and feature requests
+| I want to… | Go to |
+| --- | --- |
+| Ask how to use PyBaMM, or get help with an error | [GitHub Discussions (Q&A)](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a) |
+| Report a bug or request a feature | [GitHub issue tracker](https://github.com/pybamm-team/PyBaMM/issues) |
+| Chat with the community and developers, discuss development, or join an open-source programme | [Slack](https://pybamm.org/slack/) |
+| Get commercial support, training or custom development | [Ionworks](https://ionworks.com/) |
+| Report a Code of Conduct concern | [How to report to NumFOCUS](/code-of-conduct/#how-to-report) |
+| Contact the team privately (anything else) | [pybamm@pybamm.org](mailto:pybamm@pybamm.org) |
 
-To submit bug reports or feature requests, please go to our
-[GitHub issue tracker](https://www.github.com/pybamm-team/PyBaMM/issues).
-We will always appreciate these contributions and feedback!
+## Asking a good question
 
-### Technical questions
+If you are asking a question on [GitHub Discussions](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a), check first if your question has been asked and answered before. It will be much easier for other members of our community to help you if you can provide details about the operating system and PyBaMM version you are using, and include a minimal working example. That is a short snippet of code, as simple as possible, that demonstrates the issue you are facing. Please do not contact individual maintainers directly for support.
 
-To get support with technical questions, please use our [Discourse group](https://pybamm.discourse.group). When opening a post, check first if your question has been asked and answered before. It will be much easier for other members of our community to help you if you can provide details about the operating system and PyBaMM version you are using, and include a minimal working example. That is a short snippet of code, as simple as possible, that demonstrates the issue you are facing. Please do not contact individual maintainers directly for support.
+## Slack
 
-### Slack
+[Slack](https://pybamm.org/slack/) is for chatting with the community and developers: development discussion, contributors, open-source programme students (GSoC and Outreachy channels), and quick or casual questions. For usage questions that others may also have, [GitHub Discussions](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a) is preferred because answers there are searchable.
 
-For development discussions and to get help using PyBaMM, head over to our
-[Slack workspace](https://pybamm.org/slack/).
 If the link doesn't work, you can email us at [pybamm@pybamm.org](mailto:pybamm@pybamm.org) for an invitation.
 
-### General inquiries
+## Commercial support
 
-For general inquiries, other than topics listed above, you can contact us by emailing [pybamm@pybamm.org](mailto:pybamm@pybamm.org).
+[Ionworks](https://ionworks.com/) offers commercial training, support and custom development. Read about [its relationship with PyBaMM](/about/#pybamm-and-ionworks).
 
-### Get help
+## Maintainers
 
-[Ionworks](https://ionworks.com/) is a company founded by members of the PyBaMM core development team to ensure [PyBaMM's long-term success](https://ionworks.com/blog/our-relationship-with-pybamm).
-Ionworks provides support and custom feature development for PyBaMM, as well as software to make modeling easier and faster.
-For companies who want to leverage the power, flexibility, and openness of the Python ecosystem for their battery simulation needs, Ionworks is the go-to partner.
-[Contact Ionworks](https://ionworks.com/) to find out more.
+PyBaMM’s [maintainers](/teams/#maintainers) review contributions, help users and prepare releases. See [what contributors are working on](/contribute/#current-work) and [how to get involved](/contribute/).
 
 ## Governance
 
-You may view the PyBaMM governance document on the [Governance](/governance/) page.
-
-## Roadmap
-
-You may view the PyBaMM roadmap on the [Roadmap](/roadmap/) page.
+PyBaMM is an independent open-source project. The [Steering Council](/governance/) sets its direction. [NumFOCUS](https://numfocus.org/project/pybamm) has been PyBaMM’s fiscal sponsor since 2022 and accepts [donations to the project](/donate/).

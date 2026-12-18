@@ -1,0 +1,58 @@
+<a data-pagefind-ignore class="skip-link" href="#main">Skip to content</a>
+<nav class="site-nav" aria-label="Main" data-pagefind-ignore>
+  <div class="site-width">
+    {{ partial "brand.html" . }}
+    <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-links" hidden>Menu</button>
+    <div id="site-links">
+      {{ range .Site.Params.navbar }}
+        {{ if or .sublinks .groups }}
+          <details name="navigation">
+            <summary>{{ .title }}</summary>
+            <div class="sub-links{{ if .groups }} grouped-links{{ end }}">
+              {{ range .groups }}
+                <div role="group" aria-label="{{ .title }}">
+                  <strong>{{ .title }}</strong>
+                  {{ template "nav-links" (dict "links" .links "current" $.RelPermalink) }}
+                </div>
+              {{ else }}
+                {{ template "nav-links" (dict "links" .sublinks "current" $.RelPermalink) }}
+              {{ end }}
+            </div>
+          </details>
+        {{ else }}
+          {{ template "nav-links" (dict "links" (slice .) "current" $.RelPermalink) }}
+        {{ end }}
+      {{ end }}
+    </div>
+    <div class="nav-tools">
+      {{ if .Site.Params.search }}
+        <button type="button" class="search-button" id="search-button" aria-label="Search" hidden>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+          </svg>
+        </button>
+      {{ end }}
+      {{ with .Site.Params.ask }}
+        <a id="ask-launch" href="{{ .url }}">
+          <svg viewBox="0 0 30 18" width="26" height="16" fill="none" aria-hidden="true">
+            <path d="M1 2C3 7 10 3 16 14V7C19 3 24 3 29 3" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="16" cy="14" r="2.7" fill="var(--mark)"/>
+          </svg>
+          Ask PyBaMM
+        </a>
+      {{ end }}
+    </div>
+  </div>
+</nav>
+{{- /* Initialise the mobile menu before the browser paints the expanded links. */}}
+{{- $navigation := resources.Get "js/navigation.js" | minify }}
+<script>{{ $navigation.Content | safeJS }}</script>
+{{ partial "ask.html" . }}
+
+{{ define "nav-links" }}
+  {{ range .links }}
+    <a href="{{ .url | relURL }}"{{ if eq .url $.current }} aria-current="page"{{ end }}>
+      {{- .title }}{{ if .showStars }}{{ partialCached "github-stars.html" . }}{{ end -}}
+    </a>
+  {{ end }}
+{{ end }}

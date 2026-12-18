@@ -4,7 +4,8 @@ subtitle: "PyBaMM - Documentation"
 summary: "This is the final report for Agriya Khetarpal's Google Summer of Code 2023 project with PyBaMM, NumFOCUS. I worked on improving the documentation infrastructure for PyBaMM."
 date: 2023-08-22
 shortcutDepth: 2
-# WARNING: THE LINK TO THIS PAGE SHOULD NEVER BE CHANGED WITHOUT THE EXISTENCE OF A HUGO PERMALINK, AN ALIAS IN THE FRONTMATTER, OR WITHOUT THE EXISTENCE OF A PERMANENT (STATUS CODE 301) REDIRECTION RULE IN THE _redirects FILE AND A CORRESPONDING ENTRY IN THE netlify.toml FILE. THIS IS TO ENSURE THAT THE LINK TO THIS PAGE IS NEVER BROKEN SINCE IT ACCOUNTS FOR AGRIYA KHETARPAL'S GSoC 2023 FINAL REPORT AND IS LINKED TO FROM THE GOOGLE SUMMER OF CODE WEBSITE AS THE WORK PRODUCT SUBMISSION.
+# The GSoC website links to this report. If the URL changes, add a 301
+# redirect from the old URL in netlify.toml.
 ---
 
 [![Google Summer of Code](https://img.shields.io/badge/Google_Summer_of_Code-2023-fbbd05?colorA=565656&logo=data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDE5LjIuMSwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzExIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4PSIwcHgiIHk9IjBweCIKCSB2aWV3Qm94PSIwIDAgMTkyIDE5MiIgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgMTkyIDE5MjsiIHhtbDpzcGFjZT0icHJlc2VydmUiPgo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgoJLnN0MHtmaWxsOiNGQkJDMDU7fQo8L3N0eWxlPgo8Zz4KCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xNTguMSwzMy43aC0zNi40TDk2LDhMNzAuMywzMy43SDMzLjl2MzYuNEw4LjIsOTUuOWwyNS43LDI1LjdWMTU4aDM2LjRMOTYsMTgzLjdsMjUuNy0yNS43aDM2LjR2LTM2LjQKCQlsMjUuNy0yNS43bC0yNS43LTI1LjdWMzMuN3ogTTE1OC43LDk1LjljMCwzNC42LTI4LjEsNjIuNy02Mi43LDYyLjdzLTYyLjctMjguMS02Mi43LTYyLjdTNjEuNCwzMy4yLDk2LDMzLjIKCQlTMTU4LjcsNjEuMywxNTguNyw5NS45eiIvPgoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTk2LDQxLjJjLTMwLjIsMC01NC43LDI0LjUtNTQuNyw1NC43YzAsMzAuMiwyNC41LDU0LjcsNTQuNyw1NC43YzMwLjIsMCw1NC43LTI0LjUsNTQuNy01NC43CgkJQzE1MC43LDY1LjcsMTI2LjIsNDEuMiw5Niw0MS4yeiBNNzkuOSw3NS42djlMNjUuNCw5NS45bDE0LjUsMTEuM3Y5bC0xLTAuN0w1Ny40LDk4LjdMNTYsOTcuNnYtMy40bDEuNC0xLjFsMjEuNS0xNi43TDc5LjksNzUuNgoJCUw3OS45LDc1LjZ6IE0xMDUuNyw3MC40TDkzLjgsMTIzbC0wLjEsMC40aC03LjRsMC40LTJsMTEuOS01Mi41bDAuMS0wLjRoNy40TDEwNS43LDcwLjR6IE0xMzYsOTcuNmwtMS40LDEuMUwxMTMsMTE1LjRsLTEsMC43di05CgkJbDE0LjUtMTEuM2wtMTQuNS0xMS4zdi05djBsMSwwLjdMMTM0LjUsOTNsMS40LDEuMVY5Ny42eiIvPgo8L2c+Cjwvc3ZnPgo=)](https://g.co/gsoc)
@@ -82,7 +83,7 @@ There were many more experiments with the documentation infrastructure which wer
 
 ### 🍪 `pybamm-cookiecutter`: a template for battery modelling projects using PyBaMM
 
-After the completion of the requirements and the stretch goals of my project, there is a new project named `pybamm-cookiecutter` that has been started to provide a template for battery modelling projects using PyBaMM. It is a cookiecutter template that can be used to generate a new project with a pre-defined file structure and a set of files that are required to get started with a new project. It is a work in progress and will be updated with more features and functionality in the future. The project can be accessed at https://github.com/pybamm-team/pybamm-cookiecutter.
+After the completion of the requirements and the stretch goals of my project, there is a new project named `pybamm-cookiecutter` that has been started to provide a template for battery modelling projects using PyBaMM. It is a cookiecutter template that can be used to generate a new project with a pre-defined file structure and a set of files that are required to get started with a new project. It is a work in progress and will be updated with more features and functionality in the future. The project can be accessed at https://github.com/pybamm-team/pybamm-cookie.
 
 The idea is to integrate it with features such as `nox`, `pre-commit`, and the necessary `Sphinx` boilerplate such that new projects, research showcases, battery models, and other examples can be integrated with PyBaMM’s documentation and CI/CD infrastructure with ease. At the time of writing, the project can support third-party parameter sets through entry points, which can be loaded from PyBaMM, which comes installed as a dependency. The project is statically typed with `mypy` and has a `pyproject.toml` file with support for `hatch` and `hatch-vcs` to manage releases using `git` tags and uploading wheels to PyPI. Support for the `flit` and `setuptools621` backends is coming soon!
 
@@ -109,8 +110,8 @@ This list contains issues and pull requests that are both specific to and not di
 - ([pybamm-team/PyBaMM #3197](https://github.com/pybamm-team/PyBaMM/issues/3197))                       Add documentation for example scripts in accordance with `sphinx-gallery`
 - ([pybamm-team/PyBaMM #3251](https://github.com/pybamm-team/PyBaMM/issues/3251))                       Infrastructure for nightly releases
 
-- ([pybamm-team/pybamm-cookiecutter #1](https://github.com/pybamm-team/pybamm-cookiecutter/issues/1))   Repository structure (file layouts, cookiecutter templating engines, distribution options)
-- ([pybamm-team/pybamm-cookiecutter #5](https://github.com/pybamm-team/pybamm-cookiecutter/issues/5))   Documentation about `pybamm-cookiecutter`
+- ([pybamm-team/pybamm-cookiecutter #1](https://github.com/pybamm-team/pybamm-cookie/issues/1))   Repository structure (file layouts, cookiecutter templating engines, distribution options)
+- ([pybamm-team/pybamm-cookiecutter #5](https://github.com/pybamm-team/pybamm-cookie/issues/5))   Documentation about `pybamm-cookiecutter`
 
 - ([scipy/scipy #18733](https://github.com/scipy/scipy/issues/18733))                                   DOC: documenting the `SciPy` API with  `__init__.py` files (discussion)
 
@@ -171,12 +172,12 @@ This list contains issues and pull requests that are both specific to and not di
 - ([pybamm-team/PyBaMM #3279](https://github.com/pybamm-team/PyBaMM/pull/3279))                         Split Jupyter notebooks tests and example scripts tests into separate `nox` sessions
 - ([pybamm-team/PyBaMM #3292](https://github.com/pybamm-team/PyBaMM/pull/3292))                         Do not generate notebooks in PDF builds on Read the Docs
 
-- ([pybamm-team/BPX #36](https://github.com/pybamm-team/BPX/pull/36))                                   Add Python 3.11 to CI matrix
+- ([pybamm-team/BPX #36](https://github.com/FaradayInstitution/BPX/pull/36))                                   Add Python 3.11 to CI matrix
 
-- ([pybamm-team/pybamm-cookiecutter #2](https://github.com/pybamm-team/pybamm-cookiecutter/pull/2))     Initial draft for a `cookiecutter` template (licenses and folder structure)
-- ([pybamm-team/pybamm-cookiecutter #3](https://github.com/pybamm-team/pybamm-cookiecutter/pull/3))     Add `pre-commit` hooks
-- ([pybamm-team/pybamm-cookiecutter #4](https://github.com/pybamm-team/pybamm-cookiecutter/pull/4))     Add templates and configuration for documentation
-- ([pybamm-team/pybamm-cookiecutter #6](https://github.com/pybamm-team/pybamm-cookiecutter/pull/6))     Add functionality for third-party parameter sets
+- ([pybamm-team/pybamm-cookiecutter #2](https://github.com/pybamm-team/pybamm-cookie/pull/2))     Initial draft for a `cookiecutter` template (licenses and folder structure)
+- ([pybamm-team/pybamm-cookiecutter #3](https://github.com/pybamm-team/pybamm-cookie/pull/3))     Add `pre-commit` hooks
+- ([pybamm-team/pybamm-cookiecutter #4](https://github.com/pybamm-team/pybamm-cookie/pull/4))     Add templates and configuration for documentation
+- ([pybamm-team/pybamm-cookiecutter #6](https://github.com/pybamm-team/pybamm-cookie/pull/6))     Add functionality for third-party parameter sets
 
 ## ✍️ Blogs
 
@@ -184,7 +185,7 @@ I wrote a series of blogs entailing my journey throughout the coding period. The
 
 ## 🔮 Future work
 
-- **A new project named `pybamm-cookiecutter`** is under development. It started as a supernumerary project after the completion of the main requirements of the documentation infrastructure project. This will be a BSD-licensed Python package and a cookiecutter template for battery modelling projects and will rely on PyBaMM as a dependency, the embodiments of which will simplify the creation and usage of third-party parameter sets, add utility functions to use with PyBaMM for ease-of-use, and provide configuration options for the surrounding infrastructure for creating releases and hosting documentation. The development of `pybamm-cookiecutter` can be tracked on its GitHub repository at https://github.com/pybamm-team/pybamm-cookiecutter and the package will soon be `pip`-installable after the first release on PyPI.
+- **A new project named `pybamm-cookiecutter`** is under development. It started as a supernumerary project after the completion of the main requirements of the documentation infrastructure project. This will be a BSD-licensed Python package and a cookiecutter template for battery modelling projects and will rely on PyBaMM as a dependency, the embodiments of which will simplify the creation and usage of third-party parameter sets, add utility functions to use with PyBaMM for ease-of-use, and provide configuration options for the surrounding infrastructure for creating releases and hosting documentation. The development of `pybamm-cookiecutter` can be tracked on its GitHub repository at https://github.com/pybamm-team/pybamm-cookie and the package will soon be `pip`-installable after the first release on PyPI.
 - **Nightly release infrastructure:** alongside creating Docker images for simplifying the developer installation of PyBaMM, a new goal is to create nightly builds and subsequent releases on a custom, public PyPI index. The envisioned releases will help install PyBaMM through `pip`, the package manager that ships with Python and provide convenience to users and developers in the case of bug fixes and improvements that are yet to make it to the next official release on PyPI. This process will require suitable versioning with timestamps of release tags and modifications to the existing infrastructure for building wheels on GNU/Linux, macOS, and Windows, and uploading them to the third-party PyPI index.
 - **Migration to `pyproject.toml`:** PyBaMM is not a pure-Python package and depends on `pybind11` for interoperability between C++ and Python code. There are new build-backends available, such as `meson-py` and `scikit-build`, which can be used with or alongside the `setuptools621` specification to migrate from setup.py to the new standard for modern Python packaging.
 - **Adding example scripts to the hosted documentation:** this will entail adding reST documentation for the Python scripts and configuring them to work with Sphinx and `sphinx-gallery` to display them on the website.
@@ -210,4 +211,4 @@ I also look forward to incorporating the technical skills I have learned into my
 - The official PyBaMM website: https://pybamm.org
 - The GitHub repository for PyBaMM: https://github.com/pybamm-team/PyBaMM
 - The PyBaMM documentation: https://docs.pybamm.org
-- The GitHub repository for `pybamm-cookiecutter`: https://github.com/pybamm-team/pybamm-cookiecutter
+- The GitHub repository for `pybamm-cookiecutter`: https://github.com/pybamm-team/pybamm-cookie

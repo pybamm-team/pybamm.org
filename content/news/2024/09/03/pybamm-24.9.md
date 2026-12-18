@@ -1,4 +1,5 @@
 ---
+releaseTag: v24.9.0
 title: PyBaMM 24.9 has been released!
 summary: PyBaMM version 24.9 has now been released with several new features and improvements.
 date: 2024-09-03
@@ -7,7 +8,7 @@ shortcutDepth: 1
 
 PyBaMM 24.9 has now been released! This release continues the previous release schedule conforming to three releases a year and marks the third release of 2024. We would like to thank all the [contributors](https://pybamm.org/teams/) who made this release possible.
 
-The full list of changes can be found in the [CHANGELOG](/changelog/) file, but here we provide a deeper overview of the main features of this release.
+The full list of changes can be found in the [CHANGELOG](https://github.com/pybamm-team/PyBaMM/blob/{{% param "releaseTag" %}}/CHANGELOG.md) file, but here we provide a deeper overview of the main features of this release.
 
 ## IDAKLU solver improvements
 _Implemented by [Marc Berliner (Ionworks)](https://github.com/MarcBerliner)_

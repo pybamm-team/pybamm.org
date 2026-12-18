@@ -1,49 +1,41 @@
 ---
-title: Get started with PyBaMM
-summary: How to get started with PyBaMM
----
+title: Learn PyBaMM
+layout: learn
+summary: Run your first battery simulation in Python, compare the SPM, SPMe and DFN, and choose a parameter set for your cell.
+intro: Simulate an hour of discharge in a lithium-ion cell and plot the voltage. To run it without installing PyBaMM, open the first tutorial and select the Google Colab button.
+example: |
+  import pybamm
 
-{{< admonition hint >}}
-For the official PyBaMM documentation, please visit https://docs.pybamm.org/en/latest/
-{{< /admonition >}}
+  model = pybamm.lithium_ion.DFN()
+  sim = pybamm.Simulation(model)
+  sim.solve([0, 3600])
+  sim.plot()
+guides:
+  - question: Which model should I use?
+    url: /battery-modelling/
+    description: Change the discharge rate and compare the SPM, SPMe and DFN.
+  - question: How does the DFN work?
+    url: /battery-modelling/dfn/
+    description: Track lithium across the cell and inside electrode particles.
+  - question: Which parameters fit my cell?
+    url: /battery-modelling/parameter-sets/
+    description: Match electrode materials and geometry to a published parameter set.
+---
 
 ## Installation instructions
 
-PyBaMM is available on the `pip` and `conda` package managers for Windows, macOS, and Linux; and the
-the library (with its required dependencies) can be installed with
+Install PyBaMM with plotting and citation support in your Python environment.
 
 ```bash
-pip install pybamm
+pip install "pybamm[plot,cite]"
 ```
 
-or
+For other installation options, including Conda and uv, see the [installation guide]({{% param "docs.install" %}}).
 
-```bash
-conda install -c conda-forge pybamm-base
-```
+Copy the [first simulation](#your-first-simulation) into a Python script or notebook and run it. On first import, PyBaMM may ask about [optional telemetry](/telemetry/).
 
-{{< admonition caution >}}
-At the moment, PyBaMM's conda-forge distribution does not include [`IDAKLUSolver`](https://docs.pybamm.org/en/latest/source/api/solvers/idaklu_solver.html#idaklu-solver).
-{{< /admonition >}}
-
-More detailed instructions for installing PyBaMM on different platforms and for installing from source can be found in the [installation instructions](https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html) in the documentation.
-
-## Example notebooks
-
-If you would like to get started with PyBaMM, you may go through the [Getting Started notebooks](https://github.com/pybamm-team/PyBaMM/tree/develop/examples/) which introduce its basic features. You can launch the notebooks on Google Colab to run them on the cloud without having to install PyBaMM on your computer.
-
-- [Tutorial 1: How to run a model](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-1-how-to-run-a-model.ipynb)
-- [Tutorial 2: Compare models](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-2-compare-models.ipynb)
-- [Tutorial 3: Basic plotting](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-3-basic-plotting.ipynb)
-- [Tutorial 4: Setting parameter values](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-4-setting-parameter-values.ipynb)
-- [Tutorial 5: Run experiments](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-5-run-experiments.ipynb)
-- [Tutorial 6: Managing simulation outputs](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-6-managing-simulation-outputs.ipynb)
-- [Tutorial 7: Model options](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-7-model-options.ipynb)
-- [Tutorial 8: Solver options](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-8-solver-options.ipynb)
-- [Tutorial 9: Changing the mesh](https://colab.research.google.com/github/pybamm-team/PyBaMM/blob/main/docs/source/examples/notebooks/getting_started/tutorial-9-changing-the-mesh.ipynb)
-
-For more resources, please refer to the [Examples section](https://docs.pybamm.org/en/latest/source/examples/index.html) in the PyBaMM documentation.
+Move the time slider in the plot. As the voltage falls, watch lithium leave the negative electrode and enter the positive one. To see how the model affects the result, [compare three models]({{% param "docs.compare" %}}).
 
 ## Get help
 
-You can get help from the community by posting questions on the [PyBaMM Discourse](https://pybamm.discourse.group/).
+The [PyBaMM documentation]({{% param "docs.home" %}}) includes the user guide and API reference. Ask a question on [GitHub Discussions](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a), [report a bug](https://github.com/pybamm-team/PyBaMM/issues) or [contact the community](/community/).

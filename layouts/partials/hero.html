@@ -1,0 +1,32 @@
+{{ $model := resources.Get "workbench/spm.wasm" | fingerprint }}
+{{ $script := resources.Get "workbench/main.js" | js.Build (dict "targetPath" "workbench.js" "minify" (not hugo.IsServer)) | fingerprint }}
+<section class="intro" aria-labelledby="home-title">
+  <div class="site-width bench" data-model="{{ $model.RelPermalink }}">
+    <div class="instructions">
+      {{ partial "release.html" . }}
+      <h1 id="home-title">{{ .Title }}</h1>
+      <p>{{ .Summary | plainify | htmlUnescape }}</p>
+      <div class="actions">
+        {{ range .Site.Params.hero.buttons }}
+          <a href="{{ .link | relURL }}"{{ if not .secondary }} class="primary"{{ end }}>{{ .text }}</a>
+        {{ end }}
+      </div>
+      <div class="protocol" hidden>
+        <div class="setting">
+          <label for="preset">Current profile</label>
+          <select id="preset">
+            <option value="rest">Discharge &amp; rest</option>
+            <option value="pulse">Pulses</option>
+            <option value="ramp">Stepped load</option>
+            <option value="custom" disabled>Custom</option>
+          </select>
+        </div>
+        <div id="load" role="group" aria-label="C-rate by minute" aria-describedby="load-help"></div>
+        <div class="scale"><span>0 min</span><span id="setting-value"></span><span>20 min</span></div>
+        <p id="load-help">Draw across the bars to set the rate from 0 to 2.5C. Use ← and → to select a minute, then ↑ and ↓ to change its rate.</p>
+      </div>
+    </div>
+    {{ partial "workbench.html" . }}
+  </div>
+</section>
+<script type="module" src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>

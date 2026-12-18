@@ -1,5 +1,5 @@
-baseURL: "https://www.pybamm.org"
-languageCode: "en-us"
+baseURL: "https://pybamm.org/"
+locale: "en-US"
 title: "PyBaMM" # site title
 theme: scientific-python-hugo-theme
 relativeURLs: true
@@ -7,18 +7,33 @@ DefaultContentLanguage: en
 disableKinds: ["term", "taxonomy"]
 enableEmoji: true
 enableInlineShortcodes: true
+enableRobotsTXT: true
+
+# Let Hugo resize partner logos while preserving the original public URLs.
+module:
+  mounts:
+    - source: assets
+      target: assets
+    - source: static/images/logos
+      target: assets/images/logos
+
+# Remote resources (the latest release on PyPI, the CHANGELOG) are re-fetched at most hourly.
+# Netlify keeps Hugo's cache between builds, so without this they would never refresh.
+caches:
+  getresource:
+    dir: ":cacheDir/:project"
+    maxAge: 1h
 
 markup:
   highlight:
-    noClasses: true
-    style: github-dark
+    # Use the theme’s light and dark Chroma palettes.
+    noClasses: false
   goldmark:
     renderer:
       unsafe: true
 
 params:
-  title: PyBaMM website
-  description: "PyBaMM (Python Battery Mathematical Modelling) is an open-source battery simulation package written in Python."
+  description: "PyBaMM (Python Battery Mathematical Modelling) is an open-source Python package for fast, flexible physics-based battery simulation: lithium-ion DFN, SPM and SPMe models, degradation, thermal effects and more."
   author:
     name: PyBaMM Team
   search: true
@@ -28,61 +43,104 @@ params:
     javaScript: https://plausible.io/js/script.js
 
   images:
-    - /images/pybamm_icon.png
+    - /images/pybamm_social_card.png
 
-  font:
-    name: "Lato"
-    sizes: [400, 900]
-
-  style:
-    vars:
-      highlightColor: "#004811"
-      menuHighlightColor: "#5CA038"
-
-  # https://gohugo.io/shortcodes/youtube/#privacy
-  privacy:
-    youTube:
-      disable: false
-      privacyEnhanced: true
+  jobs:
+    checkout: https://app.hubspot.com/payments/k9XZMrqHpb6wdW
+    standard: "$250"
+    academic: "$125"
+    phd: "$62.50"
 
   navbarlogo:
     image: pybamm_icon.svg
-    altText: The PyBaMM logo, with a battery of cells with the electrodes stacked in the standard Python blue and yellow colours
     text: PyBaMM
     link: /
 
+  docs:
+    home: &docsURL https://docs.pybamm.org/en/stable/
+    api: https://docs.pybamm.org/en/stable/source/api/index.html
+    install: &installURL https://docs.pybamm.org/en/stable/source/user_guide/installation/index.html
+    examples: &examplesURL https://docs.pybamm.org/en/stable/source/examples/index.html
+    first: https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-1-how-to-run-a-model.html
+    compare: https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-2-compare-models.html
+    parameters: https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-4-setting-parameter-values.html
+    cycling: https://docs.pybamm.org/en/stable/source/examples/notebooks/getting_started/tutorial-5-run-experiments.html
+    degradation: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/coupled-degradation.html
+    bpx: https://docs.pybamm.org/en/stable/source/examples/notebooks/parameterization/bpx.html
+    composite_particle: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/composite_particle.html
+    comsol: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/compare-comsol-discharge-curve.html
+    dfn: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/DFN.html
+    half_cell: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/half-cell.html
+    lead_acid: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/lead-acid.html
+    parameter_sets: https://docs.pybamm.org/en/stable/source/api/parameters/parameter_sets.html
+    sodium_ion: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/sodium-ion.html
+    thermal: https://docs.pybamm.org/en/stable/source/examples/notebooks/models/thermal-models.html
+    thevenin: https://docs.pybamm.org/en/stable/source/api/models/equivalent_circuit/thevenin.html
+    timing: https://docs.pybamm.org/en/stable/source/examples/notebooks/performance/01-simulation-pipeline.html
+
   hero:
-    title: PyBaMM
-    subtitle: Fast and flexible physics-based battery models in Python
-    buttontext: View releases
-    buttonlink: https://github.com/pybamm-team/PyBaMM/releases
-    image: pybamm_icon.svg
+    buttons:
+      - text: Get started
+        link: /learn/
+      - text: Documentation
+        link: *docsURL
+        secondary: true
+
+  ask:
+    url: &askURL https://ionworks.com/experts/expert/pybamm
+    embed: https://ionworks.com/experts/embed?to=pybamm
+    questions:
+      - How do I compare SPM, SPMe and DFN?
+      - Which parameter set best fits my cell?
+      - How do I simulate a custom drive cycle?
+
+  learnResources: &learnResources
+    - title: Upgrade PyBaMM
+      url: /upgrade/
+    - title: Release notes
+      url: /changelog/
+    - title: Cite PyBaMM
+      url: /publications/
 
   navbar:
     - title: Install
-      url: https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html
-      is_external: true
+      url: *installURL
 
     - title: Documentation
-      url: https://docs.pybamm.org/
-      is_external: true
-    - title: GitHub
-      url: https://github.com/pybamm-team/PyBaMM
-      is_external: true
+      url: *docsURL
     - title: Learn
-      url: /learn/
-      # Should link to training and getting started pages
+      groups:
+        - title: Get started
+          links:
+            - title: Your first simulation
+              url: /learn/
+            - title: Example notebooks
+              url: *examplesURL
+            - title: Workshops and training
+              url: /training/
+        - title: Battery modelling
+          links:
+            - title: Battery modelling guide
+              url: /battery-modelling/
+            - title: DFN model
+              url: /battery-modelling/dfn/
+            - title: Parameter sets
+              url: /battery-modelling/parameter-sets/
+        - title: Resources
+          links: *learnResources
 
     - title: Community
       sublinks:
         - title: Contact
           url: /community/
-        - title: Get Involved
+        - title: Contribute
           url: /contribute/
+        - title: Ecosystem
+          url: /ecosystem/
+        - title: Conference
+          url: /conference/
         - title: Code of Conduct
           url: /code-of-conduct/
-        - title: Roadmap
-          url: /roadmap/
         - title: Release Policy
           url: /release-policy/
         - title: Model Zoo Policy
@@ -90,19 +148,18 @@ params:
         - title: Open-Source Programs
           url: /open-source-programs/
 
-    - title: About Us
+    - title: About
       sublinks:
         - title: About PyBaMM
           url: /about/
+        - title: Maintainers
+          url: /teams/
         - title: Ionworks
           url: https://ionworks.com/
-          is_external: true
         - title: Governance
           url: /governance/
         - title: Telemetry
           url: /telemetry/
-        - title: PyBaMM Teams
-          url: /teams/
 
     - title: News
       url: /news/
@@ -110,77 +167,78 @@ params:
     - title: Jobs
       url: /jobs/
 
+    - title: GitHub
+      url: https://github.com/pybamm-team/PyBaMM
+      showStars: true
+
   footer:
-    logo: pybamm_logo_whitetext.svg
-    socialmediatitle: ""
     socialmedia:
-      - link: https://twitter.com/pybamm_/
-        icon: twitter
-
-      - link: https://www.linkedin.com/company/pybamm/
+      - text: GitHub
+        link: https://github.com/pybamm-team/
+        icon: github
+      - text: LinkedIn
+        link: https://www.linkedin.com/company/pybamm/
         icon: linkedin
-
-      - link: https://bsky.app/profile/pybamm.org/
+      - text: Bluesky
+        link: https://bsky.app/profile/pybamm.org/
         icon: bluesky
-
-      - link: https://www.youtube.com/@pybamm_/
+      - text: YouTube
+        link: https://www.youtube.com/@pybamm_/
         icon: youtube
 
-      - link: https://github.com/pybamm-team/
-        icon: github
-
     quicklinks:
-      column1:
-        title: ""
+      - title: Learn
         links:
-          - text: Install PyBaMM
-            is_external: true
-            link: https://docs.pybamm.org/en/latest/source/user_guide/installation/index.html
-
-          - text: Getting started
+          - text: Get started
             link: /learn/
-
-          - text: Examples
-            is_external: true
-            link: https://github.com/pybamm-team/PyBaMM/tree/develop/examples/
-
+          - text: Battery modelling guide
+            link: /battery-modelling/
+          - text: Install PyBaMM
+            link: *installURL
           - text: Documentation
-            is_external: true
-            link: https://docs.pybamm.org/
+            link: *docsURL
+          - text: Examples
+            link: *examplesURL
+          - text: Training
+            link: /training/
 
+      - title: Resources
+        links:
+          - text: Cite PyBaMM
+            link: /publications/
+          - text: Upgrading
+            link: /upgrade/
           - text: Release notes
             link: /changelog/
+          - text: Ecosystem
+            link: /ecosystem/
 
-      column2:
-        title: ""
+      - title: Community
         links:
           - text: Contact
             link: /community/
-
-          - text: Get involved
+          - text: GitHub Q&A
+            link: https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a
+          - text: Ask PyBaMM
+            link: *askURL
+          - text: Contribute
             link: /contribute/
+          - text: Conference
+            link: /conference/
 
-          - text: Ionworks
-            is_external: true
-            link: https://ionworks.com/
-
-          - text: News
-            link: /news/
-
-      column3:
-        title: ""
+      - title: Project
         links:
           - text: About PyBaMM
             link: /about/
-
-          - text: Citing PyBaMM
-            link: /publications/
-
           - text: Teams
             link: /teams/
-
           - text: Governance
             link: /governance/
+          - text: News
+            link: /news/
+          - text: Ionworks
+            link: https://ionworks.com/
 
-          - text: Roadmap
-            link: /roadmap/
+privacy:
+  youTube:
+    privacyEnhanced: true

@@ -1,19 +1,18 @@
 ---
-title: Google Summer of Code with PyBaMM
+title: Google Summer of Code (GSoC) with PyBaMM
 shortcutDepth: 1
-summary: "Google Summer of Code with PyBaMM"
+summary: "Google Summer of Code (GSoC) with PyBaMM"
 ---
 
-<!-- Note: the names of individual pages in folders should be marked with an
-underscore, i.e., _index.md to treat them as branched pages. -->
+The most recent PyBaMM projects listed here are from 2025. We have no new application round to announce here. Check the [GSoC website](https://summerofcode.withgoogle.com/) and ask in `#gsoc-main` on [Slack](/slack/) before preparing a proposal.
 
-We provide a [template for proposals](https://docs.google.com/document/d/1gER-yFt5_exHEu9Lx-jfrTH8I7QQXci8oDKH-5wgMys/edit?usp=sharing) for applicants to use, but it is not required to follow it exactly and modifications are encouraged as needed.
+## Applying through NumFOCUS
 
-Applicants must have at least 1 non-trivial contribution in PyBaMM for their application to be considered.
-
-Information about current and past Google Summer of Code projects and idea lists can be found below.
+PyBaMM has participated as a sub-organisation of NumFOCUS. In participating years, submit your proposal through NumFOCUS on the GSoC portal. We require at least one non-trivial contribution to PyBaMM. You can adapt our [proposal template](https://docs.google.com/document/d/1gER-yFt5_exHEu9Lx-jfrTH8I7QQXci8oDKH-5wgMys/edit?usp=sharing).
 
 ## Ideas lists
+
+These ideas are archived by year. See the project reports below for the work that followed.
 
 - [GSoC 2025](/gsoc/2025/)
 - [GSoC 2024](/gsoc/2024/)
@@ -23,14 +22,17 @@ Information about current and past Google Summer of Code projects and idea lists
 
 ## Project reports
 
-<!-- WARNING: individual project report links from 2023 onwards are permalinks and
-they MUST NEVER be changed as such without the existence of a valid redirect rule in
-the _redirects file and a corresponding entry in netlify.toml. -->
+<!-- Preserve report URLs. Add redirects in netlify.toml for any moved reports. -->
+
+### GSoC 2025
+
+- [Medha Bhardwaj — dispatching third-party models](https://summerofcode.withgoogle.com/archive/2025/projects/3t9McTvW)
+- [Rishab Kumar Jha — 3D thermal simulations](https://summerofcode.withgoogle.com/archive/2025/projects/epbg9kwP)
 
 ### GSoC 2024
 
 - [Ankit Meda](/gsoc/2024/ankit-meda/)
-- [Santhosh Sundaram](/gsoc/2024/santhosh-sundaram)
+- [Santhosh Sundaram](/gsoc/2024/santhosh-sundaram/)
 - [Pradyot Ranjan](https://prady0t.github.io/My-Blog/posts/gsoc-final/)
 
 ### GSoC 2023

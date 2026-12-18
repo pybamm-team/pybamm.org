@@ -1,0 +1,13 @@
+{{- $js := resources.Get "js/site.js" | js.Build (dict "minify" (not hugo.IsServer)) | fingerprint -}}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+
+{{- if .Page.Store.Get "hasMermaid" }}
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.esm.min.mjs';
+
+  const theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? 'dark' : 'default';
+
+  mermaid.initialize({ startOnLoad: false, theme: theme });
+  await mermaid.run({ querySelector: '.mermaid' });
+</script>
+{{ end -}}

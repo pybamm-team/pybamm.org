@@ -1,0 +1,63 @@
+{{- /* Keep the news and GSoC landing pages at full weight. */ -}}
+{{- $article := partial "article-type.html" . -}}
+{{- $newsPost := eq $article "NewsArticle" -}}
+{{- $gsocArchive := and (eq .Section "gsoc") (gt (len .Ancestors) 1) -}}
+{{- $weight := .Params.searchWeight -}}
+{{- if or $newsPost $gsocArchive (eq .Section "gsod") }}{{ $weight = 0.1 }}{{ end -}}
+<main id="main" class="site-width{{ if not $article }} article{{ end }}" tabindex="-1"
+  {{- if not .Params.noindex }} data-pagefind-body{{ end }}
+  {{- with $weight }} data-pagefind-weight="{{ . }}"{{ end }}>
+  {{ if $article }}<article class="article">{{ end }}
+  {{ if .Params.dischargeExample }}
+    {{ partial "discharge-explorer.html" . }}
+  {{ else }}
+    <header>
+      {{ if gt (len .Ancestors) 1 }}
+        <nav class="ancestors" aria-label="Breadcrumb" data-pagefind-ignore>
+          {{ range .Ancestors.Reverse }}
+            <a href="{{ .RelPermalink }}">{{ if .IsHome }}Home{{ else }}{{ .Title }}{{ end }}</a>
+          {{ end }}
+        </nav>
+      {{ end }}
+      <h1>{{ .Title }}</h1>
+      {{ with .Params.subtitle }}<p class="subtitle">{{ . }}</p>{{ end }}
+      {{ if $newsPost }}
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+      {{ end }}
+    </header>
+  {{ end }}
+
+  {{ if ne .Params.shortcutDepth 0 }}
+    <nav class="page-contents" data-depth="{{ default 2 .Params.shortcutDepth }}" aria-label="On this page" data-pagefind-ignore hidden>
+      <details>
+        <summary>On this page</summary>
+      </details>
+    </nav>
+  {{ end }}
+
+  <div class="content-container">
+    {{ .Content }}
+    {{ with .Params.next }}
+      <aside class="next-guide" data-pagefind-ignore>
+        <strong>Try next</strong>
+        <div>
+          <a href="{{ .url | relURL }}">{{ .title }} →</a>
+          <p>{{ .description }}</p>
+        </div>
+      </aside>
+    {{ end }}
+    {{ if and .IsSection (or (not .Content) .Params.listPages) }}
+      <ul class="page-list">
+        {{ range .Pages }}
+          <li>
+            {{ if not .Date.IsZero }}
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+            {{ end }}
+            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+          </li>
+        {{ end }}
+      </ul>
+    {{ end }}
+  </div>
+  {{ if $article }}</article>{{ end }}
+</main>

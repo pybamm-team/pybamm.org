@@ -1,0 +1,54 @@
+{{ define "main" }}
+<main id="main" class="site-width article learn" tabindex="-1" data-pagefind-body>
+  <header id="your-first-simulation" class="learn-intro">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p>{{ .Params.intro }}</p>
+      <div class="learning-actions">
+        <a href="{{ site.Params.docs.first }}">Open the first tutorial ↗</a>
+        <a href="#installation-instructions">Install locally ↓</a>
+      </div>
+    </div>
+    <div class="content-container first-example">
+      <strong>First simulation</strong>
+      {{ highlight .Params.example "python" "" }}
+    </div>
+  </header>
+
+  <section aria-labelledby="modelling-guides">
+    <div class="learn-title">
+      <h2 id="modelling-guides">Battery modelling guides</h2>
+      <a id="example-notebooks" href="{{ site.Params.docs.examples }}">All example notebooks ↗</a>
+    </div>
+    <div class="guide-list">
+      {{ range .Params.guides }}
+        <a href="{{ .url | relURL }}">
+          <strong>{{ .question }} →</strong>
+          <span>{{ .description }}</span>
+        </a>
+      {{ end }}
+    </div>
+  </section>
+
+  <nav class="learn-resources" aria-label="Training and resources">
+    <a href="{{ "training/" | relURL }}">Workshops and training</a>
+    <a id="pybamm-documentation" href="{{ site.Params.docs.api }}">API reference ↗</a>
+    {{ range site.Params.learnResources }}
+      <a href="{{ .url | relURL }}">{{ .title }}</a>
+    {{ end }}
+  </nav>
+
+  <div class="learn-local">
+    <div class="content-container" data-pagefind-weight="6">
+      {{ .Content }}
+    </div>
+    <figure id="cell-discharge">
+      <a href="{{ "images/home/quickstart.png" | relURL }}">
+        <img src="{{ "images/home/quickstart.png" | relURL }}" width="1529" height="758" loading="lazy"
+          alt="Enlarge the DFN simulation plots showing concentrations, potentials, current and voltage halfway through discharge">
+      </a>
+      <figcaption>Output from the first simulation. Select the image to enlarge it.</figcaption>
+    </figure>
+  </div>
+</main>
+{{ end }}

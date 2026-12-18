@@ -1,21 +1,7 @@
 [build.environment]
   PYTHON_VERSION = "3.13"
   HUGO_VERSION = "0.158.0"
-  DART_SASS_VERSION = "1.79.4"
-  DART_SASS_URL = "https://github.com/sass/dart-sass/releases/download/"
-
-# [[plugins]]
-#   package = "netlify-plugin-checklinks"
-
-#   [plugins.inputs]
-#   recursive = true  # check links in subdirectories
-#   checkExternal = false  # we are already using Lychee to check external links
-#   # ignore pybamm.org/slack and pybamm.org/benchmarks
-#   skipPatterns = [
-#   "pybamm.org/slack",
-#   "pybamm.org/benchmarks",
-#   "https://plausible.io/js/script.js"
-#   ]
+  NODE_VERSION = "24"
 
 [context.deploy-preview]
   ignore = "false"
@@ -31,8 +17,29 @@
   status = 301
 
 [[redirects]]
-  from = "/conference"
-  to = "https://eeg.engin.umich.edu/pybamm_conf/"
+  from = "/discourse"
+  to = "https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a"
+  status = 301
+
+[[redirects]]
+  from = "/discussions"
+  to = "https://github.com/pybamm-team/PyBaMM/discussions"
+  status = 301
+
+# Removed pages
+[[redirects]]
+  from = "/roadmap"
+  to = "/contribute/#current-work"
+  status = 301
+
+[[redirects]]
+  from = "/premium"
+  to = "/donate/"
+  status = 301
+
+[[redirects]]
+  from = "/news/2025/10/01/user_questionnaire"
+  to = "/news/"
   status = 301
 
 [[redirects]]
@@ -43,15 +50,4 @@
 [build]
   base = "/"
   publish = "public"
-  command = """\
-    export DART_SASS_TARBALL="dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz" && \
-    curl -LJO ${DART_SASS_URL}/${DART_SASS_VERSION}/${DART_SASS_TARBALL} && \
-    tar -xf ${DART_SASS_TARBALL} && \
-    rm ${DART_SASS_TARBALL} && \
-    export PATH=/opt/build/repo/dart-sass:$PATH && \
-    python3 -m pip install nox && \
-    python -m nox -s clean && \
-    python -m nox -s themes && \
-    python -m nox -s html && \
-    python -m nox -s search
-    """
+  command = "python -m pip install nox && python -m nox -s build"

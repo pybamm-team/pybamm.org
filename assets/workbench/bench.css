@@ -1,0 +1,150 @@
+/* The homepage experiment and the guide use the same instruments. */
+.home,
+.explorer {
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+}
+.bench {
+  display: grid;
+  grid-template-columns: 44% 50%;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(2.5rem, 4vw, 4rem) 0;
+}
+.bench > * {
+  min-width: 0;
+}
+.bench h1 {
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  line-height: 1.08;
+  font-weight: 560;
+  letter-spacing: -0.043em;
+  max-width: 9em;
+  text-wrap: balance;
+}
+.instructions > p {
+  max-width: 23.5em;
+  margin-top: 1.25rem;
+  font-size: clamp(1.06rem, 1.4vw, 1.19rem);
+  letter-spacing: -0.014em;
+  line-height: 1.65;
+}
+.setting,
+.lab figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bench .lab h2,
+.setting label {
+  font-size: 1.25rem;
+  letter-spacing: -0.035em;
+  font-weight: 580;
+}
+/* Model output */
+.bench .lab {
+  padding: 1.06rem 0 0.94rem;
+  border-block: 1px solid var(--ink);
+  background: none;
+  border-radius: 0;
+}
+.lab figcaption {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+.lab figcaption span {
+  font: 1.06rem var(--mono);
+  color: var(--blue);
+}
+.particles {
+  display: flex;
+  text-align: center;
+  padding-top: 0.94rem;
+}
+.electrode {
+  width: 50%;
+  color: var(--negative);
+}
+.electrode + div {
+  color: var(--positive);
+}
+.electrode canvas {
+  display: block;
+  width: min(80%, 220px);
+  margin: 0 auto 0.56rem;
+}
+.bench .electrode h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: inherit;
+}
+.values {
+  font: clamp(0.69rem, 1vw, 0.8125rem) var(--mono);
+  color: var(--sub);
+  margin-top: 0.5rem;
+  letter-spacing: -0.035em;
+}
+.values span {
+  white-space: nowrap;
+}
+.values span + span::before {
+  content: " · ";
+}
+
+@media (max-width: 1120px) {
+  .bench {
+    grid-template-columns: 44% 52%;
+  }
+}
+@media (max-width: 1000px) {
+  .bench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 2.4rem 0;
+  }
+  .bench h1 {
+    font-size: clamp(2rem, 9.5vw, 3.5rem);
+  }
+  .instructions > p {
+    margin-top: 1rem;
+    max-width: 530px;
+  }
+  .values {
+    font-size: 0.75rem;
+  }
+}
+@media (max-width: 580px) {
+  .bench {
+    padding: 1.9rem 0;
+  }
+  .instructions > p {
+    font-size: 1rem;
+  }
+  .bench .lab {
+    padding: 1rem 0 0;
+    border-bottom: 0;
+  }
+  .bench .lab h2,
+  .setting label {
+    font-size: 1.05rem;
+  }
+  .lab figcaption span {
+    font-size: 0.94rem;
+  }
+  .bench .electrode h3 {
+    font-size: 0.875rem;
+  }
+  .values {
+    font-size: 0.7rem;
+    margin: 0.38rem auto;
+    line-height: 1.5;
+  }
+  .values span {
+    display: block;
+  }
+  .values span + span::before {
+    content: none;
+  }
+  .electrode canvas {
+    width: 93%;
+  }
+}

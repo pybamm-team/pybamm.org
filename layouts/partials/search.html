@@ -1,0 +1,11 @@
+{{- if or (not hugo.IsServer) (fileExists "public/pagefind/pagefind-ui.js") }}
+<dialog class="search-dialog" aria-label="Search PyBaMM" data-pagefind-ignore
+        data-index="{{ "pagefind/" | relURL }}">
+  <form method="dialog" class="search-heading">
+    <strong>Search PyBaMM</strong>
+    <button>Close</button>
+  </form>
+  <p class="search-help">For the API reference, <a href="{{ site.Params.docs.home }}">search the documentation</a>.</p>
+  <div id="site-search"><p role="status">Loading search…</p></div>
+</dialog>
+{{- end }}

@@ -1,0 +1,30 @@
+{{ define "main" }}
+<main data-pagefind-body id="main" class="home" tabindex="-1">
+  {{ partial "hero.html" . }}
+
+  <section class="site-width capabilities" aria-labelledby="topics-title">
+    <div class="section-title">
+      <h2 id="topics-title">What you can model</h2>
+      <a href="{{ site.Params.docs.examples }}">Example notebooks</a>
+    </div>
+    <div class="topics">
+      {{ range .Params.topics }}
+      <article>
+        {{ partial "topic-plot.html" .plot }}
+        <h3>{{ .title }}</h3>
+        <p>{{ $.RenderString .description }}</p>
+        <a class="notebook" href="{{ index site.Params.docs .notebook }}" aria-label="Open the {{ .title }} notebook">Open notebook ↗</a>
+      </article>
+      {{ end }}
+    </div>
+  </section>
+
+  <section class="site-width quickstart">
+    <div>{{ .Content }}</div>
+    <div class="example">
+      <div class="install"><code>pip install "pybamm[plot,cite]"</code><button hidden type="button" id="copy-install">Copy</button></div>
+      <pre><code>{{ (site.GetPage "/learn").Params.example | strings.TrimSpace }}</code></pre>
+    </div>
+  </section>
+</main>
+{{ end }}

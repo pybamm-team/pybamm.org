@@ -1,0 +1,48 @@
+{{- $model := resources.Get "workbench/spm.wasm" | fingerprint -}}
+{{- $script := resources.Get "workbench/explorer.js" | js.Build (dict "targetPath" "explorer.js" "minify" (not hugo.IsServer)) | fingerprint -}}
+<header class="bench explorer" data-model="{{ $model.RelPermalink }}">
+  <div class="instructions">
+    {{/* Prioritise the definition over historical events in site search. */}}
+    <h1 data-pagefind-weight="10">{{ .Title }}</h1>
+    <p data-pagefind-weight="5">{{ .Params.subtitle }}</p>
+    <p>{{ .Params.dischargeExample }}</p>
+
+    <div class="learning-actions">
+      <a href="#which-battery-model-should-i-use">Choose a model ↓</a>
+      <a href="#battery-simulation-in-python">Compare in Python ↓</a>
+    </div>
+
+    <div class="rate-setting">
+      <div class="setting">
+        <label for="explorer-rate">Discharge rate</label>
+        <output id="explorer-rate-value" for="explorer-rate">2C · 10 A</output>
+      </div>
+      <input type="range" id="explorer-rate" min="0.25" max="3" step="0.25" value="2" disabled>
+      <table aria-label="Single particle model results at the 2.5 V cut-off">
+        <thead>
+          <tr><th>Rate</th><th>Current</th><th>Run time</th><th>Charge</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">1C</th><td>5 A</td><td>59.5 min</td><td>4.96 Ah</td></tr>
+          <tr><th scope="row">2C</th><td>10 A</td><td>28.9 min</td><td>4.82 Ah</td></tr>
+        </tbody>
+      </table>
+      <p id="explorer-share" hidden></p>
+    </div>
+  </div>
+
+  <figure class="lab chart">
+    <figcaption><h2>Discharge curves</h2><span id="explorer-stamp"></span></figcaption>
+    <div class="explorer-live" hidden>
+      {{ partial "particles.html" . }}
+      <p>Larger dots indicate more lithium.</p>
+      <div class="setting"><span>Drag along the curve</span><span id="explorer-point"></span></div>
+    </div>
+    <div class="explorer-plot">
+      {{- (resources.Get "figures/discharge-rate.svg").Content | safeHTML -}}
+      <input type="range" id="explorer-clock" min="0" step="1" aria-label="Point in the discharge" hidden>
+    </div>
+    <p class="model-note">Single particle model · Chen2020 · 25 °C <a href="#battery-simulation-in-python">Run in Python</a></p>
+  </figure>
+</header>
+<script type="module" src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>

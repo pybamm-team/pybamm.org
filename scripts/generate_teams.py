@@ -8,18 +8,20 @@
 # Description: This script generates the HTML for PyBaMM's maintainers and contributors
 # using the GitHub GraphQL and REST APIs.
 
-# The HTML is then used in the website's "Teams" page at https://pybamm.org/teams.
 # Mostly adapted from the scientific-python-hugo-theme teams generation code.
 
 import os
 import string
 import subprocess
 import sys
+import tomllib
+from html import escape
 from pathlib import Path
 
 import requests
 
 DIR = Path(__file__).parent.parent
+AVATAR_SIZE = 79
 
 
 def read_file(file_path):
@@ -109,7 +111,7 @@ def get_user_batch_graphql(usernames):
               login
               name
               url
-              avatarUrl
+              avatarUrl(size: {2 * AVATAR_SIZE})
             }}
             """)
 
@@ -120,19 +122,15 @@ def get_user_batch_graphql(usernames):
         """
 
         response = requests.post(
-            "https://api.github.com/graphql", headers=headers, json={"query": query}
+            "https://api.github.com/graphql",
+            headers=headers,
+            json={"query": query},
+            timeout=30,
         )
-
-        if response.status_code != 200:
-            print(f"GraphQL query failed: {response.status_code}")
-            print(response.text)
-            continue
-
+        response.raise_for_status()
         data = response.json()
-
-        if "errors" in data:
-            print(f"GraphQL errors: {data['errors']}")
-            continue
+        if data.get("errors"):
+            raise RuntimeError(f"GitHub profile lookup failed: {data['errors']}")
 
         for user_data in data["data"].values():
             users.append(
@@ -164,36 +162,15 @@ def query_contributors():
 
     while True:
         url = f"https://api.github.com/repos/pybamm-team/pybamm/contributors?per_page=100&page={page}"
-        try:
-            print(f"Fetching contributors page {page}...")
-            response = requests.get(url, headers=headers, timeout=30)
-            if response.status_code != 200:
-                print(f"HTTP Error {response.status_code}: {response.text}")
-                break
-            if not response.text.strip():
-                print("Empty response, no more pages")
-                break
-
-            try:
-                contributors = response.json()
-            except requests.exceptions.JSONDecodeError as e:
-                print(f"JSON decode error: {e}")
-                print(f"Response text: {response.text}...")
-                break
-
-            if not contributors or contributors == []:
-                print(f"Reached end of contributors at page {page}")
-                break
-
-            contributors_list.extend(contributors)
-            print(
-                f"Found {len(contributors)} contributors on page {page} (total: {len(contributors_list)})"
-            )
-            page += 1
-
-        except Exception as e:  # noqa: BLE001
-            print(f"Unexpected error: {e}")
+        print(f"Fetching contributors page {page}...")
+        response = requests.get(url, headers=headers, timeout=30)
+        response.raise_for_status()
+        contributors = response.json()
+        if contributors == []:
             break
+
+        contributors_list.extend(contributors)
+        page += 1
 
     print(f"Total contributors found: {len(contributors_list)}")
     return contributors_list
@@ -223,33 +200,13 @@ def get_contributors():
     return get_user_batch_graphql(contributors)
 
 
-def get_maintainers():
-    """
-    Get the "login", "html_url", and "avatar_url" fields for each maintainer from the
-    list of maintainers.
-    """
-    maintainers = [
-        maintainer["login"]
-        for maintainer in PYBAMM_CONTRIBUTORS
-        if maintainer["login"] in PYBAMM_MAINTAINERS
-        if maintainer["login"] not in PYBAMM_EMERITUS_MAINTAINERS
-    ]
-
-    return get_user_batch_graphql(maintainers)
-
-
-def get_emeritus_maintainers():
-    """
-    Get the "login", "html_url", and "avatar_url" fields for each emeritus maintainer
-    from the list of emeritus maintainers.
-    """
-    emeritus_maintainers = [
-        emeritus_maintainer["login"]
-        for emeritus_maintainer in PYBAMM_CONTRIBUTORS
-        if emeritus_maintainer["login"] in PYBAMM_EMERITUS_MAINTAINERS
-    ]
-
-    return get_user_batch_graphql(emeritus_maintainers)
+def get_maintainer_profiles(logins):
+    """Look up the full roster even if GitHub omits someone from contributors."""
+    logins = set(logins)
+    profiles = get_user_batch_graphql(sorted(logins))
+    if {user["login"] for user in profiles} != logins:
+        raise RuntimeError("Incomplete maintainer profiles from GitHub")
+    return sorted(profiles, key=lambda user: user["name"].casefold())
 
 
 def get_maintainer_trainees():
@@ -299,161 +256,89 @@ def create_team_id(team_name: str) -> str:
 
 team_template = string.Template(
     """
-<h3 id="${team_id}">${team_name}<a class="headerlink" href="#${team_id}" title="Link to this heading">#</a></h3>
-<div class="sd-container-fluid sd-mb-4 false">
-    <div class="sd-row sd-row-cols-2 sd-row-cols-xs-2 sd-row-cols-sm-3 sd-row-cols-md-4 sd-row-cols-lg-5 sd-g-2 sd-g-xs-2 sd-g-sm-3 sd-g-md-4 sd-g-lg-5">${members}</div>
-</div>
+<h2 id="${team_id}">${team_name}<a class="headerlink" href="#${team_id}" aria-label="Link to this heading" data-pagefind-ignore></a></h2>
+<ul class="members">${members}</ul>
 """
 )
 
-# Displays the members of a specific team
 member_template = string.Template(
     """
-        <div class="sd-col sd-d-flex-row">
-            <div class="sd-card sd-w-100 sd-shadow-sm sd-card-hover text-center">
-                <div class="sd-card-body">
-                <img src="${avatarUrl}" alt="Avatar of ${name}"/>
-                    ${name}
-                </div>
-            <a class="sd-stretched-link" href="${url}"></a>
-            </div>
-        </div>
+  <li><a href="${url}">
+    <img src="${avatarUrl}" width="${size}" height="${size}" loading="lazy" alt="">
+    ${label}
+  </a></li>
 """
 )
 
-# Generate the HTML in static/teams/maintainers.html, overwriting as necessary
-print("Generating maintainers...")
-print("Current maintainers are:", PYBAMM_MAINTAINERS)
-with open("static/teams/maintainers.html", "w") as file:
-    team_name = "Maintainers"
-    file.write(
-        team_template.substitute(
-            team_name=team_name,
-            team_id=create_team_id(team_name),
-            members="".join(
-                [
-                    member_template.substitute(
-                        url=maintainer["html_url"],
-                        avatarUrl=maintainer["avatar_url"],
-                        name=maintainer["name"],
-                    )
-                    for maintainer in get_maintainers()
-                ]
-            ),
+
+def render_member(
+    user: dict[str, str], *, organisations: list[str] | None = None
+) -> str:
+    """Render a GitHub profile with an optional line of affiliations."""
+    label = escape(user["name"])
+    if organisations:
+        label = (
+            f"<span>{label} <small>{escape(' · '.join(organisations))}</small></span>"
         )
+    return member_template.substitute(
+        url=escape(user["html_url"]),
+        avatarUrl=escape(user["avatar_url"]),
+        size=AVATAR_SIZE,
+        label=label,
     )
 
-# Generate the HTML in static/teams/emeritus-maintainers.html, overwriting as necessary
-print("Generating emeritus maintainers...")
-print("Emeritus maintainers are:", PYBAMM_EMERITUS_MAINTAINERS)
-with open("static/teams/emeritus-maintainers.html", "w") as file:
-    team_name = "Emeritus Maintainers"
-    file.write(
-        team_template.substitute(
-            team_name=team_name,
-            team_id=create_team_id(team_name),
-            members="".join(
-                [
-                    member_template.substitute(
-                        url=emeritus_maintainer["html_url"],
-                        avatarUrl=emeritus_maintainer["avatar_url"],
-                        name=emeritus_maintainer["name"],
-                    )
-                    for emeritus_maintainer in get_emeritus_maintainers()
-                ]
-            ),
-        )
+
+def read_affiliations() -> dict[str, list[str]]:
+    """Read public affiliations keyed by GitHub login."""
+    with (DIR / "teams" / "affiliations.toml").open("rb") as file:
+        affiliations = tomllib.load(file)
+    for login, organisations in affiliations.items():
+        if not isinstance(organisations, list) or not all(
+            isinstance(org, str) and org and org == org.strip() for org in organisations
+        ):
+            raise ValueError(f"Expected a list of organisation names for {login}")
+    return affiliations
+
+
+def render_team(team_name, profiles, *, affiliations=None):
+    """Render a section of the Teams page, skipping empty groups."""
+    if not profiles:
+        return ""
+
+    affiliations = affiliations or {}
+    return team_template.substitute(
+        team_name=team_name,
+        team_id=create_team_id(team_name),
+        members="".join(
+            render_member(user, organisations=affiliations.get(user["login"]))
+            for user in profiles
+        ),
     )
 
-# Generate the HTML in static/teams/maintainer-trainees.html, overwriting as necessary
-print("Generating maintainer trainees...")
-print("Maintainer trainees are:", PYBAMM_MAINTAINER_TRAINEES)
-with open("static/teams/maintainer-trainees.html", "w") as file:
-    team_name = "Maintainer Trainees"
-    file.write(
-        team_template.substitute(
-            team_name=team_name,
-            team_id=create_team_id(team_name),
-            members="".join(
-                [
-                    member_template.substitute(
-                        url=maintainer_trainee["html_url"],
-                        avatarUrl=maintainer_trainee["avatar_url"],
-                        name=maintainer_trainee["name"],
-                    )
-                    for maintainer_trainee in get_maintainer_trainees()
-                ]
-            ),
-        )
-    )
 
-# Generate the HTML in static/teams/gsoc-students.html, overwriting as necessary
-print("Generating GSoC students...")
-print("Current GSoC students are:", PYBAMM_GSOC_STUDENTS) if PYBAMM_GSOC_STUDENTS else print("There are no current GSoC students")
-with open("static/teams/gsoc-students.html", "w") as file:
-    gsoc_students = get_gsoc_students()
-    if gsoc_students:
-        team_name = "Current Google Summer of Code students"
-        file.write(
-            team_template.substitute(
-                team_name=team_name,
-                team_id=create_team_id(team_name),
-                members="".join(
-                    [
-                        member_template.substitute(
-                            url=contributor["html_url"],
-                            avatarUrl=contributor["avatar_url"],
-                            name=contributor["name"],
-                        )
-                        for contributor in gsoc_students
-                    ]
-                ),
-            )
-        )
+active_maintainers = set(PYBAMM_MAINTAINERS) - set(PYBAMM_EMERITUS_MAINTAINERS)
+sections = {
+    "maintainers.html": render_team(
+        "Maintainers",
+        get_maintainer_profiles(active_maintainers),
+        affiliations=read_affiliations(),
+    ),
+    "emeritus-maintainers.html": render_team(
+        "Emeritus Maintainers", get_maintainer_profiles(PYBAMM_EMERITUS_MAINTAINERS)
+    ),
+    "maintainer-trainees.html": render_team(
+        "Maintainer Trainees", get_maintainer_trainees()
+    ),
+    "gsoc-students.html": render_team(
+        "Current Google Summer of Code students", get_gsoc_students()
+    ),
+    "past-gsoc-students.html": render_team(
+        "Past Google Summer of Code students", get_past_gsoc_students()
+    ),
+    "contributors.html": render_team("Contributors", get_contributors()),
+}
 
-# Generate the HTML in static/teams/past-gsoc-students.html, overwriting as necessary
-print("Generating past GSoC students...")
-print("Past GSoC students are:", PYBAMM_PAST_GSOC_STUDENTS)
-with open("static/teams/past-gsoc-students.html", "w") as file:
-    team_name = "Past Google Summer of Code students"
-    file.write(
-        team_template.substitute(
-            team_name=team_name,
-            team_id=create_team_id(team_name),
-            members="".join(
-                [
-                    member_template.substitute(
-                        url=contributor["html_url"],
-                        avatarUrl=contributor["avatar_url"],
-                        name=contributor["name"],
-                    )
-                    for contributor in get_past_gsoc_students()
-                ]
-            ),
-        )
-    )
-
-# Generate the HTML in static/teams/contributors.html, overwriting as necessary
-print("Generating contributors...")
-with open("static/teams/contributors.html", "w") as file:
-    team_name = "Contributors"
-    file.write(
-        team_template.substitute(
-            team_name=team_name,
-            team_id=create_team_id(team_name),
-            members="".join(
-                [
-                    member_template.substitute(
-                        url=contributor["html_url"],
-                        avatarUrl=contributor["avatar_url"],
-                        name=contributor["name"],
-                    )
-                    for contributor in get_contributors()
-                ]
-            ),
-        )
-    )
-
-print(f"Generated {len(PYBAMM_CONTRIBUTORS)} contributors.")
+for filename, section in sections.items():
+    (DIR / "static" / "teams" / filename).write_text(section, encoding="utf-8")
 
 print("HTML files generated successfully in static/teams/. Please commit the changes.")

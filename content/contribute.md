@@ -3,23 +3,15 @@ title: Contribute to PyBaMM
 summary: "How to contribute to PyBaMM's development"
 ---
 
-If you'd like to contribute to PyBaMM whether via reporting issues and bugs, updating the documentation, or adding new features (thanks!), please have a look at the [Contributing Guidelines](https://docs.pybamm.org/en/latest/source/user_guide/contributing.html).
+To report a bug, improve the documentation or add a feature, start with the [contributing guidelines](https://docs.pybamm.org/en/latest/source/user_guide/contributing.html).
 
-We communicate what we are working on in two different ways:
+## Current work
 
-- A roadmap, a static document of our intended short, medium, and long-term goals, which gets updated and reviewed after every release
-- Issue priorities and assignments, an active labelling system that indicates what we are currently working on, which gets updated once a month
+Browse [open issues](https://github.com/pybamm-team/PyBaMM/issues) for priorities and assignments, [pull requests](https://github.com/pybamm-team/PyBaMM/pulls) for work in progress and the [release notes](/changelog/) for changes you can use today.
 
-## Roadmap
-
-The roadmap is a static document indicating the broad directions in which we intend to develop the project.
-
-The roadmap is reviewed and updated once every four months, at the same time as new releases are made. Following every release, we hold a public event where we go
-over what changes have been made in that release, as well as updates to the roadmap. For more details, see the [Roadmap](/roadmap/) page.
+If you have an idea for a new model or a change to the API, [start a discussion](https://github.com/pybamm-team/PyBaMM/discussions) so other users and maintainers can help define the scope.
 
 ## Issue priority and assignment
-
-Specific things that we are currently working on are indicated by issue labelling and assignment.
 
 ### Issue triaging
 
@@ -32,7 +24,7 @@ Anyone can open an issue. To indicate our response to any given issue, we use th
 - Medium: To be resolved if time allows
 - Low: No plans to resolve (but still within scope)
 
-Priority is decided based on criticality (for bugs) and alignment with the roadmap (for features). Issues that are not within scope of the project will be closed.
+Maintainers assess the impact of bugs and how well proposed features fit the scope of PyBaMM. They close issues outside the project's scope.
 
 #### Difficulty
 
@@ -70,7 +62,7 @@ Look for unassigned issues labelled “priority:high” or “priority:medium”
 
 ### For first-time contributors
 
-Look for unassigned issues labelled “difficulty:easy” and volunteer to take them on. Come to the monthly newcomers meeting to discuss issues or for help getting started.
+Look for unassigned issues labelled “difficulty:easy” and volunteer to take them on. If you need help getting started, ask in [Slack](https://pybamm.org/slack/) or on [GitHub Discussions](https://github.com/pybamm-team/PyBaMM/discussions).
 
 ### For sponsors
 
@@ -78,7 +70,7 @@ If you work for a company that uses PyBaMM and would like to sponsor the project
 
 #### Open donations
 
-Recurring donations without a specific deliverable. Donations are acknowledged on public project pages, and opportunities for interaction with the core development team. See our GitHub sponsor page for details.
+One-time and recurring donations help cover ongoing development, documentation and community activities.
 
 {{< admonition hint >}}
 Check out our [Donate](/donate/) page for more details about sponsorship and payment options.
@@ -86,15 +78,14 @@ Check out our [Donate](/donate/) page for more details about sponsorship and pay
 
 #### Community work orders
 
-While the roadmap is mainly decided by the core team (maintainers and steering council), you can donate to have issues moved up in priority via Community Work Orders. The price depends on issue difficulty and current priority. Get in touch to find out more.
+Community Work Orders let sponsors fund work on specific issues. The price depends on the difficulty and current priority of the issue. [Contact the team](mailto:pybamm@pybamm.org) to discuss a proposal.
 
 ### Feedback
 
-We are experimenting with this process and always looking for ways to improve our workflow. If you have any feedback on this process or ideas for how we can improve, please get in touch either by opening a discussion on GitHub or emailing us at [pybamm@pybamm.org](mailto:pybamm@pybamm.org).
+We are experimenting with this process and always looking for ways to improve our workflow. If you have any feedback on this process or ideas for how we can improve, please get in touch either by [opening a discussion on GitHub](https://github.com/pybamm-team/PyBaMM/discussions) or emailing us at [pybamm@pybamm.org](mailto:pybamm@pybamm.org).
 
 ### Meeting links
 
-- Monthly community meeting: TBA
 - Monthly developer meeting: [Google Calendar](https://calendar.google.com/calendar/event?action=TEMPLATE&tmeid=MGtxNnExZWc4ZzFiOGVuOXB0c2ZtdnZ2aTlfMjAyMzA2MTJUMTUwMDAwWiBjXzE1Nzc5MGZhNTQ0Y2JmN2UzZjViNjQ5YzcwMGJhNDA0MDRhZDA0NjM0ZjkzNDBlMjU1ZTZkZWY5OWE4OWVkZGFAZw&tmsrc=c_157790fa544cbf7e3f5b649c700ba40404ad04634f9340e255e6def99a89edda%40group.calendar.google.com&scp=ALL) | [Zoom](https://numfocus-org.zoom.us/j/89866852955?pwd=dWVzQnpHbXpaTEZCQS9hMU54ZUxodz09)
 
 ## Open-Source programs
@@ -103,4 +94,4 @@ The PyBaMM team offers mentorship and funding opportunities under several open-s
 
 ## Jobs
 
-We are always looking for talented individuals in the PyBaMM ecosystem. To check out the available listings, please check out our [Jobs Board](/jobs/).
+Visit the [Jobs Board](/jobs/) to find or advertise battery modelling roles.
