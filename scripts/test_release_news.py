@@ -60,6 +60,10 @@ def release(tag=TAG, **kwargs):
     } | kwargs
 
 
+def merged(login="example"):
+    return {"user": {"login": login}, "merged_at": "2026-07-20"}
+
+
 def response(data):
     result = Mock()
     result.json.return_value = data
@@ -303,11 +307,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(json.loads(output.getvalue()), expected)
 
     def test_new_post_and_review_links_are_derived_from_github(self):
-        self.github.side_effect = [
-            release(),
-            LOG,
-            {"user": {"login": "example"}, "merged_at": "2026-07-20"},
-        ]
+        self.github.side_effect = [release(), LOG, merged(), merged()]
         body = self.news.parent / "review.md"
         with redirect_stdout(io.StringIO()) as output:
             news.draft(TAG, pr_body=body)
@@ -340,11 +340,7 @@ class ReleaseTests(unittest.TestCase):
         tag = "v25.12.0"
         self.copy.return_value = json.dumps(COPY).replace("26.7.1.0", "25.12")
         log = f"# [v25.12.0]({news.PROJECT}/tree/{tag})\n{NOTES}"
-        self.github.side_effect = [
-            release(tag),
-            log,
-            {"user": {"login": "contributor"}, "merged_at": "2026-01-01"},
-        ]
+        self.github.side_effect = [release(tag), log, merged(), merged("contributor")]
         with redirect_stdout(io.StringIO()) as output:
             news.draft(tag, preview=True)
         fields = yaml.safe_load(output.getvalue().split("---")[1])
@@ -380,13 +376,11 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "CHANGELOG"):
             news.draft(TAG)
         self.copy.assert_not_called()
-        self.github.side_effect = [
-            release(),
-            LOG,
-            {"user": {"login": "example"}, "merged_at": None},
-        ]
-        with self.assertRaisesRegex(ValueError, "contributor"):
+        unmerged = {"user": {"login": "example"}, "merged_at": None}
+        self.github.side_effect = [release(), LOG, unmerged, unmerged]
+        with self.assertRaisesRegex(ValueError, "No pull requests"):
             news.draft(TAG)
+        self.copy.assert_not_called()
         self.assertFalse(list(self.news.rglob("*.md")))
 
     def test_malformed_next_heading_stops_before_the_model_call(self):
@@ -398,6 +392,99 @@ class ReleaseTests(unittest.TestCase):
             ):
                 news.draft(TAG)
         self.copy.assert_not_called()
+
+    def test_wrapped_lines_starting_with_a_version_are_not_headings(self):
+        wrapped = f"""## Features
+
+- Raise the minimum PyBaMM version to
+  26.10.1.0 ([#5999]({news.PROJECT}/pull/5999))
+- Pin CasADi to
+3.7.2 ([#6000]({news.PROJECT}/pull/6000))
+"""
+        self.github.return_value = LOG.replace(NOTES, wrapped)
+        entries, _ = news.change_sources(news.changelog(CORE), CORE.project)
+        self.assertEqual(set(entries), {5999, 6000})
+        zoo = news.feature(ZOO)
+        self.github.return_value = f"## [0.2.0] - 2026-11-25\n{wrapped}"
+        entries, _ = news.change_sources(news.changelog(zoo), zoo.project)
+        self.assertEqual(set(entries), {5999, 6000})
+
+    def test_breaking_changes_are_found_under_any_heading_wording(self):
+        pr = f"{news.PROJECT}/pull"
+        for notes in (
+            f"## Breaking changes\n\nThese affect saved models.\n\n- A ({pr}/1)",
+            f"## Breaking change\n- A ({pr}/1)",
+            f"### Breaking Changes 🛠\n- A ({pr}/1)",
+            f"## Breaking changes\n### Solvers\n- A ({pr}/1)",
+            f"## Features\n### ⚠️ Breaking\n- A ({pr}/1)\n### Other\n- B ({pr}/2)",
+        ):
+            with self.subTest(notes=notes):
+                notes += f"\n## Features\n- B ({pr}/2)"
+                entries, breaking = news.change_sources(notes, news.PROJECT)
+                self.assertEqual((set(entries), breaking), ({1, 2}, {1}))
+        # PyBaMM 25.12 put a top-level breaking heading after its other sections.
+        notes = f"## Features\n- B ({pr}/2)\n# Breaking changes\n- A ({pr}/1)"
+        self.assertEqual(news.change_sources(notes, news.PROJECT)[1], {1})
+        for heading in ("## Non-breaking changes", "## Features"):
+            notes = f"{heading}\n- A ({pr}/1)"
+            self.assertEqual(news.change_sources(notes, news.PROJECT)[1], set())
+
+    def test_draft_must_cover_a_breaking_change_after_prose(self):
+        notes = NOTES.replace(
+            "## Breaking changes\n",
+            "## Breaking changes\n\nThese affect saved models.\n",
+        )
+        self.copy.return_value = json.dumps(
+            COPY
+            | {
+                "highlights": [
+                    {
+                        "heading": "Parameter support",
+                        "paragraph": "Parameters are supported.",
+                        "pull_requests": [5663],
+                    }
+                ]
+            }
+        )
+        with self.assertRaisesRegex(ValueError, "breaking"):
+            news.write_copy(CORE, notes)
+
+    def test_changes_without_a_creditable_author_never_reach_the_model(self):
+        pr = f"{news.PROJECT}/pull"
+        # An issue linked as a PR, the merged fix, and a superseded PR in prose.
+        mixed = f"- Step fix ([#5920]({pr}/5920), [#5923]({pr}/5923)). Supersedes {pr}/5417."
+        bot = f"- Bump CasADi by @dependabot[bot] in {pr}/6200"
+        missing = f"- Linked issue ([#6300]({pr}/6300))"
+        notes = f"{NOTES}{mixed}\n{bot}\n## Breaking changes\n{missing}\n"
+        not_found = requests.HTTPError(response=Mock(status_code=404))
+        unmerged = {"user": {"login": "example"}, "merged_at": None}
+        self.github.side_effect = [
+            release(),
+            LOG.replace(NOTES, notes),
+            unmerged,  # 5417
+            merged(),  # 5663
+            merged(),  # 5670
+            not_found,  # 5920
+            merged(),  # 5923
+            merged("dependabot[bot]"),  # 6200
+            not_found,  # 6300
+        ]
+        with redirect_stdout(io.StringIO()):
+            news.draft(TAG)
+        sent = self.copy.call_args.args[2]
+        self.assertIn("- Step fix (#5920, [#5923]", sent)
+        self.assertIn("Supersedes #5417.", sent)
+        self.assertNotIn("6200", sent)
+        self.assertNotIn("6300", sent)
+        entries, breaking = news.change_sources(sent, CORE.project)
+        self.assertEqual((set(entries), breaking), ({5663, 5670, 5923}, {5670}))
+        self.github.side_effect = [
+            release(),
+            LOG,
+            requests.HTTPError(response=Mock(status_code=500)),
+        ]
+        with self.assertRaises(requests.HTTPError):
+            news.draft(TAG, preview=True)
 
     def test_formatting_errors_identify_the_field_without_logging_the_draft(self):
         article = news.Article.model_validate(COPY)

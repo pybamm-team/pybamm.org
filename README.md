@@ -145,6 +145,9 @@ To try the writer locally, put `OPENROUTER_API_KEY` in a `.env` file at
 the repository root. Preview calls the selected model and prints the
 Markdown without changing the site, even for an existing announcement.
 If you already export the key in your shell, omit `--env-file .env`.
+Each preview looks up the author of every linked pull request, which can
+exceed GitHub's anonymous rate limit. Run `export GITHUB_TOKEN=$(gh auth token)`
+first.
 
 ```sh
 uv run --env-file .env scripts/release_news.py --preview pybamm-v26.7.1.0
@@ -161,9 +164,10 @@ package name, version and public notes for that release to OpenRouter.
 Python adds the package name, version and colon to the lead topic, for
 example “PyBaMM 26.12.0.0: Three-electrode impedance spectroscopy”.
 Quote the whole title in YAML when editing it by hand. Check that it
-matches the first highlight. The generator verifies the cited pull
-requests and credits in the source repository. It stops before calling
-the model if the notes have no PR references it can use. For solver
+matches the first highlight. Before calling the model, the generator
+checks the author of every linked pull request in the source repository.
+It leaves out changes it cannot credit, such as bot-authored, unmerged
+or missing PRs, and stops if no PR references remain. For solver
 notes, include full PR links in each bullet so the writer can cite them.
 Add and test any runnable examples during review.
 

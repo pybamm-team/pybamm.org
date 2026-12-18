@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -36,6 +37,8 @@ PACKAGES = {
     "pybamm-model-zoo": "PyBaMM Model Zoo",
 }
 DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1214"
+# Matches "Breaking changes", "Breaking change" or "💥 Breaking Changes", not "Non-breaking".
+BREAKING = re.compile(r"(?<![\w-])breaking\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -217,7 +220,9 @@ def changelog(release):
         s.partition("\n")[2] for s in sections if re.match(start, s, re.MULTILINE)
     ]
     # An unexpected version heading must not mix older PRs into this release.
-    if len(matches) != 1 or re.search(r"(?im)^[ \t#]*\[?v?\d+\.\d+", matches[0]):
+    # Wrapped lines that start with a version number are not headings.
+    stray = r"(?im)^(?:#{1,6}[ \t]*\[?|\[)v?\d+\.\d+"
+    if len(matches) != 1 or re.search(stray, matches[0]):
         raise ValueError(f"No unique section for {tag} in {path}")
     return matches[0].strip()
 
@@ -377,22 +382,65 @@ def check_text(text, limit, *, field="paragraph", sources=""):
             raise ValueError(f"Unexpected Markdown character {marker[0]!r} in {field}")
 
 
+def change_items(notes):
+    """Split notes into headings, top-level bullets with their wrapped lines, and prose."""
+    return re.split(r"(?m)^(?=- |#{1,6} )", notes)
+
+
+def pull_numbers(item, project):
+    return [int(n) for n in re.findall(re.escape(project) + r"/pull/([0-9]+)\b", item)]
+
+
 def change_sources(notes, project):
-    pull = re.compile(re.escape(project) + r"/pull/([0-9]+)\b")
     entries = {}
     breaking = set()
-    section = ""
-    for item in re.split(r"(?m)^(?=- |#{1,3} )", notes):
-        if item.startswith("#"):
-            section = item.strip("# \n").lower()
+    depth = None  # Level of the open breaking-changes heading
+    for item in change_items(notes):
+        if heading := re.match(r"(#+) (.*)", item):
+            level = len(heading[1])
+            # Only the heading line names the section. Sub-headings stay inside it.
+            if depth is None or level <= depth:
+                depth = level if BREAKING.search(heading[2]) else None
             continue
         if not item.startswith("- "):
             continue
-        for number in pull.findall(item):
-            entries.setdefault(int(number), []).append(item)
-            if section == "breaking changes":
-                breaking.add(int(number))
+        for number in pull_numbers(item, project):
+            entries.setdefault(number, []).append(item)
+            if depth is not None:
+                breaking.add(number)
     return entries, breaking
+
+
+def credited(release, notes):
+    """Unlink PRs the post cannot credit, so the model cannot cite them.
+
+    Changelog bullets often link an issue or a superseded PR next to the merged
+    one. Keep those bullets, but drop any whose links are all uncreditable,
+    such as Dependabot bumps.
+    """
+    entries, _ = change_sources(notes, release.project)
+    authors = {}
+    for number in sorted(entries):
+        with suppress(ValueError):
+            authors[number] = author(number, release.repo)
+    url = re.escape(release.project) + r"/pull/([0-9]+)\b"
+
+    def unlink(match):
+        return match[0] if int(match[2]) in authors else match[1]
+
+    def unlink_bare(match):
+        return match[0] if int(match[1]) in authors else f"#{match[1]}"
+
+    kept = []
+    for item in change_items(notes):
+        numbers = pull_numbers(item, release.project)
+        if item.startswith("- ") and numbers:
+            if authors.keys().isdisjoint(numbers):
+                continue
+            item = re.sub(rf"\[([^\]]*)\]\({url}[^)]*\)", unlink, item)
+            item = re.sub(url, unlink_bare, item)
+        kept.append(item)
+    return "".join(kept).strip(), authors
 
 
 def validate(article, release, entries, breaking):
@@ -423,7 +471,13 @@ def validate(article, release, entries, breaking):
 
 
 def author(number, repo):
-    pr = github(f"{repo}/pulls/{number}")
+    try:
+        pr = github(f"{repo}/pulls/{number}")
+    except requests.HTTPError as error:
+        # A link to an issue or a deleted PR has no contributor to credit.
+        if getattr(error.response, "status_code", None) != 404:
+            raise
+        raise ValueError(f"Cannot verify the contributor for #{number}") from error
     login = (pr["user"] or {}).get("login", "")
     if not pr["merged_at"] or not re.fullmatch(r"[a-zA-Z0-9-]+", login):
         raise ValueError(f"Cannot verify the contributor for #{number}")
@@ -515,9 +569,9 @@ def draft(tag, *, preview=False, pr_body=None):
         if release.changelog
         else solver_notes(release, entry.get("body"))
     )
+    # Bot, unmerged and missing PRs are removed before the paid request, not after it.
+    notes, authors = credited(release, notes)
     article, model = write_copy(release, notes)
-    numbers = {n for h in article.highlights for n in h.pull_requests}
-    authors = {n: author(n, release.repo) for n in sorted(numbers)}
     post = render(release, day, article, authors)
     if preview:
         print(post, end="")
