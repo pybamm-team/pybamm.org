@@ -1,0 +1,129 @@
+name: Draft release announcements
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      discover_only:
+        description: List missing tags without calling the model or opening PRs
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency: release-news
+
+jobs:
+  discover:
+    if: github.repository == 'pybamm-team/pybamm.org' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.pending.outputs.tags }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - id: pending
+        name: Find feature releases without an announcement
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_NEWS_SINCE: ${{ vars.RELEASE_NEWS_SINCE }}
+        run: |
+          tags=$(uv run scripts/release_news.py)
+          echo "Pending releases: $tags"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+
+  draft:
+    needs: discover
+    if: needs.discover.outputs.tags != '[]' && !inputs.discover_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        tag: ${{ fromJSON(needs.discover.outputs.tags) }}
+    env:
+      TAG: ${{ matrix.tag }}
+      BRANCH: release-news/${{ matrix.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Read deployment version
+        id: versions
+        run: |
+          python - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          import tomllib
+          from pathlib import Path
+          env = tomllib.loads(Path("netlify.toml").read_text())["build"]["environment"]
+          print("hugo=" + env["HUGO_VERSION"])
+          PYTHON
+      - uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
+        with:
+          hugo-version: ${{ steps.versions.outputs.hugo }}
+          extended: true
+      - name: Recover a draft if the previous run stopped after pushing
+        id: branch
+        run: |
+          ref="refs/remotes/origin/$BRANCH"
+          git show-ref --verify --quiet "$ref" || exit 0
+
+          # Only restore a single, unchanged article into the trusted main checkout.
+          change=$(git diff --name-status HEAD..."$ref")
+          tree=$(git rev-parse "$ref^{tree}")
+          if [[ $(git rev-list --count HEAD.."$ref") != 1 ||
+                $(git log -1 --format=%s "$ref") != "Draft release announcement for $TAG ($tree)" ||
+                ! $change =~ ^A[[:space:]](content/news/[0-9]{4}/[0-9]{2}/[0-9]{2}/pybamm-[0-9.]+\.md)$ ]]; then
+            echo "::error::Branch $BRANCH has other edits. Please review it manually."
+            exit 1
+          fi
+          file=${BASH_REMATCH[1]}
+          test ! -e "$file"
+          git ls-tree "$ref" -- "$file" | grep -q '^100644 blob '
+          git restore --source="$ref" --worktree -- "$file"
+          grep -Fxq "releaseTag: $TAG" "$file"
+          git log -1 --format=%b "$ref" > "$RUNNER_TEMP/review.md"
+          echo "resume=true" >> "$GITHUB_OUTPUT"
+      - name: Draft from the tagged changelog
+        if: steps.branch.outputs.resume != 'true'
+        id: article
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          RELEASE_NEWS_MODEL: ${{ vars.RELEASE_NEWS_MODEL }}
+        run: |
+          file=$(uv run scripts/release_news.py --draft "$TAG" --pr-body "$RUNNER_TEMP/review.md")
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+      - name: Check the generated article, site links and feeds
+        run: |
+          hugo --minify
+          python scripts/check_site.py
+      - name: Push only the checked article
+        if: steps.branch.outputs.resume != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ steps.article.outputs.file }}
+        run: |
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$FILE"
+          git commit -m "Draft release announcement for $TAG ($(git write-tree))" -m "$(cat "$RUNNER_TEMP/review.md")"
+          git push origin "HEAD:refs/heads/$BRANCH"
+      - name: Open a draft pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr create --draft --base main --head "$BRANCH" \
+            --title "Announce PyBaMM $TAG" --body-file "$RUNNER_TEMP/review.md"

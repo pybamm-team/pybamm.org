@@ -97,6 +97,59 @@ to link its versioned changelog. Preserve old URLs and add an update linking
 to current information when registration or applications close. To include a
 guide in the root feed, give it an explicit `date` and `feed: true`.
 
+### Drafting release announcements
+
+[Draft release announcements](.github/workflows/release-news.yml) checks
+GitHub daily for published PyBaMM feature releases since 1 January 2025.
+It skips patches, prereleases, other packages and tags already present in
+News. A second feature release in the same month, such as `26.7.1.0`, gets
+its own article. Publication dates come from GitHub's `published_at` field.
+
+Run discovery locally with `uv run scripts/release_news.py` or select
+**Run workflow** on `main` and leave **List missing tags** checked.
+Discovery reads GitHub and makes no model requests. To change the start
+date, set the repository variable `RELEASE_NEWS_SINCE` to `YYYY-MM-DD`.
+Locally, `--since YYYY-MM-DD` overrides the environment variable.
+
+In **Settings → Secrets and variables → Actions**, add the repository
+secret `OPENROUTER_API_KEY`. The writer defaults to `z-ai/glm-5.3:free`.
+To change models, set the optional repository variable `RELEASE_NEWS_MODEL`
+to `openrouter/free` for automatic selection or to another OpenRouter model
+ID ending in `:free` that supports
+[structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs).
+
+Each draft gets one OpenRouter request with a zero price limit. If the
+request fails or the draft fails validation, Actions reports the failure
+and the next daily run checks again.
+
+To try the writer locally, set the same environment variables. Preview
+works even for a release with an existing article. It calls the selected
+model and prints the Markdown without changing the site.
+
+```sh
+uv run scripts/release_news.py --preview pybamm-v26.7.1.0
+uv run scripts/test_release_news.py
+```
+
+The offline tests use simulated responses. To write a missing announcement
+locally, use `--draft TAG` in place of `--preview TAG`.
+
+The writer sends the [editorial prompt](scripts/release_news_prompt.md),
+version and that release's public changelog section to OpenRouter. Python
+sets the metadata, checks cited pull requests, looks up their authors and
+adds links. The writer may quote API names and options from the cited entries.
+Add and test any runnable examples during review.
+
+Allow GitHub Actions to create pull requests in the repository's Actions
+settings. The scheduled run and manual runs with discovery-only mode off
+check each article with Hugo and open a draft PR on `release-news/<tag>`.
+Review the linked sources, contributor credits and upgrade guidance before
+merging. GitHub may ask a maintainer to approve the PR checks. Discovery
+skips release tags in open News PRs, including manually written posts.
+Closing a generated PR opts out of that announcement. Reopen it to resume
+review. If a run stops after pushing, the next run rechecks the saved
+article before opening the PR. Edited branches need manual review.
+
 ## Job listings
 
 Add approved listings to [data/jobs.yaml](data/jobs.yaml), replacing the empty
