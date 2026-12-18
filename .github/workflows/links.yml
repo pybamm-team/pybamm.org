@@ -39,6 +39,8 @@ jobs:
         run: pipx run nox -s build
       - name: Check search rankings
         run: node scripts/check_search.mjs
+      - name: Test release announcement generation offline
+        run: pipx run uv run scripts/test_release_news.py
       - name: Test malformed upstream documents
         run: python scripts/test_upstream.py
       - name: Check browser interactions
