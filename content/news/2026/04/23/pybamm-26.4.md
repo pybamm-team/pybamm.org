@@ -1,6 +1,6 @@
 ---
 releaseTag: v26.4.0
-title: PyBaMM 26.4 can now simulate impedance spectra
+title: "PyBaMM 26.4: Electrochemical impedance spectroscopy"
 date: 2026-04-23
 summary: PyBaMM 26.4 introduces electrochemical impedance spectroscopy, a shared model for experiment steps and ahead-of-time compilation for IDAKLU.
 shortcutDepth: 1

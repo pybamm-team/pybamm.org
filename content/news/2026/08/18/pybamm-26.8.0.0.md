@@ -1,6 +1,6 @@
 ---
 releaseTag: pybamm-v26.8.0.0
-title: PyBaMM 26.8.0.0 supports unstructured meshes in 2D and 3D
+title: "PyBaMM 26.8.0.0: Unstructured meshes in 2D and 3D"
 date: 2026-08-18
 summary: PyBaMM 26.8.0.0 adds unstructured meshes for two- and three-dimensional domains and improves IDAKLU diagnostics for parallel solves.
 shortcutDepth: 1

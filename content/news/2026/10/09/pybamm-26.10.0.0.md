@@ -1,6 +1,6 @@
 ---
 releaseTag: pybamm-v26.10.0.0
-title: PyBaMM 26.10.0.0 reports solver statistics for each set of inputs
+title: "PyBaMM 26.10.0.0: Solver statistics for each set of inputs"
 date: 2026-10-09
 summary: PyBaMM 26.10.0.0 reports solver statistics for each set of inputs and supports direction-dependent transport on unstructured meshes.
 shortcutDepth: 1

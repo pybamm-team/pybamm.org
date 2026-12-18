@@ -1,6 +1,6 @@
 ---
 releaseTag: v26.3.0
-title: PyBaMM 26.3 lets you vary initial conditions in a parameter sweep
+title: "PyBaMM 26.3: Varying initial conditions in parameter sweeps"
 date: 2026-03-23
 summary: PyBaMM 26.3 supports Python 3.14, lets you vary initial conditions across a parameter sweep and reduces the memory needed to store solutions.
 shortcutDepth: 1

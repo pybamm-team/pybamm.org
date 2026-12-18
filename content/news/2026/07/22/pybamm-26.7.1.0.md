@@ -1,6 +1,6 @@
 ---
 releaseTag: pybamm-v26.7.1.0
-title: PyBaMM 26.7.1.0 restores voltage accuracy during current pulses
+title: "PyBaMM 26.7.1.0: Voltage accuracy during current pulses"
 date: 2026-07-22
 summary: PyBaMM 26.7.1.0 restores the previous voltage default for pulsed current simulations and adds tools for saving individual parameter values.
 shortcutDepth: 1

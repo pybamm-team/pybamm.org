@@ -1,6 +1,6 @@
 ---
 releaseTag: v26.6.2.0
-title: PyBaMM 26.6.2.0 reads the initial state of charge from BPX files
+title: "PyBaMM 26.6.2.0: Initial state of charge from BPX files"
 date: 2026-06-16
 summary: PyBaMM 26.6.2.0 reads the initial state of charge from BPX files and lets contact resistance vary with cell temperature.
 shortcutDepth: 1
