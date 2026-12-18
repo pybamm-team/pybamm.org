@@ -12,6 +12,7 @@ async function check(browser) {
   page.setDefaultTimeout(5000);
   const errors = [];
   const searchRequests = [];
+  const playerRequests = [];
   let blockingMetadata = false;
   page.on("pageerror", (error) => {
     // Pagefind 1.6 also reports the deliberately failed request from its worker.
@@ -21,6 +22,9 @@ async function check(browser) {
   });
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
+    if (page.url() === origin + "/training/" && url.hostname.includes("youtube")) {
+      playerRequests.push(url.href);
+    }
     if (url.origin !== origin) return route.abort();
     if (url.pathname.startsWith("/pagefind/")) searchRequests.push(url.pathname);
     const file = path.join(root, url.pathname, url.pathname.endsWith("/") ? "index.html" : "");
@@ -46,6 +50,45 @@ async function check(browser) {
       if (url === origin + "/") await page.waitForSelector("#play");
       if (url === origin + "/battery-modelling/") {
         await page.waitForSelector("#explorer-rate:enabled");
+      }
+      if (url === origin + "/learn/") {
+        const menu = page.locator("#menu-toggle");
+        if (await menu.isVisible()) await menu.click();
+        await page.locator("#site-links summary", { hasText: "Learn" }).click();
+        const links = page.locator(".grouped-links");
+        const featured = links.getByRole("group", { name: "Battery modelling" }).getByRole("link");
+        assert.equal(await featured.count(), 3);
+        for (const guide of await featured.all()) {
+          const target = await guide.getAttribute("href");
+          assert.ok(await page.locator(`.guide-list a[href="${target}"]`).isVisible(), target);
+        }
+        const notebooks = await links.getByText("Example notebooks").getAttribute("href");
+        assert.equal(notebooks, await page.locator("#example-notebooks").getAttribute("href"));
+        assert.match(notebooks, /^https:\/\/docs\.pybamm\.org\/en\/stable\//);
+        await page.keyboard.press("Escape");
+        assert.ok(await links.isHidden());
+      }
+      if (url === origin + "/training/") {
+        const guide = page.locator('main a[href*="battery-modelling/"]');
+        assert.ok(await guide.first().isVisible(), "Training should point beginners to the guide");
+        assert.deepEqual(playerRequests, [], "YouTube loaded before selecting a recording");
+        const recording = page.locator("a.recording").first();
+        const dialog = page.locator("#recording-player");
+        const frame = dialog.locator("iframe");
+        const request = page.waitForRequest("https://www.youtube-nocookie.com/embed/**");
+        await recording.press("Enter");
+        await request;
+        assert.equal(await dialog.locator("a").getAttribute("href"), await recording.getAttribute("href"));
+        assert.equal(await frame.getAttribute("title"), await dialog.locator("strong").textContent());
+        const box = await frame.boundingBox();
+        assert.ok(box.width <= width && box.width >= Math.min(width * 0.85, 800));
+        assert.ok(Math.abs(box.width * 9 / 16 - box.height) < 1);
+        if (width < 500) await dialog.getByRole("button").click();
+        else await page.keyboard.press("Escape");
+        await frame.waitFor({ state: "detached" });
+        assert.ok(await recording.evaluate((link) => document.activeElement === link));
+        assert.equal(playerRequests.length, 1);
+        playerRequests.length = 0;
       }
       if (url === origin + "/upgrade/") {
         const versions = page.locator("#common-updates-to-older-code + table tbody td:last-child");
@@ -80,7 +123,9 @@ async function check(browser) {
     });
   });
   await page.locator("main").getByRole("link", { name: "Get started", exact: true }).click();
-  await page.locator(".topics a.colab").first().click();
+  const notebook = page.locator(".topics a.notebook").first();
+  assert.match(await notebook.getAttribute("href"), /^https:\/\/docs\.pybamm\.org\/en\/stable\//);
+  await notebook.click();
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await page.getByRole("button", { name: "Pause" }).click();
   await page.locator("#ask-launch").click();
@@ -149,8 +194,12 @@ async function check(browser) {
   assert.ok(await links.isHidden(), "Expanded navigation would push the page down");
   await menu.click();
   assert.ok(await links.isVisible());
+  await page.goto(origin + "/training/");
+  assert.ok(await page.locator("a.recording").first().isVisible());
+  assert.match(await page.locator("a.recording").first().getAttribute("href"), /^https:\/\/www\.youtube\.com\/watch\?v=/);
+  assert.equal(await page.locator("main iframe").count(), 0);
   assert.deepEqual(errors, []);
-  console.log("Browser layout, simulations, code copying, search and menu checks passed.");
+  console.log("Browser layout, simulations, code copying, search, menu and training video checks passed.");
 }
 
 (async () => {

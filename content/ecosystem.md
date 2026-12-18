@@ -1,10 +1,12 @@
 ---
 title: PyBaMM ecosystem
-summary: Explore battery modelling tools for PyBaMM, including pybamm-model-zoo, liionpack, PyBOP and ionworks.pybamm.
+summary: Explore battery modelling tools for PyBaMM, including pybamm-model-zoo, liionpack, PyBOP, Ionworks Pipeline and ionworks.pybamm.
 shortcutDepth: 1
 ---
 
-PyBaMM has a growing ecosystem of packages and tools built on or alongside it. Here are some of the projects maintained by the PyBaMM team, along with related projects from the wider community.
+Use [PyBOP](#related-projects) or [Ionworks Pipeline](https://packages.docs.ionworks.com/ionworkspipeline/index.html) to fit cell parameters to measurements. You can share parameters between tools with BPX and simulate battery packs with liionpack.
+
+For a single cell, start by [choosing a battery model](/battery-modelling/#which-battery-model-should-i-use) and [matching a parameter set to the cell](/battery-modelling/parameter-sets/).
 
 ## Maintained by the PyBaMM team
 
@@ -104,7 +106,7 @@ footer = '''
 type = 'card'
 title = 'PyBOP'
 body = '''
-Estimate parameters from experimental data and optimise battery designs using PyBaMM models.
+Start with a [published parameter set](/battery-modelling/parameter-sets/), fit it to experimental data and optimise battery designs using PyBaMM models.
 '''
 footer = '''
 <div class="custom-flex-btns">
@@ -125,7 +127,7 @@ footer = '''
 type = 'card'
 title = 'BPX'
 body = '''
-Use the Battery Parameter eXchange format to share cell parameters between modelling tools.
+Use the Battery Parameter eXchange format to share cell parameters between modelling tools. [Load your own cell in PyBaMM](/battery-modelling/parameter-sets/#what-if-i-have-my-own-cell).
 '''
 footer = '''
 <div class="custom-flex-btns">

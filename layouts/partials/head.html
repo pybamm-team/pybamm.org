@@ -11,50 +11,30 @@
 {{- end }}
 
 <!-- Open Graph tags for link previews (LinkedIn, Slack, Bluesky, ...). Twitter cards are included in baseof.html. -->
-{{ template "_internal/opengraph.html" . }}
+{{ if and .IsSection (partial "article-type.html" .) }}
+  {{/* Hugo treats every section as a website, even a guide with child pages. */}}
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:site_name" content="{{ site.Title }}">
+  <meta property="og:title" content="{{ .Title }}">
+  <meta property="og:description" content="{{ .Summary | plainify | htmlUnescape }}">
+  <meta property="og:locale" content="{{ replace site.Language.Locale "-" "_" }}">
+  {{ range .Param "images" }}<meta property="og:image" content="{{ . | absURL }}">{{ end }}
+  <meta property="article:section" content="{{ .Section }}">
+  <meta property="article:published_time" content="{{ .PublishDate.Format "2006-01-02T15:04:05Z07:00" }}">
+  <meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">
+{{ else }}
+  {{ template "_internal/opengraph.html" . }}
+{{ end }}
 
-<!-- Structured data, so that search engines and agents can identify the project, its source code and how to cite it. -->
-{{- if .IsHome }}
-{{- $sameAs := slice }}
-{{- range .Site.Params.footer.socialmedia }}{{ $sameAs = $sameAs | append .link }}{{ end }}
-{{- $org := dict
-  "@type" "Organization"
-  "@id" (printf "%s#organization" .Site.Home.Permalink)
-  "name" "PyBaMM"
-  "url" .Site.Home.Permalink
-  "logo" ("images/pybamm_logo.png" | absURL)
-  "sameAs" $sameAs
-}}
-{{- $website := dict
-  "@type" "WebSite"
-  "name" .Site.Title
-  "alternateName" "Python Battery Mathematical Modelling"
-  "url" .Site.Home.Permalink
-  "publisher" (dict "@id" (index $org "@id"))
-}}
-{{- $code := dict
-  "@type" "SoftwareSourceCode"
-  "name" "PyBaMM"
-  "alternateName" "Python Battery Mathematical Modelling"
-  "description" .Site.Params.description
-  "url" .Site.Home.Permalink
-  "codeRepository" "https://github.com/pybamm-team/PyBaMM"
-  "programmingLanguage" "Python"
-  "license" "https://opensource.org/licenses/BSD-3-Clause"
-  "keywords" (slice "battery modelling" "battery simulation" "lithium-ion" "Doyle-Fuller-Newman" "single particle model" "electrochemistry" "Python")
-  "publisher" (dict "@id" (index $org "@id"))
-  "citation" (dict
-    "@type" "ScholarlyArticle"
-    "name" "Python Battery Mathematical Modelling (PyBaMM)"
-    "isPartOf" (dict "@type" "Periodical" "name" "Journal of Open Research Software")
-    "datePublished" "2021"
-    "sameAs" "https://doi.org/10.5334/jors.309")
-}}
-<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $org $website $code) | jsonify | safeJS }}</script>
-{{- end }}
+{{ partial "structured-data.html" . }}
 
-{{ if eq .Layout "about" }}
-  {{ $css := resources.Get "css/about.css" | minify | fingerprint }}
+{{ if in (slice "about" "learn" "training") .Layout }}
+  {{ $css := resources.Get (printf "css/%s.css" .Layout) | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{ end }}
+{{ if eq .Section "battery-modelling" }}
+  {{ $css := resources.Get "css/charts.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{ end }}
 

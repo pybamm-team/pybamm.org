@@ -1,5 +1,6 @@
 """Check the generated site and Netlify redirects offline."""
 
+import json
 import re
 import sys
 import tomllib
@@ -21,6 +22,13 @@ class Page(HTMLParser):
         self.section = None
         self.in_paragraph = False
         self.videos = []
+        self.in_json_ld = False
+        self.schema = {}
+        self.in_breadcrumb = False
+        self.breadcrumbs = []
+        self.og_type = None
+        self.faq = []
+        self.faq_tag = None
         self.base = ""
         self.feed(html)
         self.close()
@@ -31,8 +39,16 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag == "base":
             self.base = attrs["href"]
+        elif tag == "meta" and attrs.get("property") == "og:type":
+            self.og_type = attrs.get("content")
+        elif tag == "nav":
+            self.in_breadcrumb = attrs.get("aria-label") == "Breadcrumb"
+        elif tag == "script" and attrs.get("type") == "application/ld+json":
+            self.in_json_ld = True
         elif tag in ("a", "link") and "href" in attrs:
             self.links.append(attrs["href"])
+            if self.in_breadcrumb:
+                self.breadcrumbs.append(attrs["href"])
         elif tag in ("script", "img", "iframe") and "src" in attrs:
             self.links.append(attrs["src"])
             if tag == "iframe" and "youtube" in attrs["src"]:
@@ -46,14 +62,30 @@ class Page(HTMLParser):
                 self.headings.append(self.section)
         elif tag in ("p", "li"):
             self.in_paragraph = True
+        elif tag == "aside":
+            self.section = None
+        if self.section == "quick-answers" and tag in ("h3", "p"):
+            self.faq_tag = tag
+            self.faq.append([])
 
     def handle_endtag(self, tag):
+        if tag == self.faq_tag:
+            self.faq_tag = None
         if tag == "main":
             self.section = None
+        elif tag == "nav":
+            self.in_breadcrumb = False
+        elif tag == "script":
+            self.in_json_ld = False
         elif tag in ("p", "li"):
             self.in_paragraph = False
 
     def handle_data(self, data):
+        if self.in_json_ld:
+            for node in json.loads(data)["@graph"]:
+                self.schema[node["@type"]] = node
+        elif self.faq_tag:
+            self.faq[-1].append(data)
         if self.section and self.in_paragraph and data.strip():
             self.sections_with_text.add(self.section)
 
@@ -91,6 +123,9 @@ def check_links(root, pages):
             errors.append(f"{path} has {page.h1_count} H1 headings")
         base = urljoin("https://pybamm.org" + path, page.base)
         for link in page.links:
+            if not link or link == "#ZgotmplZ":
+                errors.append(f"{path} has an empty or invalid link")
+                continue
             url = urlsplit(urljoin(base, link))
             if error := check_target(url, root, pages, redirects):
                 errors.append(f"{path} links to {link} ({error})")
@@ -106,6 +141,47 @@ def check_links(root, pages):
         url = urlsplit("https://pybamm.org" + path)
         if error := check_target(url, root, pages, redirects):
             errors.append(f"Broken permanent URL {path} ({error})")
+    return errors
+
+
+def check_structured_data(pages):
+    errors = []
+    project_types = {"Organization", "WebSite", "SoftwareSourceCode"}
+    if not project_types.issubset(pages["/"].schema):
+        errors.append("Missing PyBaMM project metadata on the homepage")
+    for path, page in pages.items():
+        url = "https://pybamm.org" + path
+        if page.breadcrumbs or "BreadcrumbList" in page.schema:
+            expected = [urljoin(url, link) for link in page.breadcrumbs] + [url]
+            items = page.schema.get("BreadcrumbList", {}).get("itemListElement", [])
+            actual = [(item["position"], item["item"]) for item in items]
+            if actual != list(enumerate(expected, 1)):
+                errors.append(f"Structured breadcrumbs differ from the page at {path}")
+        if path.startswith("/battery-modelling/"):
+            kind = "TechArticle"
+        elif path.startswith("/news/") and path != "/news/":
+            kind = "NewsArticle"
+        else:
+            continue
+        article = page.schema.get(kind, {})
+        if page.og_type != "article":
+            errors.append(f"Missing Open Graph article type at {path}")
+        if article.get("url") != url or not article.get("headline"):
+            errors.append(f"Missing or incorrect {kind} at {path}")
+        for field in ("datePublished", "dateModified"):
+            if not article.get(field) or article[field].startswith("0001"):
+                errors.append(f"Missing {kind} {field} at {path}")
+
+    guide = pages["/battery-modelling/"]
+    questions = guide.schema.get("FAQPage", {}).get("mainEntity", [])
+    visible = [" ".join("".join(parts).split()) for parts in guide.faq]
+    expected = [
+        " ".join(text.split())
+        for q in questions
+        for text in (q["name"], q["acceptedAnswer"]["text"])
+    ]
+    if not questions or visible != expected:
+        errors.append("Missing FAQ markup or answers differ from the visible guide")
     return errors
 
 
@@ -129,8 +205,13 @@ def check_documents(pages):
 def check_videos(pages):
     errors = []
     videos = pages["/training/"].videos
-    if not videos or len({v["src"] for v in videos}) != len(videos):
+    if len(videos) < 6 or len({v["src"] for v in videos}) != len(videos):
         errors.append("Missing or duplicated training recordings")
+    for video in videos:
+        video_id = urlsplit(video["src"]).path.removeprefix("/embed/")
+        watch_url = f"https://www.youtube.com/watch?v={video_id}"
+        if not video.get("title") or watch_url not in pages["/training/"].links:
+            errors.append(f"Missing title or direct link for {video_id}")
     for page in pages.values():
         for video in page.videos:
             if (
@@ -157,6 +238,8 @@ def check_feeds(root, pages):
             if path in summaries and summaries[path] != summary:
                 errors.append(f"RSS summaries differ for {path}")
             summaries[path] = summary
+        if name == "index.xml" and "/battery-modelling/" not in summaries:
+            errors.append("Battery modelling guide missing from the root feed")
     return errors
 
 
@@ -168,13 +251,14 @@ def check_site(root):
         for file in root.rglob("index.html")
     }
     errors = check_links(root, pages)
+    errors.extend(check_structured_data(pages))
     errors.extend(check_documents(pages))
     errors.extend(check_videos(pages))
     errors.extend(check_feeds(root, pages))
     if errors:
         sys.exit("\n".join(sorted(set(errors))))
     print(
-        f"Checked {len(pages)} pages, local links, anchors, policies, releases, videos and feeds."
+        f"Checked {len(pages)} pages, local links, anchors, structured data, policies, releases, videos and feeds."
     )
 
 

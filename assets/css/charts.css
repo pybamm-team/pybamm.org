@@ -1,0 +1,76 @@
+/* The static and live charts use the same axes and series colours. */
+.content-container .chart {
+  margin: 1.5rem 0 2rem;
+  padding: 0;
+  background: none;
+  border-top: 1px solid var(--ink);
+}
+.content-container .chart:not(.chart-set) {
+  padding-top: 1rem;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow: visible;
+}
+@media (min-width: 1200px) {
+  .content-container .chart svg {
+    font-size: 11.5px;
+  }
+}
+.content-container .chart figcaption {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+  font-size: 0.875rem;
+  text-align: left;
+}
+.chart :is(.grid, .axis) {
+  stroke: var(--line);
+}
+.chart .grid {
+  stroke-dasharray: 2 3;
+}
+.chart .cutoff {
+  stroke: var(--sub);
+  stroke-dasharray: 6 4;
+}
+.chart :is(.tick, .axis-title) {
+  fill: var(--sub);
+}
+.chart .label {
+  fill: var(--ink);
+  font-weight: 550;
+}
+.chart :is(.line, .key) {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chart .a {
+  stroke: var(--blue);
+}
+.chart .b {
+  stroke: var(--positive);
+  stroke-dasharray: 7 4;
+}
+.chart .ref {
+  stroke: var(--sub);
+  stroke-width: 7;
+  opacity: 0.4;
+}
+@media (max-width: 580px) {
+  .chart svg {
+    font-size: 20px;
+  }
+}
+@media (max-width: 370px) {
+  .chart svg {
+    font-size: 23px;
+  }
+}

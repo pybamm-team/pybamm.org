@@ -1,77 +1,85 @@
 ---
-title: Training
-summary: "Notebooks, slides and recordings from PyBaMM workshops and conferences, for users and developers"
+title: Workshops and training
+layout: training
+seoTitle: PyBaMM training workshops, notebooks and recordings
+summary: Work through PyBaMM conference notebooks, watch training videos or take the self-paced developer course.
+archive: https://github.com/pybamm-team/workshop-notebooks
+workshops:
+  - year: 2026
+    location: Ann Arbor, Michigan
+    date: 15–16 October 2026
+    conference: /conference/#2026--ann-arbor-michigan
+    setup: PyBaMM 26.10.1.0 and PyBaMM model zoo 0.1.1
+    repository: https://github.com/pybamm-team/pybamm-con-2026
+    sessions:
+      - label: Day 1 · 90 min
+        title: Practical simulations
+        description: Run a first simulation and compare power and energy. Build a long cycling experiment with reference performance tests and custom stopping conditions.
+        path: day_1
+        slides: day_1_slides.pdf
+      - label: Day 2 · 90 min
+        title: Custom models and performance
+        description: Build a thermal DFN model for the model zoo, or speed up simulations with input parameters, solver tolerances and parallel solves in IDAKLU.
+        path: day_2
+        slides: day_2_slides.pdf
+  - year: 2025
+    location: Imperial College London
+    date: 7 February 2025
+    conference: /conference/#2025--london-uk
+    setup: PyBaMM 25.1.1
+    repository: https://github.com/pybamm-team/pybamm-con-2025
+    sessions:
+      - label: Session 1 · Advanced
+        title: Experiments and solvers
+        description: Set up long cycling experiments and reference performance tests. Compare solvers, choose interpolation points, adjust tolerances and use callbacks.
+        path: advanced_stream/session_1
+      - label: Session 2 · Advanced
+        title: Parameters and data fitting
+        description: Vary cell geometry and other input parameters, select output variables and use sensitivities to fit a model to data.
+        path: advanced_stream/session_2
+recordings:
+  - id: FA7s-Zx6O2I
+    event: 2021 workshop
+    anchor: 2021-training-workshop-recordings
+    title: Getting started with PyBaMM
+    description: Set up and run a battery simulation from scratch.
+    diagram: discharge
+  - id: szU6H7QV_cQ
+    event: 2021 workshop
+    title: Plug and play physics
+    description: Swap submodels to explore lithium plating and particle size distributions.
+    diagram: particles
+  - id: oUhOL8ebOFw
+    event: 2021 workshop
+    title: Parameterisation
+    description: Add a parameter set, optimise values and check how sensitive the solution is to each parameter.
+    diagram: fit
+  - id: 2SrfbpVnXwI
+    event: 2021 workshop
+    title: Experiments
+    description: Define an experiment and explore its solution one step at a time.
+    diagram: cycling
+  - id: WkkbrgP7Sss
+    event: 2021 workshop
+    title: Advanced examples
+    description: See how the workshop techniques fit together in more complex PyBaMM simulations.
+    diagram: mesh
+  - id: 1YlFr930Cv8
+    event: 2020 Faraday Institution Conference
+    anchor: 2020-faraday-institution-conference
+    title: Open-source battery modelling
+    description: Discover how researchers use PyBaMM to study batteries.
+    diagram: cell
 ---
-
-For a first introduction, start with the [getting started tutorials](/learn/). This page collects training material from past events: notebooks, slides and recordings from PyBaMM workshops and conferences, for users and developers alike.
-
-Older material was written for the PyBaMM version current at the time, so some code may need updating. If you are unsure, see [Coming back to PyBaMM?](/upgrade/).
-
-## PyBaMM Conference 2026
-
-Both days of the [Ann Arbor conference](/conference/#2026--ann-arbor-michigan) on 15–16 October 2026 began with a 90-minute workshop. The [2026 repository](https://github.com/pybamm-team/pybamm-con-2026) includes setup instructions for PyBaMM 26.10.1.0 and the PyBaMM model zoo 0.1.1.
-
-- [Day 1 — practical simulations](https://github.com/pybamm-team/pybamm-con-2026/tree/main/training/day_1). Run a first simulation, compare power and energy, then build long cycling experiments with reference performance tests and custom stopping conditions. [Day 1 slides (PDF)](https://github.com/pybamm-team/pybamm-con-2026/blob/main/training/day_1/day_1_slides.pdf)
-- [Day 2 — custom models and performance](https://github.com/pybamm-team/pybamm-con-2026/tree/main/training/day_2). Build a thermal Doyle–Fuller–Newman model for the model zoo or explore input parameters and the IDAKLU solver. The performance track covers time stepping, tolerances, output variables, parallel solves and sensitivities. [Day 2 slides (PDF)](https://github.com/pybamm-team/pybamm-con-2026/blob/main/training/day_2/day_2_slides.pdf)
-
-## PyBaMM Conference 2025
-
-The [London conference](/conference/#2025--london-uk) concluded with a training day at Imperial College London on 7 February 2025. The [developer course](#pybamm-developer-course) ran alongside an advanced workshop. The [2025 repository](https://github.com/pybamm-team/pybamm-con-2025) includes setup instructions for the advanced notebooks using PyBaMM 25.1.1.
-
-- [Session 1 — experiments and solvers](https://github.com/pybamm-team/pybamm-con-2025/tree/main/training/advanced_stream/session_1). Set up long cycling experiments, reference performance tests and custom experiments. Compare solvers, choose interpolation points, adjust tolerances and use callbacks.
-- [Session 2 — parameters and data fitting](https://github.com/pybamm-team/pybamm-con-2025/tree/main/training/advanced_stream/session_2). Compare power and energy, vary input parameters including cell geometry, select output variables and use sensitivities to fit a model to data.
 
 ## PyBaMM developer course
 
-The [PyBaMM developer course](https://train.rse.ox.ac.uk/material/HPCu/libraries/pybamm-developer) is a self-paced course from the Oxford Research Software Engineering group, and was used in the 2025 conference training.
+Learn how to contribute to PyBaMM with a self-paced course from Oxford’s Research Software Engineering group. The course ran alongside the advanced workshop in London in 2025.
+
+[Start the developer course ↗](https://train.rse.ox.ac.uk/material/HPCu/libraries/pybamm-developer)
 
 ## Earlier workshops
 
-The [workshop-notebooks repository](https://github.com/pybamm-team/workshop-notebooks) has notebooks from the March 2020 user workshop, the June 2020 Faraday Institution tech series and the September 2021 workshop.
+Follow the September 2021 recordings with the original notebooks, or explore the March 2020 user workshop and the June 2020 Faraday Institution tech series.
 
-### 2021 training workshop recordings
-
-{{< youtube loading="lazy" id="FA7s-Zx6O2I"
-    class="workshop"
-    title="Getting Started" >}}
-
-This video explains what PyBaMM is and takes you through the basics of setting
-up and running simulations.
-
-{{< youtube loading="lazy" id="szU6H7QV_cQ"
-    class="workshop"
-    title="Plug & Play Physics" >}}
-
-This video shows how submodels enable "plug and play" physics PyBaMM, and
-showcases submodels for lithium plating and multi-particle models (particle
-size distributions).
-
-{{< youtube loading="lazy" id="oUhOL8ebOFw"
-    class="workshop"
-    title="Parameterisation" >}}
-
-This video shows different features related to parameterisation, including how
-to add new parameter sets, optimise the parameter values and calculate the
-sensitivity of the solutions with respect to certain parameters.
-
-{{< youtube loading="lazy" id="2SrfbpVnXwI"
-    class="tutorial"
-    title="Experiments" >}}
-
-This video shows how to simulate experiments in PyBaMM and interact with
-their solutions.
-
-{{< youtube loading="lazy" id="WkkbrgP7Sss"
-    class="tutorial"
-    title="Advanced Examples" >}}
-
-This video showcases some advanced examples using PyBaMM.
-
-### 2020 Faraday Institution Conference
-
-{{< youtube loading="lazy" id="1YlFr930Cv8"
-    class="talk"
-    title="Open-source battery modelling" >}}
-
-This video gives an overview of PyBaMM, and showcases some of the research it
-has enabled.
+[Browse the workshop notebooks ↗]({{% param "archive" %}})

@@ -1,0 +1,8 @@
+{{- /* Keep article markup, social previews and structured data in agreement. */ -}}
+{{- $type := "" -}}
+{{- if eq .Section "battery-modelling" -}}
+  {{- $type = "TechArticle" -}}
+{{- else if and .IsPage (eq .Section "news") -}}
+  {{- $type = "NewsArticle" -}}
+{{- end -}}
+{{- return $type -}}

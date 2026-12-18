@@ -1,0 +1,82 @@
+{{ define "main" }}
+<main id="main" class="site-width article training" tabindex="-1" data-pagefind-body>
+  <header>
+    <h1>{{ .Title }}</h1>
+    <p>{{ .Params.summary }}</p>
+    <nav class="training-links" aria-label="Training sections">
+      <a href="#workshops">Conference notebooks</a>
+      <a href="#recordings">Video recordings</a>
+      <a href="#pybamm-developer-course">Developer course</a>
+      <a href="#earlier-workshops">Earlier workshops</a>
+    </nav>
+  </header>
+  <section aria-labelledby="workshops">
+    <h2 id="workshops">Conference notebooks</h2>
+    <p>New to PyBaMM? <a href="{{ "learn/" | relURL }}">Run your first simulation</a> and
+      <a href="{{ "battery-modelling/#which-battery-model-should-i-use" | relURL }}">choose a battery model</a>.
+      For older notebooks, use the listed versions or see the <a href="{{ "upgrade/" | relURL }}">upgrade guide</a>.</p>
+    {{ range $workshop := .Params.workshops }}
+      <section class="workshop" aria-labelledby="pybamm-conference-{{ .year }}">
+        <div>
+          <h3 id="pybamm-conference-{{ .year }}"><a href="{{ .conference | relURL }}">PyBaMM Conference {{ .year }}</a></h3>
+          <p>{{ .location }}<br>{{ .date }}</p>
+          <a href="{{ .repository }}" aria-label="Setup instructions for {{ .year }}">Setup instructions ↗</a>
+          <p>{{ .setup }}</p>
+        </div>
+        {{ range .sessions }}
+          <div class="session">
+            <span>{{ .label }}</span>
+            <h4>{{ .title }}</h4>
+            <p>{{ .description }}</p>
+            <div class="training-links">
+              <a href="{{ $workshop.repository }}/tree/main/training/{{ .path }}" aria-label="{{ .title }} notebooks">Notebooks ↗</a>
+              {{ if .slides }}
+                <a href="{{ $workshop.repository }}/blob/main/training/{{ .path }}/{{ .slides }}" aria-label="{{ .title }} slides (PDF)">Slides (PDF) ↗</a>
+              {{ end }}
+            </div>
+          </div>
+        {{ end }}
+      </section>
+    {{ end }}
+  </section>
+
+  <section aria-labelledby="recordings">
+    <h2 id="recordings">Video recordings</h2>
+    <p>Watch the 2021 workshop in order or choose a topic. Follow along with the <a href="{{ .Params.archive }}">original notebooks ↗</a> for that version of PyBaMM.</p>
+    <div class="recordings">
+      {{ range .Params.recordings }}
+        <article{{ with .anchor }} id="{{ . }}"{{ end }}>
+          <h3>
+            <a class="recording" href="https://www.youtube.com/watch?v={{ .id }}">
+              <span class="cover">
+                {{ partial "recording-cover.html" .diagram }}
+                <span>{{ .event }}</span>
+              </span>
+              <span class="recording-title">{{ .title }}</span>
+            </a>
+          </h3>
+          <p>{{ .description }}</p>
+          <template>
+            <iframe src="https://www.youtube-nocookie.com/embed/{{ .id }}?autoplay=1" title="{{ .title }}"
+              loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          </template>
+        </article>
+      {{ end }}
+    </div>
+  </section>
+
+  <div class="training-more">
+    {{ .Content }}
+  </div>
+  <dialog id="recording-player" aria-labelledby="player-title" data-pagefind-ignore>
+    <form method="dialog">
+      <strong id="player-title"></strong>
+      <button autofocus>Close ×</button>
+    </form>
+    <div class="player-frame"></div>
+    <a>Watch on YouTube ↗</a>
+  </dialog>
+</main>
+{{ $js := resources.Get "js/recordings.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+{{ end }}

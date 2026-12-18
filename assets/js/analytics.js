@@ -5,7 +5,6 @@ if (location.hostname === "pybamm.org") {
   });
 
   const notebooks = document.querySelectorAll(
-    'main a[href^="https://colab.research.google.com/"], ' +
     'main a[href^="https://docs.pybamm.org/en/stable/source/examples/notebooks/"]',
   );
   for (const link of notebooks) {

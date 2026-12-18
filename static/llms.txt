@@ -17,6 +17,7 @@ PyBaMM uses calendar versioning (`YY.MM.N.P`) and makes breaking changes, which 
 
 ## Documentation
 
+- [Learn PyBaMM](https://pybamm.org/learn/): installation, a first simulation and battery modelling guides
 - [Battery modelling guide](https://pybamm.org/battery-modelling/): choosing a model, comparing discharge rates and checking a simulation against measurements
 - [Installation](https://docs.pybamm.org/en/stable/source/user_guide/installation/index.html): pip, uv, conda and source installs, and optional dependencies
 - [Getting started](https://docs.pybamm.org/en/stable/source/user_guide/getting_started.html): first simulation, where to go next and how to get help
@@ -28,6 +29,8 @@ PyBaMM uses calendar versioning (`YY.MM.N.P`) and makes breaking changes, which 
 
 ## Models, parameters and experiments
 
+- [Doyle–Fuller–Newman model](https://pybamm.org/battery-modelling/dfn/): what the DFN or P2D model tracks and when to use it
+- [Choosing battery parameter sets](https://pybamm.org/battery-modelling/parameter-sets/): match electrode materials and cell geometry to a published set
 - [Models API](https://docs.pybamm.org/en/stable/source/api/models/index.html): lithium-ion, lead-acid and sodium-ion models and submodels
 - [Parameter sets](https://docs.pybamm.org/en/stable/source/api/parameters/parameter_sets.html): built-in parameter sets and how to use them
 - [Experiments](https://docs.pybamm.org/en/stable/source/api/experiment/index.html): defining cycling protocols with `pybamm.Experiment`
@@ -47,6 +50,8 @@ PyBaMM uses calendar versioning (`YY.MM.N.P`) and makes breaking changes, which 
 
 ## Getting help and community
 
+- [About PyBaMM](https://pybamm.org/about/): project, partners and governance
+- [PyBaMM Conference](https://pybamm.org/conference/): past conferences and workshop material
 - [GitHub Discussions (Q&A)](https://github.com/pybamm-team/PyBaMM/discussions/categories/q-a): ask usage questions; search existing answers first
 - [Issue tracker](https://github.com/pybamm-team/PyBaMM/issues): bug reports and feature requests
 - [Community](https://pybamm.org/community/): all contact options, including Slack and email
@@ -56,7 +61,7 @@ PyBaMM uses calendar versioning (`YY.MM.N.P`) and makes breaking changes, which 
 
 - [Source code](https://github.com/pybamm-team/PyBaMM): monorepo containing `pybamm`, `pybammsolvers` and `pybamm-model-zoo`
 - [Training material](https://pybamm.org/training/): notebooks and recordings from workshops and conferences
-- [Ecosystem](https://pybamm.org/ecosystem/): packages built on or alongside PyBaMM, including pybamm-model-zoo, liionpack, PyBOP and ionworks.pybamm
+- [Ecosystem](https://pybamm.org/ecosystem/): parameter fitting with PyBOP or Ionworks Pipeline, pack simulation with liionpack and other tools including pybamm-model-zoo and ionworks.pybamm
 - [Model zoo policy](https://pybamm.org/model-zoo-policy/): how community models are added to `pybamm-model-zoo`
 - [Governance](https://pybamm.org/governance/): how the project is run
 - [Telemetry](https://pybamm.org/telemetry/): PyBaMM's opt-in usage telemetry and how to disable it

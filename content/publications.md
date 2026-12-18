@@ -39,7 +39,7 @@ This writes to `references.bib` in your working directory, replacing any existin
 
 ## Contributions
 
-These papers describe models, parameters and methods used in PyBaMM.
+These papers describe models, parameters and methods used in PyBaMM. To see how the models differ, [compare their discharge curves](/battery-modelling/#comparing-electrochemical-battery-models) or [run your first simulation](/learn/#your-first-simulation).
 
 {{< publications >}}
 

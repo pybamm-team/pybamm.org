@@ -1,0 +1,4 @@
+{{- range .Page.Params.faq }}
+  <h3 id="{{ .question | anchorize }}">{{ .question }}</h3>
+  <p>{{ $.Page.RenderString .answer }}</p>
+{{- end }}
