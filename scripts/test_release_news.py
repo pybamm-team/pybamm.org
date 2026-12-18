@@ -215,6 +215,19 @@ class ReleaseTests(unittest.TestCase):
                 news.draft(TAG)
         self.copy.assert_not_called()
 
+    def test_formatting_errors_identify_the_field_without_logging_the_draft(self):
+        article = news.Article.model_validate(COPY)
+        highlight = article.highlights[0]
+        for obj, field, text in (
+            (article, "summary", "PyBaMM 26.7.1.0 restores `voltage as a state`."),
+            (highlight, "heading", "`voltage as a state` returns to false"),
+            (highlight, "paragraph", "The voltage default changed (#5670)."),
+        ):
+            with self.subTest(field=field), patch.object(obj, field, text):
+                with self.assertRaisesRegex(ValueError, field) as error:
+                    news.validate(article, NOTES)
+                self.assertNotIn(text, str(error.exception))
+
     def test_only_exact_api_names_and_options_can_be_quoted(self):
         news.check_text(
             COPY["highlights"][0]["paragraph"], 100, sources=NOTES.replace("`", '"')
@@ -226,6 +239,20 @@ class ReleaseTests(unittest.TestCase):
         for span in ("state", "pull/5670", "pybamm.BaseModel.from_json(old_file)"):
             with self.subTest(span=span), self.assertRaises(ValueError):
                 news.check_text(f"Use `{span}`.", 100, sources=sources)
+
+    def test_quoted_options_must_match_the_cited_entry(self):
+        source = '`"heat of mixing"` now defaults to `"true"`.'
+        news.check_text('The `"heat of mixing"` option changed.', 100, sources=source)
+        for span in ('"mixing"', '"false"', '"heat of mixing": "true"'):
+            with self.subTest(span=span), self.assertRaises(ValueError):
+                news.check_text(f"Use `{span}`.", 100, sources=source)
+
+    def test_method_name_can_omit_empty_parentheses_without_losing_its_namespace(self):
+        source = "Use `Simulation.build()` to build the simulation."
+        news.check_text("Use `Simulation.build`.", 100, sources=source)
+        for span in ("build", "Simulation.build()", "Other.build"):
+            with self.subTest(span=span), self.assertRaises(ValueError):
+                news.check_text(f"Use `{span}`.", 100, sources=source)
 
     def test_rejects_invented_references_unsafe_markup_and_missing_breaking_changes(
         self,
