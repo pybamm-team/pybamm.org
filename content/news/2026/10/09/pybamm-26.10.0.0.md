@@ -6,7 +6,7 @@ summary: PyBaMM 26.10.0.0 reports solver statistics for each set of inputs and s
 shortcutDepth: 1
 ---
 
-PyBaMM 26.10.0.0 makes it easier to investigate why some simulations in a parameter sweep take longer than others. If you pin your solver dependencies, update `pybammsolvers` to 0.11.0 or later alongside PyBaMM.
+PyBaMM 26.10.0.0 makes it easier to investigate why some simulations in a parameter sweep take longer than others. If you pin your solver dependencies, use `pybammsolvers>=0.11.0,<0.12.0` with this release.
 
 ## Inspecting solver statistics
 _Implemented by [Brady Planden](https://github.com/BradyPlanden)_
