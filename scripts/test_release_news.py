@@ -1,10 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = [
-#   "anthropic>=2.22,<3", "httpx2>=2,<3",
-#   "pydantic>=2.11,<3", "PyYAML>=6,<7", "requests>=2.32,<3",
-# ]
-# ///
 """Offline tests for discovery, model boundaries and release announcement files."""
 
 import io
@@ -37,6 +30,21 @@ NOTES = f"""## Breaking changes
 
 - Parameter support. ([#5663]({news.PROJECT}/pull/5663))
 """
+CHANGES = news.change_sources(NOTES, CORE.project)
+EXPECTED_NOTES = [
+    {
+        "id": 1,
+        "section": "Breaking changes",
+        "breaking": True,
+        "text": f"The default for `voltage as a state` changed. ([#5670]({news.PROJECT}/pull/5670))",
+    },
+    {
+        "id": 2,
+        "section": "Features",
+        "breaking": False,
+        "text": f"Parameter support. ([#5663]({news.PROJECT}/pull/5663))",
+    },
+]
 LOG = f"""<!-- towncrier release notes start -->
 # [v26.7.1.0]({news.PROJECT}/tree/{TAG}) - 2026-07-21
 {NOTES}
@@ -51,10 +59,18 @@ COPY = {
         {
             "heading": "Voltage during a pulse",
             "paragraph": "The `voltage as a state` option has a new default.",
-            "pull_requests": [5670],
+            "change_ids": [1],
         }
     ],
 }
+
+
+def source_prs(notes, project):
+    changes = news.change_sources(notes, project).values()
+    return (
+        {n for change in changes for n in change.pull_requests},
+        {n for change in changes if change.breaking for n in change.pull_requests},
+    )
 
 
 def release(tag=TAG, **kwargs):
@@ -158,24 +174,25 @@ class ReleaseTests(unittest.TestCase):
         notes = news.solver_notes(
             solver, "## Breaking changes\n- A change (#42) and an issue (#43)"
         )
-        entries, breaking = news.change_sources(notes, solver.project)
-        self.assertEqual(set(entries), {42})
+        entries, breaking = source_prs(notes, solver.project)
+        self.assertEqual(entries, {42})
         self.assertEqual(breaking, {42})
         notes = news.solver_notes(solver, f"A change ([#42]({news.PROJECT}/pull/42)).")
-        self.assertEqual(set(news.change_sources(notes, solver.project)[0]), {42})
+        self.assertEqual(source_prs(notes, solver.project)[0], {42})
 
     def test_solver_headings_count_with_any_list_style_or_none(self):
         solver = news.feature(SOLVER)
         pr = f"{news.PROJECT}/pull"
         for body in (
             f"## Breaking changes\nDrops 3.10 ({pr}/42).\n\n## Features\nFaster ({pr}/43).",
+            f"## Breaking changes\nDrops 3.10 ({pr}/42).\n## Features\n- Faster ({pr}/43).",
             f"Intro.\n#### Breaking changes\n- Drops 3.10 in {pr}/42\n#### Features\n- Faster in {pr}/43",
             f"### Breaking\n1. Drops 3.10 ({pr}/42)\n### Features\n+ Faster ({pr}/43)",
         ):
             with self.subTest(body=body):
                 notes = news.solver_notes(solver, body)
-                entries, breaking = news.change_sources(notes, solver.project)
-                self.assertEqual((set(entries), breaking), ({42, 43}, {42}))
+                entries, breaking = source_prs(notes, solver.project)
+                self.assertEqual((entries, breaking), ({42, 43}, {42}))
                 self.assertNotIn("Intro", notes)
         self.github.assert_not_called()
 
@@ -195,6 +212,51 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(requests.HTTPError):
             news.solver_notes(solver, "- Fix (#9)")
 
+    def test_mixed_solver_sections_verify_prose_and_drop_uncredited_changes(self):
+        solver = news.feature(SOLVER)
+        body = f"""## Breaking changes
+Drops Python 3.10
+({solver.project}/pull/42).
+
+## Features
+- Faster solves ({solver.project}/pull/43).
+- No credit.
+- Unmerged ({solver.project}/pull/44).
+"""
+        self.github.side_effect = [
+            release(SOLVER, body=body),
+            merged("alice"),
+            merged("bob"),
+            {"merged_at": None, "user": {"login": "carol"}},
+        ]
+        self.copy.return_value = json.dumps(
+            COPY
+            | {
+                "summary": f"{solver.label} speeds up solves.",
+                "highlights": [
+                    {
+                        "heading": "Speed",
+                        "paragraph": "Solves are faster.",
+                        "change_ids": [2],
+                    }
+                ],
+            }
+        )
+        with self.assertRaisesRegex(ValueError, "breaking"):
+            news.draft(SOLVER)
+        self.assertEqual(
+            [c.args[0] for c in self.github.call_args_list[1:]],
+            [f"{solver.repo}/pulls/{n}" for n in (42, 43, 44)],
+        )
+        sent = self.copy.call_args.args[2]
+        self.assertEqual(
+            [(e["id"], e["breaking"]) for e in sent], [(1, True), (2, False)]
+        )
+        self.assertIn("Drops Python 3.10", sent[0]["text"])
+        self.assertIn("Faster solves", sent[1]["text"])
+        self.assertNotIn("No credit", str(sent))
+        self.assertNotIn("Unmerged", str(sent))
+
     def test_zoo_changelog_is_scoped_to_one_tag(self):
         zoo = news.feature(ZOO)
         log = f"""## [Unreleased]
@@ -207,8 +269,8 @@ class ReleaseTests(unittest.TestCase):
 - Older model ({news.PROJECT}/pull/999)
 """
         self.github.return_value = log
-        entries, _ = news.change_sources(news.changelog(zoo), zoo.project)
-        self.assertEqual(set(entries), {5670})
+        entries, _ = source_prs(news.changelog(zoo), zoo.project)
+        self.assertEqual(entries, {5670})
         for bad in (
             log + log,
             log.replace("## [0.1.1]", "# v0.1.1"),
@@ -318,7 +380,7 @@ class ReleaseTests(unittest.TestCase):
                 {"filename": "content/news/old.md", "status": "removed"},
                 {"filename": "content/news/manual.md", "status": "added", "sha": "abc"},
             ],
-            f'---\nreleaseTag: "{TAG}"\n---\n',
+            f'---\r\nreleaseTag: "{TAG}"\r\n---\r\nManual post.\r\n',
         ]
         self.assertEqual(list(news.pending(date(2025, 1, 1))), [])
         self.github.assert_called_with(f"{news.SITE}/git/blobs/abc", raw=True)
@@ -394,7 +456,9 @@ class ReleaseTests(unittest.TestCase):
         body = self.news.parent / "review.md"
         with redirect_stdout(io.StringIO()) as output:
             news.draft(TAG, pr_body=body)
-        self.copy.assert_called_once_with(news.DEFAULT_MODEL, CORE.label, NOTES.strip())
+        self.copy.assert_called_once_with(
+            news.DEFAULT_MODEL, CORE.label, EXPECTED_NOTES
+        )
         self.assertEqual(
             output.getvalue().strip(), "content/news/2026/07/22/pybamm-26.7.1.0.md"
         )
@@ -444,13 +508,13 @@ class ReleaseTests(unittest.TestCase):
         ):
             with self.subTest(topic=topic), self.assertRaisesRegex(ValueError, "title"):
                 self.copy.return_value = json.dumps(COPY | {"topic": topic})
-                news.write_copy(CORE, NOTES)
+                news.write_copy(CORE, CHANGES)
 
     def test_title_preserves_quoted_text_in_front_matter(self):
         topic = 'The "voltage as a state" option'
         self.copy.return_value = json.dumps(COPY | {"topic": topic})
-        article, _ = news.write_copy(CORE, NOTES)
-        text = news.render(CORE, date(2026, 7, 22), article, {5670: "example"})
+        article, _ = news.write_copy(CORE, CHANGES)
+        text = news.render(CORE, date(2026, 7, 22), article, CHANGES, {5670: "example"})
         fields = yaml.safe_load(text.split("---")[1])
         self.assertEqual(fields["title"], f"{CORE.label}: {topic}")
 
@@ -485,12 +549,12 @@ class ReleaseTests(unittest.TestCase):
 3.7.2 ([#6000]({news.PROJECT}/pull/6000))
 """
         self.github.return_value = LOG.replace(NOTES, wrapped)
-        entries, _ = news.change_sources(news.changelog(CORE), CORE.project)
-        self.assertEqual(set(entries), {5999, 6000})
+        entries, _ = source_prs(news.changelog(CORE), CORE.project)
+        self.assertEqual(entries, {5999, 6000})
         zoo = news.feature(ZOO)
         self.github.return_value = f"## [0.2.0] - 2026-11-25\n{wrapped}"
-        entries, _ = news.change_sources(news.changelog(zoo), zoo.project)
-        self.assertEqual(set(entries), {5999, 6000})
+        entries, _ = source_prs(news.changelog(zoo), zoo.project)
+        self.assertEqual(entries, {5999, 6000})
 
     def test_breaking_changes_are_found_under_any_heading_wording(self):
         pr = f"{news.PROJECT}/pull"
@@ -503,14 +567,14 @@ class ReleaseTests(unittest.TestCase):
         ):
             with self.subTest(notes=notes):
                 notes += f"\n## Features\n- B ({pr}/2)"
-                entries, breaking = news.change_sources(notes, news.PROJECT)
-                self.assertEqual((set(entries), breaking), ({1, 2}, {1}))
+                entries, breaking = source_prs(notes, news.PROJECT)
+                self.assertEqual((entries, breaking), ({1, 2}, {1}))
         # PyBaMM 25.12 put a top-level breaking heading after its other sections.
         notes = f"## Features\n- B ({pr}/2)\n# Breaking changes\n- A ({pr}/1)"
-        self.assertEqual(news.change_sources(notes, news.PROJECT)[1], {1})
+        self.assertEqual(source_prs(notes, news.PROJECT)[1], {1})
         for heading in ("## Non-breaking changes", "## Features"):
             notes = f"{heading}\n- A ({pr}/1)"
-            self.assertEqual(news.change_sources(notes, news.PROJECT)[1], set())
+            self.assertEqual(source_prs(notes, news.PROJECT)[1], set())
 
     def test_draft_must_cover_a_breaking_change_after_prose(self):
         notes = NOTES.replace(
@@ -524,13 +588,13 @@ class ReleaseTests(unittest.TestCase):
                     {
                         "heading": "Parameter support",
                         "paragraph": "Parameters are supported.",
-                        "pull_requests": [5663],
+                        "change_ids": [2],
                     }
                 ]
             }
         )
         with self.assertRaisesRegex(ValueError, "breaking"):
-            news.write_copy(CORE, notes)
+            news.write_copy(CORE, news.change_sources(notes, CORE.project))
 
     def test_changes_without_a_creditable_author_never_reach_the_model(self):
         pr = f"{news.PROJECT}/pull"
@@ -554,13 +618,15 @@ class ReleaseTests(unittest.TestCase):
         ]
         with redirect_stdout(io.StringIO()):
             news.draft(TAG)
-        sent = self.copy.call_args.args[2]
-        self.assertIn("- Step fix (#5920, [#5923]", sent)
+        changes = self.copy.call_args.args[2]
+        sent = "\n".join(c["text"] for c in changes)
+        self.assertIn("Step fix (#5920, [#5923]", sent)
         self.assertIn("Supersedes #5417.", sent)
         self.assertNotIn("6200", sent)
         self.assertNotIn("6300", sent)
-        entries, breaking = news.change_sources(sent, CORE.project)
-        self.assertEqual((set(entries), breaking), ({5663, 5670, 5923}, {5670}))
+        self.assertEqual(changes[:2], EXPECTED_NOTES)
+        self.assertEqual(len(changes), 3)
+        self.assertFalse(changes[2]["breaking"])
         self.github.side_effect = [
             release(),
             LOG,
@@ -579,10 +645,57 @@ class ReleaseTests(unittest.TestCase):
         ):
             with self.subTest(field=field), patch.object(obj, field, text):
                 with self.assertRaisesRegex(ValueError, field) as error:
-                    news.validate(
-                        article, CORE, *news.change_sources(NOTES, CORE.project)
-                    )
+                    news.validate(article, CORE, CHANGES)
                 self.assertNotIn(text, str(error.exception))
+
+    def test_feature_and_breaking_change_from_one_pr_are_distinct_sources(self):
+        pr = f"{news.PROJECT}/pull/6224"
+        notes = f"""## Breaking changes
+- Pouch models now use `FiniteVolumeUnstructured` by default ({pr}).
+## Features
+- Plot meshes with `plot_3d_heatmap` ({pr}).
+"""
+        self.github.return_value = merged("alice")
+        changes, authors = news.credited(CORE, notes)
+        self.github.assert_called_once_with(f"{CORE.repo}/pulls/6224")
+        article = news.Article.model_validate(COPY)
+        highlight = article.highlights[0]
+        highlight.change_ids = [2]
+        highlight.paragraph = "Use `plot_3d_heatmap` to plot a mesh."
+        with self.assertRaisesRegex(ValueError, "breaking"):
+            news.validate(article, CORE, changes)
+        highlight.change_ids = [1]
+        with self.assertRaisesRegex(ValueError, "Inline code"):
+            news.validate(article, CORE, changes)
+        highlight.change_ids = [1, 2]
+        highlight.paragraph = "Pouch models now use `FiniteVolumeUnstructured`. Plot them with `plot_3d_heatmap`."
+        news.validate(article, CORE, changes)
+        review = news.review_notes(CORE, article, changes, authors, "model")
+        self.assertEqual(review.count(pr), 1)
+        self.assertIn("check breaking change", review)
+        post = news.render(CORE, date(2026, 7, 22), article, changes, authors)
+        self.assertEqual(post.count("[alice]"), 1)
+
+    def test_one_change_credits_only_its_verified_pull_requests(self):
+        pr = f"{CORE.project}/pull"
+        notes = f"- One change ({pr}/12, {pr}/13, {pr}/14)."
+        self.github.side_effect = [
+            merged("alice"),
+            merged("dependabot[bot]"),
+            merged("bob"),
+        ]
+        changes, authors = news.credited(CORE, notes)
+        self.assertEqual(changes[1].pull_requests, (12, 14))
+        self.assertNotIn(f"{pr}/13", changes[1].text)
+        article = news.Article.model_validate(COPY)
+        review = news.review_notes(CORE, article, changes, authors, "model")
+        self.assertIn("[#12 by alice]", review)
+        self.assertIn("[#14 by bob]", review)
+        self.assertNotIn("#13", review)
+        post = news.render(CORE, date(2026, 7, 22), article, changes, authors)
+        self.assertIn("[alice]", post)
+        self.assertIn("[bob]", post)
+        self.assertNotIn("dependabot", post)
 
     def test_only_exact_api_names_and_options_can_be_quoted(self):
         news.check_text(
@@ -669,9 +782,12 @@ class ReleaseTests(unittest.TestCase):
         self,
     ):
         for change in (
-            {"pull_requests": [123]},
-            {"pull_requests": []},
-            {"pull_requests": [5663], "paragraph": "Some features."},
+            {"change_ids": [123]},
+            {"change_ids": [5670]},
+            {"change_ids": [1, 1]},
+            {"change_ids": [0]},
+            {"change_ids": []},
+            {"change_ids": [2], "paragraph": "Some features."},
             {"paragraph": "Use `invented_option`."},
             {"heading": "Title\n---\ndraft: false"},
             {"paragraph": "[link](https://example.org)"},
@@ -685,7 +801,7 @@ class ReleaseTests(unittest.TestCase):
                 article = news.Article.model_validate(
                     COPY | {"highlights": [COPY["highlights"][0] | change]}
                 )
-                news.validate(article, CORE, *news.change_sources(NOTES, CORE.project))
+                news.validate(article, CORE, CHANGES)
 
 
 class RecoveryTests(unittest.TestCase):
@@ -726,7 +842,7 @@ class RecoveryTests(unittest.TestCase):
         article = root / release.path(day).relative_to(news.ROOT)
         article.parent.mkdir(parents=True)
         original = news.render(
-            release, day, news.Article.model_validate(COPY), {5670: "author"}
+            release, day, news.Article.model_validate(COPY), CHANGES, {5670: "author"}
         )
         article.write_text(original)
         run("git", "add", str(article))
@@ -763,7 +879,7 @@ class RecoveryTests(unittest.TestCase):
                 self.assertEqual((root / "review.md").read_text().strip(), "Sources")
                 self.assertEqual(
                     (root / "out").read_text().splitlines(),
-                    [f"file={article.relative_to(root)}", "resume=true"],
+                    [f"file={article.relative_to(root)}", f"commit={commit}"],
                 )
 
 
@@ -867,14 +983,14 @@ class WorkflowTests(unittest.TestCase):
         day = date(2026, 7, 22)
         article = str(CORE.path(day).relative_to(news.ROOT))
         original = news.render(
-            CORE, day, news.Article.model_validate(COPY), {5670: "author"}
+            CORE, day, news.Article.model_validate(COPY), CHANGES, {5670: "author"}
         )
         checked = {
             "article.md": original,
             "review.md": "Sources\n",
             "path": f"{article}\n",
             "title": f"Announce {CORE.label}\n",
-            "resume": "false\n",
+            "commit": "\n",
         }
         lookup = f"api repos/{news.SITE}/pulls?state=all&head=pybamm-team:{branch} --jq length"
 
@@ -925,10 +1041,30 @@ class WorkflowTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((root / "next" / article).read_text(), original)
-        result, gh = publish_with("resume", **checked | {"resume": "true\n"})
+        outputs = dict(
+            line.split("=", 1) for line in (root / "out").read_text().splitlines()
+        )
+        self.assertEqual(outputs["commit"], pushed.strip())
+        recovered = checked | {"commit": outputs["commit"] + "\n"}
+        result, gh = publish_with("resume", **recovered)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(gh, [lookup, created("resume")])
+        self.assertEqual(gh, ["auth setup-git", lookup, created("resume")])
         self.assertEqual(tip(), pushed)
+
+        # Another push between the site check and a retry invalidates the review.
+        work = root / "new-work"
+        (work / article).write_text(original + "Manual edit\n")
+        result = run(work, "git", *identity, "commit", "-am", "Manual edit")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = run(work, "git", "push", "origin", f"HEAD:refs/heads/{branch}")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        edited_tip = tip()
+        self.assertNotEqual(edited_tip, pushed)
+        result, gh = publish_with("stale", **recovered)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("changed", result.stdout)
+        self.assertEqual(gh, ["auth setup-git", lookup])
+        self.assertEqual(tip(), edited_tip)
 
 
 class ActionsIdentityTests(unittest.TestCase):
@@ -1034,7 +1170,7 @@ class AnthropicTests(unittest.TestCase):
             self.use_federation(),
             httpx2.Response(200, json=self.message),
         ]
-        article, _ = news.write_copy(CORE, NOTES)
+        article, _ = news.write_copy(CORE, CHANGES)
         self.assertEqual(article.model_dump(), COPY)
         exchange, draft = [call.args[0] for call in self.send.call_args_list]
         self.assertEqual(str(exchange.url), "https://api.anthropic.com/v1/oauth/token")
@@ -1073,14 +1209,14 @@ class AnthropicTests(unittest.TestCase):
             401, json={"error": "invalid_grant"}
         )
         with self.assertRaises(anthropic.WorkloadIdentityError):
-            news.write_copy(CORE, NOTES)
+            news.write_copy(CORE, CHANGES)
         self.assertEqual(
             {call.args[0].url.path for call in self.send.call_args_list},
             {"/v1/oauth/token"},
         )
 
     def test_default_sends_one_structured_message_to_anthropic(self):
-        article, model = news.write_copy(CORE, NOTES)
+        article, model = news.write_copy(CORE, CHANGES)
         self.assertEqual(article.model_dump(), COPY)
         self.assertEqual(model, "claude-haiku-5-5")
         self.send.assert_called_once()
@@ -1095,7 +1231,8 @@ class AnthropicTests(unittest.TestCase):
         (message,) = payload["messages"]
         self.assertEqual(message["role"], "user")
         self.assertEqual(
-            json.loads(message["content"]), {"release": CORE.label, "notes": NOTES}
+            json.loads(message["content"]),
+            {"release": CORE.label, "notes": EXPECTED_NOTES},
         )
         output = payload["output_config"]["format"]
         self.assertEqual(output["type"], "json_schema")
@@ -1104,7 +1241,7 @@ class AnthropicTests(unittest.TestCase):
         self.assertEqual(schema["properties"]["highlights"]["minItems"], 1)
         self.assertNotIn("maxItems", schema["properties"]["highlights"])
         self.assertNotIn(
-            "maxItems", schema["$defs"]["Highlight"]["properties"]["pull_requests"]
+            "maxItems", schema["$defs"]["Highlight"]["properties"]["change_ids"]
         )
 
     def test_array_limits_still_apply_locally(self):
@@ -1112,21 +1249,21 @@ class AnthropicTests(unittest.TestCase):
         for highlights in (
             [],
             [highlight] * 5,
-            [highlight | {"pull_requests": [1, 2, 3, 4]}],
+            [highlight | {"change_ids": [1, 2, 3, 4]}],
         ):
             with self.subTest(highlights=highlights), self.assertRaises(ValueError):
                 news.Article.model_validate(COPY | {"highlights": highlights})
 
     def test_empty_actions_variable_uses_the_default_model(self):
         os.environ["RELEASE_NEWS_MODEL"] = ""
-        news.write_copy(CORE, NOTES)
+        news.write_copy(CORE, CHANGES)
         self.assertEqual(
             json.loads(self.send.call_args.args[0].content)["model"], news.DEFAULT_MODEL
         )
 
     def test_configured_claude_model(self):
         os.environ["RELEASE_NEWS_MODEL"] = "claude-sonnet-4-6"
-        _, model = news.write_copy(CORE, NOTES)
+        _, model = news.write_copy(CORE, CHANGES)
         self.assertEqual(model, "claude-sonnet-4-6")
         self.assertEqual(
             json.loads(self.send.call_args.args[0].content)["model"], model
@@ -1135,25 +1272,25 @@ class AnthropicTests(unittest.TestCase):
     def test_invalid_model_fails_before_request(self):
         os.environ["RELEASE_NEWS_MODEL"] = "vendor/model"
         with self.assertRaisesRegex(ValueError, "RELEASE_NEWS_MODEL"):
-            news.write_copy(CORE, NOTES)
+            news.write_copy(CORE, CHANGES)
         self.send.assert_not_called()
 
     def test_missing_key_fails_before_request(self):
         del os.environ["ANTHROPIC_API_KEY"]
         with self.assertRaisesRegex(ValueError, "ANTHROPIC_API_KEY"):
-            news.write_copy(CORE, NOTES)
+            news.write_copy(CORE, CHANGES)
         self.send.assert_not_called()
 
     def test_timeout_stops_after_one_request(self):
         self.send.side_effect = httpx2.ReadTimeout("timeout")
         with self.assertRaises(anthropic.APITimeoutError):
-            news.write_copy(CORE, NOTES)
+            news.write_copy(CORE, CHANGES)
         self.send.assert_called_once()
 
     def test_http_error_stops_before_parsing_a_draft(self):
         self.send.side_effect = [httpx2.Response(503, json={"error": "unavailable"})]
         with self.assertRaises(anthropic.APIStatusError):
-            news.write_copy(CORE, NOTES)
+            news.write_copy(CORE, CHANGES)
         self.send.assert_called_once()
 
     def test_redirect_is_not_followed(self):
@@ -1161,7 +1298,7 @@ class AnthropicTests(unittest.TestCase):
             httpx2.Response(307, headers={"location": "https://example.org/"})
         ]
         with self.assertRaises(anthropic.APIStatusError):
-            news.write_copy(CORE, NOTES)
+            news.write_copy(CORE, CHANGES)
         self.send.assert_called_once()
 
     def test_invalid_draft_stops_after_one_request(self):
@@ -1170,12 +1307,12 @@ class AnthropicTests(unittest.TestCase):
         )
         with patch.object(news, "completion", return_value=wrong) as call:
             with self.assertRaisesRegex(ValueError, "release version"):
-                news.write_copy(CORE, NOTES)
-            call.assert_called_once_with(news.DEFAULT_MODEL, CORE.label, NOTES)
+                news.write_copy(CORE, CHANGES)
+            call.assert_called_once_with(news.DEFAULT_MODEL, CORE.label, EXPECTED_NOTES)
 
     def test_thinking_before_the_article_is_ignored(self):
         self.message["content"].insert(0, {"type": "thinking", "thinking": ""})
-        article, _ = news.write_copy(CORE, NOTES)
+        article, _ = news.write_copy(CORE, CHANGES)
         self.assertEqual(article.model_dump(), COPY)
 
     def test_only_completed_turns_are_accepted_even_with_valid_json(self):
@@ -1185,7 +1322,7 @@ class AnthropicTests(unittest.TestCase):
                 self.subTest(reason=reason),
                 self.assertRaisesRegex(ValueError, "Anthropic"),
             ):
-                news.write_copy(CORE, NOTES)
+                news.write_copy(CORE, CHANGES)
 
     def test_missing_or_ambiguous_draft_is_rejected(self):
         for content in (
@@ -1202,7 +1339,7 @@ class AnthropicTests(unittest.TestCase):
                 self.subTest(content=content),
                 self.assertRaisesRegex(ValueError, "Anthropic"),
             ):
-                news.write_copy(CORE, NOTES)
+                news.write_copy(CORE, CHANGES)
 
 
 if __name__ == "__main__":

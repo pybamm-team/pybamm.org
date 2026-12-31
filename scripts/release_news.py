@@ -12,7 +12,7 @@ import os
 import re
 import sys
 from contextlib import contextmanager, suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 from pathlib import Path
 
@@ -121,6 +121,8 @@ def pages(path):
 
 
 def fields_of(text):
+    # Raw GitHub blobs retain Windows line endings, unlike Path.read_text().
+    text = text.replace("\r\n", "\n")
     if not text.startswith("---\n"):
         return {}
     front = yaml.safe_load(text.split("\n---", 1)[0]) or {}
@@ -265,22 +267,38 @@ def solver_notes(release, body):
     body = (body or "").replace("\r\n", "\n").strip()
     body = re.split(r"(?im)^(?:## New Contributors|\*\*Full changelog\*\*)", body)[0]
     body = re.sub(r"(?m)^(?:[*+]|[0-9]+\.) ", "- ", body)
-    if re.search(r"(?m)^- ", body):
-        # Skip uncited introductions about other packages. Preserve section headings.
-        notes = re.sub(r"(?ms)\A.*?(?=^(?:- |#{1,6} ))", "", body, count=1)
-    elif re.search(r"(?m)^#{1,6} ", body):
-        # A breaking-changes heading only counts if it stays a heading.
-        notes = re.sub(r"(?m)^(?!#{1,6} )(?=\S)", "- ", body)
-    else:
-        notes = "- " + body
-    return re.sub(r"\(#([0-9]+)\)", expand, notes).strip()
+    # A prose paragraph can sit under one heading and a list under the next.
+    # Keep wrapped lines together and ignore introductions with no PR link.
+    body = re.sub(r"(?m)^(#{1,6} .*)$", r"\n\n\1\n\n", body)
+    notes = []
+    for block in re.split(r"(?m)\n\s*\n|(?=^- )", body):
+        block = block.strip()
+        if re.match(r"^#{1,6} ", block):
+            notes.append(block)
+            continue
+        block = re.sub(r"\(#([0-9]+)\)", expand, block)
+        if pull_numbers(block, release.project):
+            notes.append("- " + block.removeprefix("- "))
+    return "\n".join(notes)
+
+
+@dataclass(frozen=True)
+class Change:
+    section: str
+    breaking: bool
+    text: str
+    pull_requests: tuple[int, ...]
 
 
 class Highlight(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     heading: str
     paragraph: str
-    pull_requests: list[int] = Field(min_length=1, max_length=3)
+    change_ids: list[int] = Field(min_length=1, max_length=3)
+
+    def pull_requests(self, changes):
+        numbers = (n for i in self.change_ids for n in changes[i].pull_requests)
+        return list(dict.fromkeys(numbers))
 
 
 class Article(BaseModel):
@@ -351,13 +369,16 @@ def completion(model, label, notes):
     return texts[0]
 
 
-def write_copy(release, notes):
+def write_copy(release, changes):
     model = release_model()
-    entries, breaking = change_sources(notes, release.project)
-    if not entries:
+    if not changes:
         raise ValueError(f"No pull requests in the release notes for {release.key}")
+    notes = [
+        {"id": i, "section": c.section, "breaking": c.breaking, "text": c.text}
+        for i, c in changes.items()
+    ]
     article = Article.model_validate_json(completion(model, release.label, notes))
-    validate(article, release, entries, breaking)
+    validate(article, release, changes)
     return article, model
 
 
@@ -403,33 +424,28 @@ def check_text(text, limit, *, field="paragraph", sources=""):
             raise ValueError(f"Unexpected Markdown character {marker[0]!r} in {field}")
 
 
-def change_items(notes):
-    """Split notes into headings, top-level bullets with their wrapped lines, and prose."""
-    return re.split(r"(?m)^(?=- |#{1,6} )", notes)
-
-
 def pull_numbers(item, project):
     return [int(n) for n in re.findall(re.escape(project) + r"/pull/([0-9]+)\b", item)]
 
 
 def change_sources(notes, project):
-    entries = {}
-    breaking = set()
+    """Give each cited bullet its own ID, even when several refer to one PR."""
+    changes = {}
+    section = ""
     depth = None  # Level of the open breaking-changes heading
-    for item in change_items(notes):
+    for item in re.split(r"(?m)^(?=- |#{1,6} )", notes):
         if heading := re.match(r"(#+) (.*)", item):
             level = len(heading[1])
+            section = heading[2].strip()
             # Only the heading line names the section. Sub-headings stay inside it.
             if depth is None or level <= depth:
-                depth = level if BREAKING.search(heading[2]) else None
+                depth = level if BREAKING.search(section) else None
             continue
-        if not item.startswith("- "):
-            continue
-        for number in pull_numbers(item, project):
-            entries.setdefault(number, []).append(item)
-            if depth is not None:
-                breaking.add(number)
-    return entries, breaking
+        if item.startswith("- ") and (numbers := pull_numbers(item, project)):
+            changes[len(changes) + 1] = Change(
+                section, depth is not None, item[2:].strip(), tuple(numbers)
+            )
+    return changes
 
 
 def credited(release, notes):
@@ -439,9 +455,10 @@ def credited(release, notes):
     one. Keep those bullets, but drop any whose links are all uncreditable,
     such as Dependabot bumps.
     """
-    entries, _ = change_sources(notes, release.project)
+    changes = change_sources(notes, release.project)
     authors = {}
-    for number in sorted(entries):
+    linked = {n for change in changes.values() for n in change.pull_requests}
+    for number in sorted(linked):
         with suppress(ValueError):
             authors[number] = author(number, release.repo)
     url = re.escape(release.project) + r"/pull/([0-9]+)\b"
@@ -452,19 +469,18 @@ def credited(release, notes):
     def unlink_bare(match):
         return match[0] if int(match[1]) in authors else f"#{match[1]}"
 
-    kept = []
-    for item in change_items(notes):
-        numbers = pull_numbers(item, release.project)
-        if item.startswith("- ") and numbers:
-            if authors.keys().isdisjoint(numbers):
-                continue
-            item = re.sub(rf"\[([^\]]*)\]\({url}[^)]*\)", unlink, item)
-            item = re.sub(url, unlink_bare, item)
-        kept.append(item)
-    return "".join(kept).strip(), authors
+    kept = {}
+    for i, change in changes.items():
+        numbers = tuple(n for n in change.pull_requests if n in authors)
+        if not numbers:
+            continue
+        text = re.sub(rf"\[([^\]]*)\]\({url}[^)]*\)", unlink, change.text)
+        text = re.sub(url, unlink_bare, text)
+        kept[i] = replace(change, text=text, pull_requests=numbers)
+    return kept, authors
 
 
-def validate(article, release, entries, breaking):
+def validate(article, release, changes):
     check_text(article.topic, 75 - len(release.label) - 2, field="title")
     if (
         ":" in article.topic
@@ -480,13 +496,16 @@ def validate(article, release, entries, breaking):
     check_text(article.introduction, 600, field="introduction")
     used = set()
     for highlight in article.highlights:
-        numbers = set(highlight.pull_requests)
-        if len(numbers) != len(highlight.pull_requests) or numbers.difference(entries):
-            raise ValueError("Each highlight must cite pull requests from this release")
-        used.update(numbers)
+        ids = set(highlight.change_ids)
+        if len(ids) != len(highlight.change_ids) or ids.difference(changes):
+            raise ValueError(
+                "Each highlight must cite distinct changes from this release"
+            )
+        used.update(ids)
         check_text(highlight.heading, 100, field="heading")
-        sources = "\n".join(item for n in numbers for item in entries[n])
+        sources = "\n".join(changes[i].text for i in ids)
         check_text(highlight.paragraph, 1200, sources=sources)
+    breaking = {i for i, change in changes.items() if change.breaking}
     if breaking and used.isdisjoint(breaking):
         raise ValueError("Draft is missing the breaking changes")
 
@@ -505,7 +524,7 @@ def author(number, repo):
     return login
 
 
-def render(release, day, article, authors):
+def render(release, day, article, changes, authors):
     title = f"{release.label}: {article.topic}"
     source = release.source_url('{{% param "releaseTag" %}}')
     link = "CHANGELOG" if release.changelog else "release notes"
@@ -523,7 +542,7 @@ def render(release, day, article, authors):
     if release.repo == ARCHIVE:
         lines.insert(2, f"releaseRepository: {release.repo}")
     for highlight in article.highlights:
-        logins = dict.fromkeys(authors[n] for n in highlight.pull_requests)
+        logins = dict.fromkeys(authors[n] for n in highlight.pull_requests(changes))
         credits = ", ".join(f"[{name}](https://github.com/{name})" for name in logins)
         lines.extend(
             [
@@ -547,7 +566,7 @@ def render(release, day, article, authors):
     return "\n".join(lines)
 
 
-def review_notes(release, article, authors, model):
+def review_notes(release, article, changes, authors, model):
     source = f"[{release.label}]({release.project}/releases/tag/{release.tag})"
     if release.changelog:
         source += f" and its [versioned changelog]({release.source_url(release.tag)})"
@@ -567,9 +586,11 @@ def review_notes(release, article, authors, model):
     for highlight in article.highlights:
         links = ", ".join(
             f"[#{n} by {authors[n]}]({release.project}/pull/{n})"
-            for n in highlight.pull_requests
+            for n in highlight.pull_requests(changes)
         )
-        lines.append(f"- **{highlight.heading}** — {links}")
+        breaking = any(changes[i].breaking for i in highlight.change_ids)
+        label = " (check breaking change)" if breaking else ""
+        lines.append(f"- **{highlight.heading}**{label} — {links}")
     return "\n".join(lines) + "\n"
 
 
@@ -591,16 +612,16 @@ def draft(tag, *, preview=False, pr_body=None):
         else solver_notes(release, entry.get("body"))
     )
     # Bot, unmerged and missing PRs are removed before the paid request, not after it.
-    notes, authors = credited(release, notes)
-    article, model = write_copy(release, notes)
-    post = render(release, day, article, authors)
+    changes, authors = credited(release, notes)
+    article, model = write_copy(release, changes)
+    post = render(release, day, article, changes, authors)
     if preview:
         print(post, end="")
         return
 
     if pr_body:
         with pr_body.open("x", encoding="utf-8") as review:
-            review.write(review_notes(release, article, authors, model))
+            review.write(review_notes(release, article, changes, authors, model))
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8") as f:
         f.write(post)

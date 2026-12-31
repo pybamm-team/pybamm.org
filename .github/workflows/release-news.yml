@@ -100,9 +100,9 @@ jobs:
           git restore --source="$ref" --worktree -- "$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
           git log -1 --format=%b "$ref" > "$RUNNER_TEMP/review.md"
-          echo "resume=true" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse "$ref")" >> "$GITHUB_OUTPUT"
       - name: Draft from the package release notes
-        if: steps.branch.outputs.resume != 'true'
+        if: steps.branch.outputs.commit == ''
         id: article
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -116,7 +116,7 @@ jobs:
       - name: Check the generated article, site links and feeds
         env:
           FILE: ${{ steps.branch.outputs.file || steps.article.outputs.file }}
-          RESUME: ${{ steps.branch.outputs.resume == 'true' }}
+          RECOVERED_COMMIT: ${{ steps.branch.outputs.commit }}
         run: |
           title=$(uv run --locked scripts/release_news.py --check-post "$TAG" "$FILE")
           hugo --minify
@@ -128,7 +128,7 @@ jobs:
           cp -- "$RUNNER_TEMP/review.md" "$checked/review.md"
           printf '%s\n' "$FILE" > "$checked/path"
           printf '%s\n' "$title" > "$checked/title"
-          printf '%s\n' "$RESUME" > "$checked/resume"
+          printf '%s\n' "$RECOVERED_COMMIT" > "$checked/commit"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-news-${{ matrix.tag }}
@@ -181,13 +181,14 @@ jobs:
             exit 1
           fi
 
-          if [[ $(<"$checked/resume") != true ]]; then
+          gh auth setup-git
+          commit=$(<"$checked/commit")
+          if [[ -z $commit ]]; then
             test ! -e "$file"
             mkdir -p -- "${file%/*}"
             cp -- "$checked/article.md" "$file"
             git add -- "$file"
             tree=$(git write-tree)
-            gh auth setup-git
             # A re-run finds the branch that an earlier attempt pushed.
             if git ls-remote --exit-code origin "refs/heads/$BRANCH" > /dev/null; then
               git fetch --quiet origin "refs/heads/$BRANCH"
@@ -195,17 +196,25 @@ jobs:
                 echo "::error::Branch $BRANCH has other edits. Please review it manually."
                 exit 1
               fi
+              commit=$(git rev-parse FETCH_HEAD)
             else
               git config user.name 'github-actions[bot]'
               git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
               git commit -m "Draft release announcement for $TAG ($tree)" -m "$(<"$checked/review.md")"
               git push origin "HEAD:refs/heads/$BRANCH"
+              commit=$(git rev-parse HEAD)
             fi
           fi
 
           # Closing a draft PR opts out, so never open a second one.
           prs=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=all&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" --jq length)
           if [[ $prs == 0 ]]; then
+            # A recovered branch may have changed while Hugo ran or before a retry.
+            remote=$(git ls-remote --exit-code origin "refs/heads/$BRANCH")
+            if [[ ${remote%%[[:space:]]*} != "$commit" ]]; then
+              echo "::error::Branch $BRANCH changed after validation. Please review it manually."
+              exit 1
+            fi
             gh pr create --draft --base main --head "$BRANCH" \
               --title "$(<"$checked/title")" --body-file "$checked/review.md"
           fi

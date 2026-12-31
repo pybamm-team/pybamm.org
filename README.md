@@ -173,12 +173,14 @@ uv run --env-file .env scripts/release_news.py --check-auth
 uv run --env-file .env scripts/release_news.py --preview pybamm-v26.7.1.0
 uv run --env-file .env scripts/release_news.py --preview pybammsolvers-v0.14.0
 uv run --env-file .env scripts/release_news.py --preview pybamm-model-zoo-v0.2.0
-uv run scripts/test_release_news.py
+uv sync --locked --script scripts/release_news.py
+"$(uv python find --script scripts/release_news.py)" scripts/test_release_news.py
 ```
 
 Locally, `--check-auth` verifies the credentials available to the SDK on
 your machine. Use the workflow on `main` to verify GitHub's identity.
 The offline tests use simulated responses and require Bash, Git and `jq`.
+The last two commands run them in the same locked environment as the writer.
 The workflow installs the versions pinned in
 [scripts/release_news.py.lock](scripts/release_news.py.lock) and stops if
 the lock is out of date. After changing the dependencies in the script
@@ -195,8 +197,12 @@ matches the first highlight. Before calling the model, the generator
 checks the author of every linked pull request in the source repository.
 It leaves out changes it cannot credit, such as bot-authored, unmerged
 or missing PRs, and stops if no PR references remain. For solver
-notes, include full PR links in each bullet so the writer can cite them.
-Add and test any runnable examples during review.
+notes, include full PR links in each bullet or paragraph. Each entry gets
+its own ID, even when one PR covers several changes. The writer cites
+these IDs, and the generator derives credits from the linked PRs. If any
+verified entry is under a breaking changes heading, the draft must cite
+at least one such entry. Check that the highlighted paragraph explains
+the change and any upgrade steps. Add and test runnable examples during review.
 
 Allow GitHub Actions to create pull requests in the repository's Actions
 settings. The scheduled run and manual runs with discovery-only mode off
@@ -213,7 +219,8 @@ It warns about and ignores a post in an open PR whose front matter it cannot
 read, so fix that YAML to avoid a duplicate draft. Closing a generated PR
 opts out of that announcement. Reopen it to resume
 review. If a run stops after pushing, the next run rechecks the saved
-article before opening the PR. Edited branches need manual review.
+article before opening the PR. The publish job checks that the branch
+still points to the checked commit. Edited branches need manual review.
 
 ## Job listings
 

@@ -8,8 +8,9 @@ Read the whole release and choose one to four highlights. What can a
 reader investigate for the first time? What might change a conclusion
 they draw from their results? What do they need to know before upgrading?
 Lead with the strongest answer. Give worthwhile new capabilities space
-alongside changes to existing behaviour. Combine related entries. Cover
-at least one breaking change if there is one with a pull request.
+alongside changes to existing behaviour. Combine related entries. If any
+note has `breaking` set to true, explain at least one such change and
+cite that exact entry. Another entry from the same PR does not count.
 
 Name the task or physical effect in a short heading. Write two or three
 short sentences in one paragraph, about 30 to 50 words. First explain
@@ -33,9 +34,10 @@ notes are sparse, keep the announcement brief and stick to the evidence.
   in a separate introduction of one or two sentences.
   Mention only topics covered below. Keep the topic, summary, introduction
   and headings in plain language without backticks or API names.
-- Base each paragraph on one PR. If a second PR is essential, cite it too.
-  Put the numbers from /pull/ links only in its pull_requests array.
-  The site credits each cited author for the paragraph. Never cite issues.
+- Put the integer `id` of each note you used for a paragraph in its
+  `change_ids` array. Usually one entry is enough. Cite up to three
+  closely related entries if necessary. Never use PR or issue numbers
+  as IDs. The site looks up the authors from the cited entries.
 - In paragraphs, put single backticks around names and options readers
   need to type. Copy them exactly from backticks or double quotes in the
   cited entries. Preserve the full namespace. Omit arguments and parentheses.
